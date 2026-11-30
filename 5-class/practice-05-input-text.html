@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическая работа № 5 «Вводим текст» — 5 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .practice-wrap{max-width:920px;margin:0 auto;padding:44px 20px 64px;}
+
+  .practice-header{
+    background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);
+    border-radius:22px;padding:30px 26px;margin-bottom:24px;
+    border:2px solid #c7d2fe;text-align:center;
+    box-shadow:0 10px 30px rgba(59,130,246,.10);
+  }
+  .practice-header h1{
+    margin:0 0 6px;font-size:1.85rem;line-height:1.25;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .practice-header .task-title{
+    font-size:1.2rem;font-weight:800;color:#1e293b;
+    margin:6px auto 10px;max-width:620px;line-height:1.4;
+  }
+  .practice-header .lead{
+    margin:12px auto 0;max-width:640px;color:#334155;
+    font-size:.98rem;line-height:1.6;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:20px;
+    padding:6px 12px;font-size:.8rem;font-weight:600;color:#334155;
+  }
+  .chip.blue{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+  .chip.green{background:#f0fdf4;border-color:#86efac;color:#166534;}
+  .chip.pink{background:#fdf2f8;border-color:#f9a8d4;color:#9d174d;}
+
+  .toc{
+    display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    margin:0 0 24px;
+  }
+  .toc a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 14px;color:#1e293b;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .toc a:hover{border-color:#3b82f6;background:#eff6ff;transform:translateY(-2px);}
+  .toc .toc-letter{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    font-size:.95rem;font-weight:900;
+  }
+
+  .stage{
+    display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+    padding:12px 18px;border-radius:14px;
+    background:linear-gradient(90deg,#1e40af,#3b82f6);
+    color:#fff;font-weight:800;font-size:1.05rem;
+    box-shadow:0 6px 18px rgba(59,130,246,.25);
+  }
+  .stage .stage-letter{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;color:#1e40af;font-size:1.05rem;font-weight:900;
+  }
+  .stage small{display:block;font-weight:500;font-size:.78rem;opacity:.9;margin-top:2px;}
+
+  .step{
+    background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 6px 20px rgba(59,130,246,.08);border:1px solid #e2e8f0;
+    scroll-margin-top:90px;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;font-weight:900;font-size:1.15rem;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    margin-right:10px;vertical-align:middle;flex:none;
+  }
+  .step h2{
+    display:inline-block;vertical-align:middle;margin:0 0 12px;
+    font-size:1.22rem;color:#1e293b;line-height:1.35;
+  }
+  .step h3{margin:22px 0 8px;font-size:1rem;color:#1e40af;}
+  .step p{margin:10px 0;line-height:1.65;color:#334155;}
+  .step ul,.step ol{margin:10px 0;padding-left:26px;line-height:1.7;color:#334155;}
+  .step li{margin:6px 0;}
+  .step li::marker{color:#3b82f6;font-weight:700;}
+
+  .callout{border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55;}
+  .callout.tip{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b;color:#92400e;}
+  .callout.ok{background:#f0fdf4;border-left:4px solid #22c55e;color:#14532d;}
+  .callout.pink{background:#fdf2f8;border-left:4px solid #ec4899;color:#831843;}
+  .callout b{font-weight:800;}
+
+  .kbd{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;
+    font-family:Consolas,monospace;font-size:.88rem;color:#1e293b;
+    white-space:nowrap;
+  }
+  code.inline{background:#f1f5f9;padding:1px 6px;border-radius:6px;
+    font-family:Consolas,monospace;font-size:.9em;color:#0f172a;}
+
+  .fig{
+    margin:18px 0;padding:14px;border-radius:16px;
+    background:linear-gradient(135deg,#f8fafc,#eff6ff);
+    border:1px solid #dbeafe;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .fig-scroll{min-width:560px;}
+  .fig-cap{text-align:center;font-size:.82rem;color:#64748b;margin:10px 0 0;line-height:1.45;}
+  .fig-cap b{color:#1e40af;}
+
+  .num-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;flex:none;
+    background:#2563eb;color:#fff;font-size:.68rem;font-weight:800;
+    font-family:'Segoe UI',sans-serif;line-height:1;margin-right:5px;
+  }
+
+  /* Макет меню Astra Linux */
+  .desktop-mock{position:relative;background:linear-gradient(135deg,#0f172a,#1e3a8a 58%,#0e7490);
+    border-radius:12px;overflow:hidden;color:#fff;min-height:300px;border:1px solid #1e293b;
+    font-family:'Segoe UI',sans-serif;}
+  .desktop-top{display:flex;justify-content:space-between;padding:7px 12px;
+    background:rgba(15,23,42,.55);font-size:.72rem;}
+  .desktop-icons{display:flex;gap:16px;padding:18px;}
+  .desk-icon{text-align:center;font-size:.66rem;width:76px;line-height:1.3;}
+  .desk-icon .ico{display:block;font-size:2rem;}
+  .start-menu{position:absolute;left:10px;bottom:44px;width:248px;background:#fff;color:#1e293b;
+    border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:9px;font-size:.78rem;z-index:2;}
+  .sm-title{font-size:.76rem;font-weight:800;color:#64748b;padding:3px 8px 7px;}
+  .sm-item{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;}
+  .sm-item.hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+  .sm-sub{position:absolute;left:256px;bottom:74px;width:226px;background:#fff;border-radius:10px;
+    box-shadow:0 14px 40px rgba(0,0,0,.35);padding:7px;font-size:.78rem;z-index:3;}
+  .sm-sub div{padding:6px 8px;border-radius:6px;}
+  .sm-sub .hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:38px;
+    background:rgba(15,23,42,.88);display:flex;align-items:center;gap:12px;
+    padding:0 12px;font-size:.72rem;}
+  .start-btn{background:#2563eb;padding:5px 10px;border-radius:6px;font-weight:700;}
+
+  /* Макет окна LibreOffice Текст */
+  .lo{background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(15,23,42,.12);font-family:'Segoe UI',sans-serif;}
+  .lo-titlebar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#dbe7f3,#eef4fa);
+    padding:7px 10px;font-size:.76rem;font-weight:700;color:#1e293b;
+    border-bottom:1px solid #cbd5e1;}
+  .lo-winbtns{margin-left:auto;color:#64748b;font-weight:400;}
+  .lo-menubar{display:flex;gap:14px;padding:6px 10px;background:#fff;
+    border-bottom:1px solid #e2e8f0;font-size:.74rem;color:#334155;}
+  .lo-toolbar,.lo-formatbar{display:flex;align-items:center;gap:12px;padding:6px 10px;
+    border-bottom:1px solid #e2e8f0;font-size:.72rem;color:#475569;}
+  .lo-toolbar{background:#f8fafc;}
+  .lo-ruler{display:flex;justify-content:space-around;padding:4px 10px;
+    background:#fff;border-bottom:1px solid #e2e8f0;font-size:.65rem;color:#94a3b8;}
+  .lo-canvas{background:#e2e8f0;padding:18px;display:flex;justify-content:center;}
+  .lo-page{width:70%;min-height:190px;background:#fff;border:1px solid #cbd5e1;
+    box-shadow:0 2px 8px rgba(15,23,42,.10);padding:22px;}
+  .caret{display:inline-block;width:2px;height:16px;background:#2563eb;vertical-align:-3px;
+    animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .lo-status{display:flex;gap:18px;padding:6px 10px;background:#f8fafc;
+    border-top:1px solid #e2e8f0;font-size:.68rem;color:#64748b;}
+
+  /* Карточки объектов документа */
+  .objects{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0;}
+  .object-card{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:14px;}
+  .object-card .big{font-size:1.5rem;line-height:1;}
+  .object-card h4{margin:6px 0 4px;font-size:.95rem;color:#1e40af;}
+  .object-card p{margin:0;font-size:.85rem;color:#475569;line-height:1.5;}
+  .object-card.blue{background:#eff6ff;border-color:#bfdbfe;}
+  .object-card.green{background:#f0fdf4;border-color:#bbf7d0;}
+  .object-card.amber{background:#fffbeb;border-color:#fde68a;}
+  .object-card.pink{background:#fdf2f8;border-color:#fbcfe8;}
+
+  .goals{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:14px 0;}
+  .goal-card{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;}
+  .goal-card .big{font-size:1.7rem;line-height:1;}
+  .goal-card h4{margin:6px 0 4px;font-size:.9rem;color:#1e293b;}
+  .goal-card p{margin:0;font-size:.8rem;color:#64748b;line-height:1.45;}
+  .goal-card.blue{border-color:#93c5fd;background:#eff6ff;}
+  .goal-card.green{border-color:#86efac;background:#f0fdf4;}
+  .goal-card.amber{border-color:#fcd34d;background:#fffbeb;}
+  .goal-card.pink{border-color:#f9a8d4;background:#fdf2f8;}
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px;}
+  table.tbl th,table.tbl td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top;}
+  table.tbl th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  table.tbl tr:nth-child(even) td{background:#f8fafc;}
+
+  .checklist{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:18px;margin:8px 0 0;}
+  .checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .checklist-head h3{margin:0;color:#15803d;font-size:1.05rem;}
+  .check-progress{font-weight:800;color:#15803d;background:#dcfce7;padding:4px 11px;border-radius:20px;font-size:.82rem;}
+  .check-bar{height:10px;background:#dcfce7;border-radius:6px;overflow:hidden;margin:10px 0 10px;}
+  .check-bar > div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s;}
+  .checklist label{display:block;position:relative;padding:8px 0 8px 30px;font-size:.93rem;
+    color:#166534;cursor:pointer;border-bottom:1px dashed #bbf7d0;line-height:1.45;}
+  .checklist label:last-of-type{border-bottom:none;}
+
+  @media (max-width:640px){
+    .practice-wrap{padding:20px 12px 40px;}
+    .step{padding:18px;}
+    .desktop-mock{min-height:280px;}
+    .start-menu{width:210px;}
+    .sm-sub{left:218px;width:190px;}
+  }
+  @media print{
+    .step,.fig,.checklist{break-inside:avoid;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="practice-wrap">
+
+  <div class="practice-header">
+    <h1>⌨️ Практическая работа № 5</h1>
+    <div class="task-title">Вводим текст</div>
+    <div class="lead">
+      Основные объекты текстового документа. Учимся набирать текст, исправлять ошибки
+      и сохранять свою работу.
+    </div>
+    <div class="chips">
+      <span class="chip blue">🏫 5 класс</span>
+      <span class="chip green">📄 LibreOffice Текст</span>
+      <span class="chip pink">🐧 Astra Linux 1.8</span>
+      <span class="chip">⏱ 40–45 минут</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <a href="#stage-a"><span class="toc-letter">А</span> Что получится</a>
+    <a href="#stage-b"><span class="toc-letter">Б</span> Объекты документа</a>
+    <a href="#stage-c"><span class="toc-letter">В</span> Открываем программу</a>
+    <a href="#stage-d"><span class="toc-letter">Г</span> Вводим текст</a>
+    <a href="#stage-e"><span class="toc-letter">Д</span> Сохраняем</a>
+    <a href="#stage-f"><span class="toc-letter">Е</span> Проверяем</a>
+  </div>
+
+  <!-- ================== ЭТАП А ================== -->
+  <div class="stage" id="stage-a">
+    <span class="stage-letter">А</span>
+    <div>Что должно получиться<small>посмотрите на образец до начала работы</small></div>
+  </div>
+
+  <div class="step">
+    <h2 style="display:block;margin-bottom:8px;">🎯 Цель работы</h2>
+    <p>В конце урока у вас будет один файл — текстовый документ. Вы сами наберёте в нём
+      заголовок и три абзаца, исправите свои ошибки и сохраните файл в свою личную папку.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-5-5-ready.png"
+           draggable="false" alt="Образец готового документа: заголовок и три абзаца">
+      <p class="fig-cap">Так должен выглядеть ваш документ. Текст на картинке набирайте
+        <b>своими руками</b> — скопировать его нельзя.</p>
+    </div>
+
+    <div class="goals">
+      <div class="goal-card blue"><div class="big">🪟</div><h4>Открыть программу</h4><p>Найти LibreOffice Текст в меню и запустить.</p></div>
+      <div class="goal-card green"><div class="big">⌨️</div><h4>Набрать текст</h4><p>Заголовок и три абзаца без ошибок.</p></div>
+      <div class="goal-card amber"><div class="big">🔙</div><h4>Исправить ошибки</h4><p>Удалить лишнее клавишей Backspace.</p></div>
+      <div class="goal-card pink"><div class="big">💾</div><h4>Сохранить</h4><p>Положить файл в свою папку на Рабочем столе.</p></div>
+    </div>
+
+    <div class="callout warn">
+      ⚠️ <b>Не спешите.</b> Прочитайте шаг целиком, потом выполняйте. Если что-то непонятно —
+      поднимите руку и позовите учителя. Ошибку всегда можно исправить.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Б ================== -->
+  <div class="stage" id="stage-b">
+    <span class="stage-letter">Б</span>
+    <div>Из чего состоит документ<small>пять новых слов и одно важное правило</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">1</span><h2>Знакомимся с объектами текстового документа</h2>
+
+    <p>Текстовый документ — это страница, на которой записан текст. У него есть несколько
+      частей. Давайте узнаем их названия, чтобы учитель и вы понимали друг друга.</p>
+
+    <div class="objects">
+      <div class="object-card blue"><div class="big">а</div><h4>Символ</h4><p>Одна буква, цифра или знак. Символы складываются в слова.</p></div>
+      <div class="object-card green"><div class="big">•••</div><h4>Слово</h4><p>Несколько символов вместе. Слова отделяются пробелом.</p></div>
+      <div class="object-card amber"><div class="big">≡</div><h4>Предложение</h4><p>Несколько слов, которые выражают одну мысль.</p></div>
+      <div class="object-card pink"><div class="big">¶</div><h4>Абзац</h4><p>Часть текста, которая начинается с новой строки.</p></div>
+    </div>
+
+    <p>Ещё есть <b>страница</b> — весь лист целиком. И <b>текстовый курсор</b> — мигающая
+      вертикальная черточка. Куда стоит курсор, туда попадёт следующая набранная буква.</p>
+
+    <div class="callout tip">
+      💡 <b>Главное правило:</b> чтобы начать новый абзац, нажмите <span class="kbd">Enter</span>.
+      Когда строка заканчивается, программа сама переносит слова на следующую строку.
+      Нажимать <span class="kbd">Enter</span> в конце каждой строки <b>не нужно</b>.
+    </div>
+
+    <div class="callout ok">
+      ✅ Запомните: <span class="kbd">Backspace</span> удаляет символ <b>слева от курсора</b>,
+      а <span class="kbd">Delete</span> — <b>справа</b>. Если ошиблись, поставьте курсор
+      после ошибки и нажмите <span class="kbd">Backspace</span>.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП В ================== -->
+  <div class="stage" id="stage-c">
+    <span class="stage-letter">В</span>
+    <div>Открываем программу<small>меню Astra Linux и окно документа</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">2</span><h2>Запускаем LibreOffice Текст</h2>
+
+    <p><b>LibreOffice Текст</b> — программа для создания текстовых документов.
+      На компьютере в меню у неё может быть другое название — не пугайтесь, это та же самая
+      программа. В нашей работе мы будем называть её <b>LibreOffice Текст</b>.</p>
+
+    <ol>
+      <li>Нажмите кнопку меню в левом нижнем углу экрана. В Astra Linux она называется
+        <b>«Пуск»</b> и часто обозначена значком <b>✦</b>.</li>
+      <li>В открывшемся меню найдите раздел <b>«Офис»</b> и наведите на него курсор мыши.</li>
+      <li>В появившемся списке выберите <b>LibreOffice Текст</b>. Если пункт называется
+        иначе — позовите учителя, он подскажет.</li>
+      <li>Подождите несколько секунд, пока программа откроется.</li>
+    </ol>
+
+    <div class="fig">
+      <div class="fig-scroll">
+        <div class="desktop-mock" role="img" aria-label="Меню Astra Linux: раздел Офис, подменю с программой LibreOffice Текст">
+          <div class="desktop-top"><span>Astra Linux</span><span>12:00</span></div>
+          <div class="desktop-icons">
+            <div class="desk-icon"><span class="ico">🖥</span>Рабочий стол</div>
+            <div class="desk-icon"><span class="ico">📁</span>5класс</div>
+          </div>
+          <div class="start-menu">
+            <div class="sm-title">Меню</div>
+            <div class="sm-item">📚 Образование</div>
+            <div class="sm-item hl">🗂 Офис <span>▸</span></div>
+            <div class="sm-item">🌐 Интернет</div>
+            <div class="sm-item">🎨 Графика</div>
+          </div>
+          <div class="sm-sub">
+            <div class="hl">📄 LibreOffice Текст</div>
+            <div>📊 LibreOffice Таблица</div>
+            <div>📽 LibreOffice Презентация</div>
+          </div>
+          <div class="taskbar"><span class="start-btn">✦ Пуск</span><span>🖥</span><span>📁</span><span style="margin-left:auto;">🔊 🌐 12:00</span></div>
+        </div>
+      </div>
+      <p class="fig-cap">Путь запуска: <b>Пуск → Офис → LibreOffice Текст</b>.</p>
+    </div>
+
+    <div class="callout tip">
+      💡 <b>Если не можете найти пункт «Офис»:</b> введите слово <b>Текст</b> в строку поиска
+      меню. Если программа всё равно не находится — позовите учителя.
+      Устанавливать что-то самостоятельно нельзя.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">3</span><h2>Рассматриваем окно программы</h2>
+
+    <p>После запуска откроется пустой документ. На рисунке отмечены главные части окна —
+      найдите их у себя на экране.</p>
+
+    <div class="fig">
+      <div class="fig-scroll">
+        <div class="lo" role="img" aria-label="Окно LibreOffice Текст: заголовок, меню, панели инструментов, линейка, чистый лист и строка состояния">
+          <div class="lo-titlebar"><span class="num-badge">1</span> Безымянный 1 — LibreOffice Текст <span class="lo-winbtns">— □ ×</span></div>
+          <div class="lo-menubar"><span class="num-badge">2</span> <span>Файл</span><span>Правка</span><span>Вид</span><span>Вставка</span><span>Формат</span><span>Таблица</span><span>Сервис</span></div>
+          <div class="lo-toolbar"><span class="num-badge">3</span><span>🖫</span><span>🖨</span><span>↶</span><span>↷</span><span>🔍</span></div>
+          <div class="lo-formatbar"><span class="num-badge">4</span><span>Liberation Sans ▾</span><span>12 ▾</span><span><b>Ж</b></span><span><i>К</i></span><span><u>Ч</u></span></div>
+          <div class="lo-ruler"><span class="num-badge">5</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+          <div class="lo-canvas">
+            <div class="lo-page"><span class="caret"></span></div>
+          </div>
+          <div class="lo-status"><span class="num-badge">6</span><span>Страница 1 из 1</span><span>Слов: 0</span><span>Символов: 0</span><span>Русский</span></div>
+        </div>
+      </div>
+      <p class="fig-cap">Рис. 1. Устройство окна: <b>1</b> — заголовок, <b>2</b> — меню,
+        <b>3</b> — панели инструментов, <b>4</b> — панель форматирования,
+        <b>5</b> — линейка, <b>6</b> — строка состояния.</p>
+    </div>
+
+    <ol>
+      <li><b>Заголовок окна</b> — сверху. Там написано название документа и программы.</li>
+      <li><b>Главное меню</b> — строчка слов «Файл, Правка, Вид…».</li>
+      <li><b>Панель инструментов</b> — кнопки с картинками: сохранить, печать, отменить.</li>
+      <li><b>Панель форматирования</b> — там выбраны шрифт <b>Liberation Sans</b> и размер <b>12</b>.</li>
+      <li><b>Линейка</b> — полоска с цифрами над листом.</li>
+      <li><b>Строка состояния</b> — внизу. Там написано «Русский» — это язык ввода.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ <b>Проверьте язык ввода.</b> В правой части нижней строки должно быть слово
+      <b>Русский</b>. Если там написано <b>English</b>, нажмите
+      <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span> — буквы снова станут русскими.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Г ================== -->
+  <div class="stage" id="stage-d">
+    <span class="stage-letter">Г</span>
+    <div>Вводим текст<small>заголовок, три абзаца и исправление ошибок</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">4</span><h2>Набираем заголовок</h2>
+
+    <p>Щёлкните левой кнопкой мыши по белому листу — внутри появится мигающий курсор.
+      Это значит, что программа готова принимать буквы.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-5-5-title.png"
+           draggable="false" alt="Образец заголовка для набора вручную">
+      <p class="fig-cap">Первая строка — заголовок. Наберите её <b>точно так, как на картинке</b>.</p>
+    </div>
+
+    <ol>
+      <li>Наберите заголовок, глядя на картинку.</li>
+      <li>Нажмите <span class="kbd">Enter</span> — курсор перейдёт на новую строку.</li>
+      <li>Если набрали не ту букву, нажмите <span class="kbd">Backspace</span> и исправьте.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Не бойтесь ошибок. Ошибка — это не поломка. Нажмите
+      <span class="kbd">Backspace</span> столько раз, сколько лишних символов нужно удалить,
+      и наберите правильный текст.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">5</span><h2>Набираем три абзаца</h2>
+
+    <p>Теперь наберите основной текст. Он состоит из трёх абзацев. Каждый абзац
+      начинается с новой строки, поэтому между ними нужно нажимать
+      <span class="kbd">Enter</span>.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-5-5-paragraphs.png"
+           draggable="false" alt="Образец текста из трёх абзацев для набора вручную">
+      <p class="fig-cap">Три абзаца основного текста. Набирайте их по порядку,
+        не пропуская слова.</p>
+    </div>
+
+    <ol>
+      <li>Наберите <b>первый абзац</b> — от первой буквы до точки в конце.</li>
+      <li>Нажмите <span class="kbd">Enter</span> один раз.</li>
+      <li>Наберите <b>второй абзац</b> и снова нажмите <span class="kbd">Enter</span>.</li>
+      <li>Наберите <b>третий абзац</b>. После него <span class="kbd">Enter</span> нажимать не нужно.</li>
+      <li>Посмотрите на строку состояния: там появились слова «Слов» и «Символов» — значит, текст набран.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ <b>Две частые ошибки:</b><br>
+      — не нажимайте пробелы, чтобы начать абзац с отступа. Для этого есть специальная настройка, мы её изучим позже;<br>
+      — не нажимайте <span class="kbd">Enter</span> в конце каждой строки. Программа сама переносит слова.
+    </div>
+
+    <div class="callout pink">
+      📌 <b>Проверьте себя прямо сейчас:</b> заголовок — одна строка, под ним три абзаца,
+      в конце каждого абзаца стоит точка. Если где-то лишняя буква — исправьте её
+      клавишей <span class="kbd">Backspace</span>.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Д ================== -->
+  <div class="stage" id="stage-e">
+    <span class="stage-letter">Д</span>
+    <div>Сохраняем документ<small>своя папка и правильное имя файла</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">6</span><h2>Сохраняем работу в свою папку</h2>
+
+    <p>Чтобы текст не пропал, его нужно сохранить в файл. Файл должен лежать
+      <b>только в вашей личной папке</b>.</p>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">S</span>. Откроется окно сохранения.</li>
+      <li>В поле имени введите ровно <code class="inline">Пр5_Вводим_текст</code>.
+        Фамилию добавлять не нужно — она уже есть в названии вашей папки.</li>
+      <li>Тип файла оставьте <b>ODF Text Document (.odt)</b>. Другие форматы не используем.</li>
+      <li>Проверьте путь:
+        <b>Рабочий стол → 5 класс → 5А / 5Б / 5В → Фамилия Имя</b>.</li>
+      <li>Нажмите кнопку <b>«Сохранить»</b>.</li>
+      <li>Посмотрите на заголовок окна: теперь там должно быть
+        <b>Пр5_Вводим_текст.odt — LibreOffice Текст</b>.</li>
+    </ol>
+
+    <div class="callout ok">
+      ✅ Работаем только в LibreOffice и сохраняем в формате <b>OpenDocument (ODF)</b>:
+      текстовый документ — <b>ODF Text Document (.odt)</b>. Такой файл откроется и дома, и в школе.
+    </div>
+
+    <div class="callout warn">
+      ⚠️ Если появилось окно с вопросом про формат файла — выберите
+      <b>«Использовать формат ODF»</b> и нажмите «ОК». Не меняйте формат на другой.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Е ================== -->
+  <div class="stage" id="stage-f"><span class="stage-letter">Е</span>
+    <div>Проверяем работу<small>закрываем, открываем и считаем галочки</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">7</span><h2>Проверяем сохранённый файл</h2>
+
+    <ol>
+      <li>Закройте окно документа кнопкой <b>×</b> в правом верхнем углу.</li>
+      <li>Если появится вопрос «Сохранить изменения?» — нажмите <b>«Сохранить»</b>.</li>
+      <li>Откройте Рабочий стол → 5 класс → свою букву → свою папку.</li>
+      <li>Дважды щёлкните по файлу <b>Пр5_Вводим_текст</b>. Документ должен открыться с вашим текстом.</li>
+      <li>Сверьте его с образцом в начале работы.</li>
+    </ol>
+
+    <div class="checklist">
+      <div class="checklist-head">
+        <h3>✅ Чек-лист готовности</h3>
+        <span class="check-progress" id="checkProgress">Выполнено 0 из 10</span>
+      </div>
+      <div class="check-bar"><div id="checkBar"></div></div>
+
+      <label><input type="checkbox" class="pcheck"> Я открыл(а) LibreOffice Текст через меню «Пуск → Офис».</label>
+      <label><input type="checkbox" class="pcheck"> В строке состояния было написано «Русский».</label>
+      <label><input type="checkbox" class="pcheck"> Заголовок набран точно по образцу.</label>
+      <label><input type="checkbox" class="pcheck"> Первый абзац набран без пропущенных слов.</label>
+      <label><input type="checkbox" class="pcheck"> Второй абзац набран без пропущенных слов.</label>
+      <label><input type="checkbox" class="pcheck"> Третий абзац набран без пропущенных слов.</label>
+      <label><input type="checkbox" class="pcheck"> Между абзацами я нажимал(а) Enter, а не пробелы.</label>
+      <label><input type="checkbox" class="pcheck"> Все ошибки исправлены клавишей Backspace.</label>
+      <label><input type="checkbox" class="pcheck"> Файл сохранён как Пр5_Вводим_текст.odt в своей папке.</label>
+      <label><input type="checkbox" class="pcheck"> Я закрыл(а) и снова открыл(а) файл — текст сохранился.</label>
+    </div>
+
+    <div class="callout tip">
+      💡 Если какой-то пункт не выполняется, вернитесь к нужному шагу. Например,
+      за заголовок отвечает шаг 4, за абзацы — шаг 5, за сохранение — шаг 6.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">8</span><h2>Как оценивается работа</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Что проверяем</th><th>Баллы</th></tr></thead>
+        <tbody>
+          <tr><td>Заголовок и три абзаца набраны правильно</td><td>2</td></tr>
+          <tr><td>Ошибок в тексте нет, все исправления сделаны</td><td>1</td></tr>
+          <tr><td>Файл сохранён в своей папке с правильным именем</td><td>1</td></tr>
+          <tr><td>Файл открывается повторно, текст на месте</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-weight:700;color:#166534;">Всего можно набрать 5 баллов.</p>
+  </div>
+
+  <div class="step" style="text-align:center;background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);">
+    <h2 style="display:block;">🏆 Отличная работа!</h2>
+    <p>Теперь вы умеете открывать текстовый документ, набирать заголовок и абзацы,
+      исправлять ошибки и сохранять файл в свою папку.</p>
+    <p style="font-weight:700;color:#166534;">Рабочий стол → 5 класс → 5А/5Б/5В → Фамилия Имя → Пр5_Вводим_текст</p>
+    <p style="font-size:.9rem;color:#64748b;">Практическая работа № 5 · 5 класс · LibreOffice Текст · Astra Linux 1.8</p>
+  </div>
+
+</div>
+
+<script src="../shared/no-copy.js"></script>
+<script src="../shared/account.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function () {
+  var boxes = Array.from(document.querySelectorAll('.pcheck'));
+  var label = document.getElementById('checkProgress');
+  var bar = document.getElementById('checkBar');
+  if (!boxes.length || !label || !bar) return;
+
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var total = boxes.length;
+    bar.style.width = (done / total * 100) + '%';
+    if (done === total) {
+      label.textContent = 'Всё готово! 🎉';
+    } else {
+      label.textContent = 'Выполнено ' + done + ' из ' + total;
+    }
+  }
+
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+  update();
+}());
+</script>
+
+</body>
+</html>
