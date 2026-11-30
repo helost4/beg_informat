@@ -31,6 +31,16 @@ var RESULT_HEADERS = [
   'lesson', 'variant', 'score', 'maxScore', 'grade', 'workType'
 ];
 
+var PRACTICE_SHEET = 'Практика-файлы';
+var PRACTICE_FOLDER = 'Практические работы';
+var PRACTICE_HEADERS = [
+  'id', 'timestamp', 'accountId', 'studentName', 'className',
+  'lesson', 'workType', 'label', 'fileName', 'mimeType', 'size', 'storageRef',
+  'score', 'maxScore', 'grade', 'comment', 'reviewerId', 'reviewedAt'
+];
+var PRACTICE_EXTENSIONS = ['.odt', '.ods', '.odp', '.odf'];
+var MAX_PRACTICE_FILE = 2 * 1024 * 1024;
+
 var ACCOUNT_HEADERS = [
   'id', 'name', 'className', 'track', 'loginKey',
   'salt', 'passwordHash', 'createdAt', 'updatedAt',
@@ -41,7 +51,7 @@ var VALID_ROLES = ['student', 'teacher', 'parent', 'admin'];
 
 // Метка версии видна при открытии /exec в браузере — так легко проверить,
 // что на сайте работает именно эта версия скрипта.
-var SCRIPT_VERSION = '2026-11-23-admin-delete-v1';
+var SCRIPT_VERSION = '2026-11-30-practice-files-v1';
 
 /* ============================================================
    ТОЧКИ ВХОДА
@@ -76,6 +86,10 @@ function doPost(e) {
       case 'setStudentClass':     return json_(setStudentClass_(body));
       case 'createStudentAccount':return json_(createStudentAccount_(body));
       case 'adminUpdateAccount':  return json_(adminUpdateAccount_(body));
+      case 'submitPracticeFile':  return json_(submitPracticeFile_(body));
+      case 'viewPracticeFiles':   return json_(viewPracticeFiles_(body));
+      case 'getPracticeFile':     return json_(getPracticeFile_(body));
+      case 'gradePracticeFile':   return json_(gradePracticeFile_(body));
       default:
         throwAppError_('UNKNOWN_ACTION', 'Неизвестное действие: ' + action);
     }
@@ -890,12 +904,17 @@ function adminDeleteAccount_(body) {
       ? removeChildLinksForDeletedAccount_(accounts, map, account)
       : 0;
     var results = deleteResultsForAccount_(account);
+    var practiceFiles = deletePracticeFilesForAccount_(account);
 
     accounts.deleteRows(account._row, 1);
 
     return success_({
       account: accountPublic_(account),
-      deleted: { results: results, parentLinks: parentLinks }
+      deleted: {
+        results: results,
+        parentLinks: parentLinks,
+        practiceFiles: practiceFiles
+      }
     });
   } finally {
     lock.releaseLock();
@@ -1213,6 +1232,362 @@ function viewResults_(body) {
     results: results,
     scope: { classes: classes, childKeys: childKeys }
   });
+}
+
+/* ============================================================
+   ФАЙЛЫ ПРАКТИЧЕСКИХ РАБОТ
+   Файл лежит в Google Drive, в листе — только метаданные и оценка.
+   ============================================================ */
+
+function practiceExtension_(name) {
+  var lower = String(name || '').toLowerCase();
+  for (var i = 0; i < PRACTICE_EXTENSIONS.length; i++) {
+    var ext = PRACTICE_EXTENSIONS[i];
+    if (lower.slice(-ext.length) === ext) return ext;
+  }
+  return '';
+}
+
+function safePracticeName_(name) {
+  var clean = String(name || 'file')
+    .replace(/[\/\\:*?"<>|\r\n\t]/g, '_')
+    .replace(/\s+/g, '_')
+    .slice(0, 180);
+  return clean || 'file';
+}
+
+function getOrCreatePracticeFolder_() {
+  var folders = DriveApp.getFoldersByName(PRACTICE_FOLDER);
+  if (folders.hasNext()) return folders.next();
+  return DriveApp.getRootFolder().createFolder(PRACTICE_FOLDER);
+}
+
+function practiceSheet_() {
+  var sheet = getOrCreateSheet_(SpreadsheetApp.getActiveSpreadsheet(), PRACTICE_SHEET);
+  ensureHeaders_(sheet, PRACTICE_HEADERS);
+  return sheet;
+}
+
+function practiceRowObject_(row, map) {
+  var raw = cell_(row, map, 'timestamp');
+  var ts = raw instanceof Date ? raw.toISOString() : String(raw || '');
+  return {
+    id: String(cell_(row, map, 'id') || ''),
+    accountId: String(cell_(row, map, 'accountId') || ''),
+    studentName: String(cell_(row, map, 'studentName') || ''),
+    className: String(cell_(row, map, 'className') || ''),
+    lesson: String(cell_(row, map, 'lesson') || ''),
+    workType: String(cell_(row, map, 'workType') || ''),
+    label: String(cell_(row, map, 'label') || ''),
+    fileName: String(cell_(row, map, 'fileName') || ''),
+    mimeType: String(cell_(row, map, 'mimeType') || ''),
+    size: toNumber_(cell_(row, map, 'size')),
+    score: toNumber_(cell_(row, map, 'score')),
+    maxScore: toNumber_(cell_(row, map, 'maxScore')),
+    grade: toNumber_(cell_(row, map, 'grade')),
+    comment: String(cell_(row, map, 'comment') || ''),
+    reviewerId: String(cell_(row, map, 'reviewerId') || ''),
+    reviewedAt: String(cell_(row, map, 'reviewedAt') || ''),
+    timestamp: ts
+  };
+}
+
+function findPracticeRow_(sheet, id) {
+  var map = headerMap_(sheet);
+  var values = sheet.getDataRange().getValues();
+  var target = String(id || '').trim();
+  if (!target) return null;
+
+  for (var i = 1; i < values.length; i++) {
+    if (String(cell_(values[i], map, 'id') || '').trim() === target) {
+      return {
+        map: map,
+        values: values,
+        row: values[i],
+        index: i,
+        number: i + 1
+      };
+    }
+  }
+  return null;
+}
+
+function practiceAccounts_() {
+  var accounts = getOrCreateSheet_(SpreadsheetApp.getActiveSpreadsheet(), ACCOUNTS_SHEET);
+  ensureHeaders_(accounts, ACCOUNT_HEADERS);
+  var map = headerMap_(accounts);
+  var values = accounts.getDataRange().getValues();
+  var byId = {};
+  var byKey = {};
+
+  for (var i = 1; i < values.length; i++) {
+    var acc = accountFromRow_(values[i], map, i + 1);
+    if (!acc.id) continue;
+    byId[acc.id] = acc;
+    byKey[loginKey_(acc.name, acc.className)] = acc;
+  }
+  return { byId: byId, byKey: byKey };
+}
+
+function practiceAllowed_(caller, role, classes, childKeys, row, map, accs) {
+  if (role === 'admin') return true;
+
+  var accountId = String(cell_(row, map, 'accountId') || '').trim();
+  var name = String(cell_(row, map, 'studentName') || '').trim();
+  var className = String(cell_(row, map, 'className') || '').trim();
+  var key = loginKey_(name, className);
+  var acc = accs.byId[accountId] || accs.byKey[key] || null;
+
+  if (acc && normalizeRole_(acc.role) !== 'student') return false;
+  var effectiveName = acc ? acc.name : name;
+  var effectiveClass = acc ? acc.className : className;
+
+  if (role === 'student') {
+    return accountId === caller.id ||
+      (!accountId && key === loginKey_(caller.name, caller.className));
+  }
+  if (role === 'teacher') return classListMatchesScope_(classes, effectiveClass);
+  if (role === 'parent') {
+    return parentScopeMatches_(childKeys, effectiveName, effectiveClass) ||
+      childKeys.indexOf(key) !== -1;
+  }
+  return false;
+}
+
+/** Ученик прикрепляет ODF-файл. Повтор той же заявки не создаёт дубль. */
+function submitPracticeFile_(body) {
+  var account = accountFromToken_(body.token);
+  requireRole_(account, ['student']);
+
+  var id = String(body.submissionId || body.clientId || '').trim() || Utilities.getUuid();
+  id = id.slice(0, 120);
+  var fileName = String(body.fileName || '').trim();
+  if (!fileName) throwAppError_('BAD_FILE', 'Файл не выбран.');
+  if (!practiceExtension_(fileName)) {
+    throwAppError_('BAD_FILE', 'Можно прикреплять только ODF-файлы: .odt, .ods, .odp, .odf.');
+  }
+
+  var encoded = String(body.data || '').replace(/\s/g, '');
+  var bytes;
+  try {
+    bytes = Utilities.base64Decode(encoded);
+  } catch (e) {
+    throwAppError_('BAD_FILE', 'Не удалось прочитать файл. Попробуйте выбрать его заново.');
+  }
+  if (!bytes.length || bytes.length > MAX_PRACTICE_FILE) {
+    throwAppError_('FILE_TOO_LARGE',
+      'Файл должен быть не пустым и не больше 2 МБ.');
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+
+  try {
+    var sheet = practiceSheet_();
+    var existing = findPracticeRow_(sheet, id);
+    if (existing) {
+      return success_({
+        row: existing.number,
+        submission: practiceRowObject_(existing.row, existing.map)
+      });
+    }
+
+    var folder = getOrCreatePracticeFolder_();
+    var safeName = safePracticeName_(fileName);
+    var storedName = id + '_' + safeName;
+    var mimeType = String(body.mimeType || 'application/octet-stream').slice(0, 100);
+    var blob = Utilities.newBlob(bytes, mimeType, storedName);
+    var file = folder.createFile(blob);
+
+    var row = {
+      id: id,
+      timestamp: new Date(),
+      accountId: account.id,
+      studentName: account.name,
+      className: account.className,
+      lesson: String(body.lesson || '').slice(0, 200),
+      workType: String(body.workType || 'practice').slice(0, 50),
+      label: String(body.label || '').slice(0, 80),
+      fileName: safeName,
+      mimeType: mimeType,
+      size: bytes.length,
+      storageRef: file.getId(),
+      score: 0,
+      maxScore: 0,
+      grade: 0,
+      comment: '',
+      reviewerId: '',
+      reviewedAt: ''
+    };
+
+    var rowNumber = appendByHeaders_(sheet, row);
+    var written = sheet.getRange(rowNumber, 1, 1, sheet.getLastColumn()).getValues()[0];
+    return success_({
+      row: rowNumber,
+      submission: practiceRowObject_(written, headerMap_(sheet))
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Список сданных файлов с той же проверкой scope, что и viewResults_. */
+function viewPracticeFiles_(body) {
+  var caller = accountFromToken_(body.token);
+  var role = requireRole_(caller, ['student', 'teacher', 'parent', 'admin']);
+
+  var classes = [];
+  var childKeys = [];
+  if (role === 'teacher') classes = splitScope_(caller.scope);
+  if (role === 'parent') childKeys = splitScope_(caller.scope);
+
+  if ((role === 'teacher' && !classes.length) ||
+      (role === 'parent' && !childKeys.length)) {
+    return success_({
+      submissions: [],
+      scope: { classes: classes, childKeys: childKeys }
+    });
+  }
+
+  var sheet = practiceSheet_();
+  var map = headerMap_(sheet);
+  var values = sheet.getDataRange().getValues();
+  var accs = practiceAccounts_();
+  var submissions = [];
+
+  for (var i = 1; i < values.length; i++) {
+    if (!practiceAllowed_(caller, role, classes, childKeys, values[i], map, accs)) continue;
+    var out = practiceRowObject_(values[i], map);
+    var ts = out.timestamp ? new Date(out.timestamp).getTime() : 0;
+    out._tsMs = isFinite(ts) ? ts : 0;
+    submissions.push(out);
+  }
+
+  submissions.sort(function (a, b) { return b._tsMs - a._tsMs; });
+  submissions = submissions.slice(0, 1000);
+  submissions.forEach(function (s) { delete s._tsMs; });
+
+  return success_({
+    submissions: submissions,
+    scope: { classes: classes, childKeys: childKeys }
+  });
+}
+
+/** Скачивание файла только после проверки прав на строку. */
+function getPracticeFile_(body) {
+  var caller = accountFromToken_(body.token);
+  var role = requireRole_(caller, ['student', 'teacher', 'parent', 'admin']);
+  var id = String(body.submissionId || '').trim();
+  if (!id) throwAppError_('BAD_REQUEST', 'Не выбран файл.');
+
+  var sheet = practiceSheet_();
+  var found = findPracticeRow_(sheet, id);
+  if (!found) throwAppError_('NOT_FOUND', 'Файл не найден.');
+
+  var accs = practiceAccounts_();
+  var classes = role === 'teacher' ? splitScope_(caller.scope) : [];
+  var childKeys = role === 'parent' ? splitScope_(caller.scope) : [];
+  if (!practiceAllowed_(caller, role, classes, childKeys, found.row, found.map, accs)) {
+    throwAppError_('FORBIDDEN', 'Нет доступа к этому файлу.');
+  }
+
+  var fileId = String(cell_(found.row, found.map, 'storageRef') || '').trim();
+  if (!fileId) throwAppError_('NOT_FOUND', 'Файл не найден.');
+
+  var bytes;
+  try {
+    bytes = DriveApp.getFileById(fileId).getBlob().getBytes();
+  } catch (e) {
+    throwAppError_('NOT_FOUND', 'Файл был удалён из хранилища.');
+  }
+  if (bytes.length > MAX_PRACTICE_FILE) {
+    throwAppError_('FILE_TOO_LARGE', 'Файл слишком большой для скачивания через API.');
+  }
+
+  return success_({
+    fileName: String(cell_(found.row, found.map, 'fileName') || 'practice-file'),
+    mimeType: String(cell_(found.row, found.map, 'mimeType') || 'application/octet-stream'),
+    size: bytes.length,
+    data: Utilities.base64Encode(bytes),
+    submission: practiceRowObject_(found.row, found.map)
+  });
+}
+
+/** Учитель или админ ставит баллы, оценку и комментарий. */
+function gradePracticeFile_(body) {
+  var caller = accountFromToken_(body.token);
+  var role = requireRole_(caller, ['teacher', 'admin']);
+  var id = String(body.submissionId || '').trim();
+  if (!id) throwAppError_('BAD_REQUEST', 'Не выбран файл.');
+
+  var score = toNumber_(body.score);
+  var maxScore = toNumber_(body.maxScore);
+  if (maxScore <= 0) throwAppError_('BAD_REQUEST', 'Укажите максимальный балл.');
+  if (score < 0 || score > maxScore) {
+    throwAppError_('BAD_REQUEST', 'Балл должен быть от 0 до ' + maxScore + '.');
+  }
+  var grade = normalizeGrade_(body.grade, score, maxScore);
+  var comment = String(body.comment || '').slice(0, 500);
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+
+  try {
+    var sheet = practiceSheet_();
+    var found = findPracticeRow_(sheet, id);
+    if (!found) throwAppError_('NOT_FOUND', 'Файл не найден.');
+
+    var accs = practiceAccounts_();
+    var classes = role === 'teacher' ? splitScope_(caller.scope) : [];
+    if (!practiceAllowed_(caller, role, classes, [], found.row, found.map, accs)) {
+      throwAppError_('FORBIDDEN', 'Этот ученик вне вашей области доступа.');
+    }
+
+    var now = new Date();
+    found.row[found.map['score'] - 1] = score;
+    found.row[found.map['maxScore'] - 1] = maxScore;
+    found.row[found.map['grade'] - 1] = grade;
+    found.row[found.map['comment'] - 1] = comment;
+    found.row[found.map['reviewerId'] - 1] = caller.id;
+    found.row[found.map['reviewedAt'] - 1] = now;
+
+    sheet.getRange(found.number, 1, 1, sheet.getLastColumn())
+      .setValues([padRow_(found.row, sheet.getLastColumn())]);
+
+    return success_({
+      row: found.number,
+      submission: practiceRowObject_(found.row, found.map)
+    });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/** Удаляет сданные файлы вместе с аккаунтом. */
+function deletePracticeFilesForAccount_(account) {
+  var sheet = practiceSheet_();
+  var map = headerMap_(sheet);
+  var values = sheet.getDataRange().getValues();
+  var key = loginKey_(account.name, account.className);
+  var rowsToDelete = [];
+
+  for (var i = values.length - 1; i >= 1; i--) {
+    var accountId = String(cell_(values[i], map, 'accountId') || '').trim();
+    var belongs = accountId
+      ? accountId === account.id
+      : loginKey_(cell_(values[i], map, 'studentName'),
+        cell_(values[i], map, 'className')) === key;
+    if (!belongs) continue;
+
+    var fileId = String(cell_(values[i], map, 'storageRef') || '').trim();
+    if (fileId) {
+      try { DriveApp.getFileById(fileId).setTrashed(true); } catch (e) { /* ignore */ }
+    }
+    rowsToDelete.push(i + 1);
+  }
+
+  rowsToDelete.forEach(function (row) { sheet.deleteRow(row); });
+  return rowsToDelete.length;
 }
 
 /**

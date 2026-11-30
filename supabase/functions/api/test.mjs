@@ -24,7 +24,10 @@ function eq(name, actual, expected) {
 /* ---------------- МОК SUPABASE REST ---------------- */
 
 function createDb() {
-  return { users: [], attempts: [], nextAttemptId: 1, nextUserId: 1 };
+  return {
+    users: [], attempts: [], practice: [], storage: {},
+    nextAttemptId: 1, nextUserId: 1, nextPracticeId: 1
+  };
 }
 
 function json(data, status = 200) {
@@ -42,6 +45,28 @@ function makeFetch(db) {
     const method = options.method || 'GET';
     const q = u.searchParams;
     const prefer = String((options.headers && options.headers.Prefer) || '');
+
+    const storagePrefix = '/storage/v1/object/practice-files/';
+    if (u.pathname.startsWith(storagePrefix)) {
+      const key = decodeURIComponent(u.pathname.slice(storagePrefix.length));
+      if (method === 'POST' || method === 'PUT') {
+        const raw = options.body;
+        const buf = raw instanceof Uint8Array
+          ? Buffer.from(raw)
+          : Buffer.from(String(raw || ''), 'base64');
+        db.storage[key] = buf.toString('base64');
+        return json({ Key: key });
+      }
+      if (method === 'GET') {
+        if (db.storage[key] === undefined) return json({ message: 'not found' }, 404);
+        return new Response(Uint8Array.from(Buffer.from(db.storage[key], 'base64')),
+          { status: 200 });
+      }
+      if (method === 'DELETE') {
+        delete db.storage[key];
+        return json({});
+      }
+    }
 
     if (table === 'users') {
       if (method === 'GET') {
@@ -117,6 +142,47 @@ function makeFetch(db) {
           : [raw.replace(/^eq\./, '')];
         const removed = db.attempts.filter(r => ids.includes(String(r.id)));
         db.attempts = db.attempts.filter(r => !ids.includes(String(r.id)));
+        return json(prefer.includes('representation') ? removed : []);
+      }
+    }
+
+    if (table === 'practice_submissions') {
+      if (method === 'GET') {
+        let rows = db.practice.slice();
+        ['client_id', 'user_id'].forEach(key => {
+          if (!q.has(key)) return;
+          const value = q.get(key).replace(/^eq\./, '');
+          rows = rows.filter(r => String(r[key] ?? '') === value);
+        });
+        if (q.get('order') && q.get('order').includes('created_at.desc')) {
+          rows.sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+        }
+        if (q.has('limit')) rows = rows.slice(0, Number(q.get('limit')));
+        return json(rows);
+      }
+      if (method === 'POST') {
+        const body = JSON.parse(options.body);
+        if (body.client_id && db.practice.some(r => r.client_id === body.client_id)) {
+          return json([]);
+        }
+        const row = Object.assign({ id: db.nextPracticeId++ }, body);
+        db.practice.push(row);
+        return json(prefer.includes('representation') ? [row] : []);
+      }
+      if (method === 'PATCH') {
+        const value = String(q.get('client_id') || '').replace(/^eq\./, '');
+        const body = JSON.parse(options.body);
+        const rows = db.practice.filter(r => String(r.client_id) === value);
+        rows.forEach(r => Object.assign(r, body));
+        return json(prefer.includes('representation') ? rows : []);
+      }
+      if (method === 'DELETE') {
+        const raw = String(q.get('id') || '');
+        const ids = raw.startsWith('in.(')
+          ? raw.slice(4, -1).split(',').map(v => decodeURIComponent(v))
+          : [raw.replace(/^eq\./, '')];
+        const removed = db.practice.filter(r => ids.includes(String(r.id)));
+        db.practice = db.practice.filter(r => !ids.includes(String(r.id)));
         return json(prefer.includes('representation') ? removed : []);
       }
     }
@@ -536,6 +602,98 @@ const run = async () => {
     eq('учитель удалён', delTeacher.deleted.results, 0);
     check('ученик не пострадал', db.users.some(u => u.id === 'other'));
     eq('результат ученика остался', db.attempts.length, 1);
+  }
+
+  // 12. Файлы практических работ: сдача, права, скачивание и оценивание.
+  {
+    const db = createDb();
+    const admin = legacyAccount(db, { id: 'admin', name: 'Админ',
+      class_name: 'Администрация', role: 'admin' });
+    const teacher = legacyAccount(db, { id: 'teacher', name: 'Учитель',
+      class_name: 'Учитель', role: 'teacher', scope: '5 класс' });
+    const otherTeacher = legacyAccount(db, { id: 'teacher6', name: 'Другой учитель',
+      class_name: 'Учитель', role: 'teacher', scope: '6 класс' });
+    const parent = legacyAccount(db, { id: 'parent', name: 'Родитель',
+      class_name: 'Родитель', role: 'parent', scope: 'иванов иван|5а' });
+    const student = legacyAccount(db, { id: 'student', name: 'Иванов Иван',
+      class_name: '5а', role: 'student' });
+    [admin, teacher, otherTeacher, parent, student].forEach(a => { a.password_hash = 'x'; });
+
+    const adminToken = await legacyToken('admin', Date.now() + 864e5);
+    const teacherToken = await legacyToken('teacher', Date.now() + 864e5);
+    const otherToken = await legacyToken('teacher6', Date.now() + 864e5);
+    const parentToken = await legacyToken('parent', Date.now() + 864e5);
+    const studentToken = await legacyToken('student', Date.now() + 864e5);
+    const content = 'Мой первый текстовый документ';
+    const data = Buffer.from(content, 'utf8').toString('base64');
+
+    const file = {
+      action: 'submitPracticeFile', token: studentToken, submissionId: 'sub-1',
+      lesson: 'Практическая работа № 5', workType: 'practice-05-input-text',
+      label: 'Отчёт', fileName: 'Пр5_Вводим_текст.odt',
+      mimeType: 'application/vnd.oasis.opendocument.text',
+      size: Buffer.byteLength(content), data
+    };
+
+    const sent = await post(file, db);
+    check('submitPracticeFile ok', sent.ok === true && sent.row === 'sub-1',
+      JSON.stringify(sent));
+    eq('одна строка сдачи', db.practice.length, 1);
+    check('файл лежит в приватном бакете', Object.keys(db.storage).length === 1,
+      JSON.stringify(Object.keys(db.storage)));
+    eq('имя файла сохранено', db.practice[0].file_name, 'Пр5_Вводим_текст.odt');
+
+    const repeat = await post(file, db);
+    check('повтор сдачи не дублирует', repeat.ok === true && db.practice.length === 1,
+      JSON.stringify(repeat));
+
+    const badExt = await post(Object.assign({}, file, {
+      submissionId: 'sub-bad', fileName: 'virus.exe'
+    }), db);
+    eq('не-ODF отклонён', badExt.error, 'BAD_FILE');
+    const badCaller = await post(Object.assign({}, file, {
+      submissionId: 'sub-teacher', token: teacherToken
+    }), db);
+    eq('учитель не сдаёт файлы', badCaller.error, 'FORBIDDEN');
+
+    const teacherView = await post({ action: 'viewPracticeFiles', token: teacherToken }, db);
+    eq('учитель видит сдачу', teacherView.submissions.length, 1);
+    eq('имя ученика в сдаче', teacherView.submissions[0].studentName, 'Иванов Иван');
+    const otherView = await post({ action: 'viewPracticeFiles', token: otherToken }, db);
+    eq('чужой класс не виден', otherView.submissions.length, 0);
+    const parentView = await post({ action: 'viewPracticeFiles', token: parentToken }, db);
+    eq('родитель видит ребёнка', parentView.submissions.length, 1);
+    const ownView = await post({ action: 'viewPracticeFiles', token: studentToken }, db);
+    eq('ученик видит свою сдачу', ownView.submissions.length, 1);
+
+    const downloaded = await post({ action: 'getPracticeFile',
+      token: teacherToken, submissionId: 'sub-1' }, db);
+    check('скачивание через API', downloaded.ok === true &&
+      Buffer.from(downloaded.data, 'base64').toString('utf8') === content,
+    JSON.stringify(downloaded));
+    eq('имя при скачивании', downloaded.fileName, 'Пр5_Вводим_текст.odt');
+    const deniedDownload = await post({ action: 'getPracticeFile',
+      token: otherToken, submissionId: 'sub-1' }, db);
+    eq('чужой файл не скачать', deniedDownload.error, 'FORBIDDEN');
+
+    const graded = await post({ action: 'gradePracticeFile', token: teacherToken,
+      submissionId: 'sub-1', score: 4, maxScore: 5, grade: 4,
+      comment: 'Исправьте одну опечатку.' }, db);
+    check('оценка сохранена', graded.ok === true && graded.submission.score === 4,
+      JSON.stringify(graded));
+    eq('комментарий сохранён', db.practice[0].comment, 'Исправьте одну опечатку.');
+    const studentGrade = await post({ action: 'gradePracticeFile', token: studentToken,
+      submissionId: 'sub-1', score: 5, maxScore: 5, grade: 5 }, db);
+    eq('ученик не ставит оценку', studentGrade.error, 'FORBIDDEN');
+    const deniedGrade = await post({ action: 'gradePracticeFile', token: otherToken,
+      submissionId: 'sub-1', score: 5, maxScore: 5, grade: 5 }, db);
+    eq('чужую работу не оценить', deniedGrade.error, 'FORBIDDEN');
+
+    const removed = await post({ action: 'adminDeleteAccount',
+      token: adminToken, accountId: 'student' }, db);
+    eq('файлы удалены с аккаунтом', removed.deleted.practiceFiles, 1);
+    eq('строка сдачи удалена', db.practice.length, 0);
+    eq('файл убран из Storage', Object.keys(db.storage).length, 0);
   }
 
   const ok = failures.length === 0;

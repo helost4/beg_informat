@@ -113,6 +113,17 @@ const ATTEMPT_COLUMNS = [
   'work_type', 'created_at', 'legacy_row'
 ].join(',');
 
+const PRACTICE_TABLE = 'practice_submissions';
+const PRACTICE_BUCKET = 'practice-files';
+const PRACTICE_EXTENSIONS = ['.odt', '.ods', '.odp', '.odf'];
+const MAX_PRACTICE_FILE = 2 * 1024 * 1024;
+const PRACTICE_COLUMNS = [
+  'id', 'client_id', 'user_id', 'student_name', 'class_name',
+  'lesson', 'work_type', 'label', 'file_name', 'mime_type', 'file_size',
+  'storage_key', 'score', 'max_score', 'grade', 'comment',
+  'reviewer_id', 'reviewed_at', 'created_at'
+].join(',');
+
 function eq(value) {
   return encodeURIComponent(String(value == null ? '' : value));
 }
@@ -281,6 +292,172 @@ function stripTs(results) {
 
 function sortByTimeDesc(a, b) {
   return b._tsMs - a._tsMs;
+}
+
+/* ---------------- ФАЙЛЫ ПРАКТИЧЕСКИХ РАБОТ ---------------- */
+
+function practiceExtension(name) {
+  const lower = String(name || '').toLowerCase();
+  return PRACTICE_EXTENSIONS.find(function (ext) {
+    return lower.slice(-ext.length) === ext;
+  }) || '';
+}
+
+function safePracticeName(name) {
+  return String(name || 'file')
+    .replace(/[\/\\:*?"<>|\r\n\t]/g, '_')
+    .replace(/\s+/g, '_')
+    .slice(0, 180) || 'file';
+}
+
+function practiceStorageKey(id, fileName) {
+  return 'submissions/' + String(id).replace(/[^a-zA-Z0-9_-]/g, '_') +
+    '/' + safePracticeName(fileName);
+}
+
+function practiceRowToSubmission(r) {
+  return {
+    id: String(r.client_id || r.id || ''),
+    accountId: String(r.user_id || ''),
+    studentName: String(r.student_name || ''),
+    className: String(r.class_name || ''),
+    lesson: String(r.lesson || ''),
+    workType: String(r.work_type || ''),
+    label: String(r.label || ''),
+    fileName: String(r.file_name || ''),
+    mimeType: String(r.mime_type || ''),
+    size: Number(r.file_size) || 0,
+    score: Number(r.score) || 0,
+    maxScore: Number(r.max_score) || 0,
+    grade: Number(r.grade) || 0,
+    comment: String(r.comment || ''),
+    reviewerId: String(r.reviewer_id || ''),
+    reviewedAt: r.reviewed_at ? new Date(r.reviewed_at).toISOString() : '',
+    timestamp: r.created_at ? new Date(r.created_at).toISOString() : ''
+  };
+}
+
+function decodePracticeBase64(value) {
+  const clean = String(value || '').replace(/\s/g, '');
+  if (!clean) fail('BAD_FILE', 'Файл не выбран.');
+  let binary;
+  try { binary = atob(clean); }
+  catch (_) { fail('BAD_FILE', 'Не удалось прочитать файл. Выберите его заново.'); }
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return bytes;
+}
+
+function bytesToBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+  return btoa(binary);
+}
+
+async function storageRequest(method, key, deps, options) {
+  const cfg = dbConfig(deps);
+  const path = String(key).split('/').map(encodeURIComponent).join('/');
+  const headers = {
+    apikey: cfg.key,
+    Authorization: 'Bearer ' + cfg.key
+  };
+  if (options && options.headers) Object.assign(headers, options.headers);
+
+  const fetchImpl = deps.fetchImpl || fetch;
+  const res = await fetchImpl(cfg.url + '/storage/v1/object/' + PRACTICE_BUCKET + '/' + path, {
+    method,
+    headers,
+    body: options && options.body !== undefined ? options.body : undefined
+  });
+
+  if (!res.ok) {
+    const text = await res.text();
+    fail('STORAGE_ERROR', text || ('HTTP ' + res.status));
+  }
+  return res;
+}
+
+async function uploadPracticeFile(key, bytes, mimeType, deps) {
+  await storageRequest('POST', key, deps, {
+    body: bytes,
+    headers: {
+      'Content-Type': mimeType || 'application/octet-stream',
+      'x-upsert': 'true'
+    }
+  });
+}
+
+async function downloadPracticeFile(key, deps) {
+  const res = await storageRequest('GET', key, deps);
+  const buffer = await res.arrayBuffer();
+  return new Uint8Array(buffer);
+}
+
+async function deletePracticeFile(key, deps) {
+  if (!key) return;
+  try { await storageRequest('DELETE', key, deps); }
+  catch (_) { /* файл уже удалён — это не мешает удалению аккаунта */ }
+}
+
+async function listPracticeAccounts(deps) {
+  const accounts = await listAccounts(deps);
+  const byId = {};
+  const byKey = {};
+  accounts.forEach(function (acc) {
+    if (!acc.id) return;
+    byId[acc.id] = acc;
+    byKey[loginKey(acc.name, acc.className)] = acc;
+  });
+  return { byId: byId, byKey: byKey };
+}
+
+function practiceAllowed(caller, role, classes, childKeys, row, accs) {
+  if (role === 'admin') return true;
+
+  const accountId = String(row.user_id || '');
+  const name = String(row.student_name || '');
+  const className = String(row.class_name || '');
+  const key = loginKey(name, className);
+  const acc = accs.byId[accountId] || accs.byKey[key] || null;
+
+  if (acc && acc.role !== 'student') return false;
+  const effectiveName = acc ? acc.name : name;
+  const effectiveClass = acc ? acc.className : className;
+
+  if (role === 'student') {
+    return accountId === caller.id ||
+      (!accountId && key === loginKey(caller.name, caller.className));
+  }
+  if (role === 'teacher') return classListMatchesScope(classes, effectiveClass);
+  if (role === 'parent') {
+    return parentScopeMatches(childKeys, effectiveName, effectiveClass) ||
+      childKeys.indexOf(key) !== -1;
+  }
+  return false;
+}
+
+async function findPracticeRowByClientId(id, deps) {
+  const clean = String(id || '').trim();
+  if (!clean) return null;
+  const rows = await db('GET', PRACTICE_TABLE, {
+    query: 'client_id=eq.' + eq(clean) + '&select=' + PRACTICE_COLUMNS + '&limit=1'
+  }, deps);
+  return Array.isArray(rows) && rows.length ? rows[0] : null;
+}
+
+async function insertPracticeSubmission(row, deps) {
+  let rows = await db('POST', PRACTICE_TABLE, {
+    query: 'on_conflict=client_id',
+    prefer: 'resolution=ignore-duplicates,return=representation',
+    body: row
+  }, deps);
+
+  if ((!Array.isArray(rows) || !rows.length) && row.client_id) {
+    rows = await db('GET', PRACTICE_TABLE, {
+      query: 'client_id=eq.' + eq(row.client_id) + '&select=' + PRACTICE_COLUMNS + '&limit=1'
+    }, deps);
+  }
+  return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
 
 function normalizeName(value) {
@@ -779,6 +956,186 @@ async function viewResults(body, deps) {
   });
 }
 
+/** Ученик прикрепляет ODF-файл; повтор той же заявки не создаёт дубль. */
+async function submitPracticeFile(body, deps) {
+  const account = await accountFromToken(body.token, deps);
+  requireRole(account, ['student']);
+
+  const clientId = (String(body.submissionId || body.clientId || '').trim() ||
+    Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9)).slice(0, 120);
+  const fileName = String(body.fileName || '').trim();
+  if (!fileName) fail('BAD_FILE', 'Файл не выбран.');
+  if (!practiceExtension(fileName)) {
+    fail('BAD_FILE', 'Можно прикреплять только ODF-файлы: .odt, .ods, .odp, .odf.');
+  }
+
+  const bytes = decodePracticeBase64(body.data);
+  if (!bytes.length || bytes.length > MAX_PRACTICE_FILE) {
+    fail('FILE_TOO_LARGE', 'Файл должен быть не пустым и не больше 2 МБ.');
+  }
+
+  const existing = await findPracticeRowByClientId(clientId, deps);
+  if (existing) {
+    return success({
+      row: existing.client_id || existing.id,
+      submission: practiceRowToSubmission(existing)
+    });
+  }
+
+  const mimeType = String(body.mimeType || 'application/octet-stream').slice(0, 100);
+  const safe = safePracticeName(fileName);
+  const storageKey = practiceStorageKey(clientId, safe);
+  await uploadPracticeFile(storageKey, bytes, mimeType, deps);
+
+  const inserted = await insertPracticeSubmission({
+    client_id: clientId,
+    user_id: account.id,
+    student_name: account.name,
+    class_name: account.className,
+    lesson: String(body.lesson || '').slice(0, 200),
+    work_type: String(body.workType || 'practice').slice(0, 50),
+    label: String(body.label || '').slice(0, 80),
+    file_name: safe,
+    mime_type: mimeType,
+    file_size: bytes.length,
+    storage_key: storageKey,
+    score: 0,
+    max_score: 0,
+    grade: 0,
+    comment: '',
+    reviewer_id: '',
+    reviewed_at: null,
+    created_at: new Date().toISOString()
+  }, deps);
+
+  if (!inserted) fail('DB_ERROR', 'Не удалось сохранить информацию о файле.');
+  return success({
+    row: inserted.client_id || inserted.id,
+    submission: practiceRowToSubmission(inserted)
+  });
+}
+
+/** Список сданных файлов с той же проверкой scope, что и viewResults. */
+async function viewPracticeFiles(body, deps) {
+  const caller = await accountFromToken(body.token, deps);
+  const role = requireRole(caller, ['student', 'teacher', 'parent', 'admin']);
+
+  let classes = [];
+  let childKeys = [];
+  if (role === 'teacher') classes = splitScope(caller.scope);
+  if (role === 'parent') childKeys = splitScope(caller.scope);
+
+  if ((role === 'teacher' && !classes.length) ||
+      (role === 'parent' && !childKeys.length)) {
+    return success({
+      submissions: [],
+      scope: { classes: classes, childKeys: childKeys }
+    });
+  }
+
+  const rows = await db('GET', PRACTICE_TABLE, {
+    query: 'select=' + PRACTICE_COLUMNS + '&order=created_at.desc&limit=1000'
+  }, deps);
+  const accs = await listPracticeAccounts(deps);
+
+  const submissions = (rows || [])
+    .filter(function (row) {
+      return practiceAllowed(caller, role, classes, childKeys, row, accs);
+    })
+    .map(practiceRowToSubmission)
+    .sort(function (a, b) {
+      return String(b.timestamp).localeCompare(String(a.timestamp));
+    })
+    .slice(0, 1000);
+
+  return success({
+    submissions: submissions,
+    scope: { classes: classes, childKeys: childKeys }
+  });
+}
+
+/** Скачивание файла только после проверки прав на строку. */
+async function getPracticeFile(body, deps) {
+  const caller = await accountFromToken(body.token, deps);
+  const role = requireRole(caller, ['student', 'teacher', 'parent', 'admin']);
+  const id = String(body.submissionId || '').trim();
+  if (!id) fail('BAD_REQUEST', 'Не выбран файл.');
+
+  const row = await findPracticeRowByClientId(id, deps);
+  if (!row) fail('NOT_FOUND', 'Файл не найден.');
+
+  const accs = await listPracticeAccounts(deps);
+  const classes = role === 'teacher' ? splitScope(caller.scope) : [];
+  const childKeys = role === 'parent' ? splitScope(caller.scope) : [];
+  if (!practiceAllowed(caller, role, classes, childKeys, row, accs)) {
+    fail('FORBIDDEN', 'Нет доступа к этому файлу.');
+  }
+
+  const bytes = await downloadPracticeFile(String(row.storage_key || ''), deps);
+  if (bytes.length > MAX_PRACTICE_FILE) {
+    fail('FILE_TOO_LARGE', 'Файл слишком большой для скачивания через API.');
+  }
+
+  return success({
+    fileName: String(row.file_name || 'practice-file'),
+    mimeType: String(row.mime_type || 'application/octet-stream'),
+    size: bytes.length,
+    data: bytesToBase64(bytes),
+    submission: practiceRowToSubmission(row)
+  });
+}
+
+/** Учитель или админ ставит баллы, оценку и комментарий. */
+async function gradePracticeFile(body, deps) {
+  const caller = await accountFromToken(body.token, deps);
+  const role = requireRole(caller, ['teacher', 'admin']);
+  const id = String(body.submissionId || '').trim();
+  if (!id) fail('BAD_REQUEST', 'Не выбран файл.');
+
+  const score = toNumber(body.score);
+  const maxScore = toNumber(body.maxScore);
+  if (maxScore <= 0) fail('BAD_REQUEST', 'Укажите максимальный балл.');
+  if (score < 0 || score > maxScore) {
+    fail('BAD_REQUEST', 'Балл должен быть от 0 до ' + maxScore + '.');
+  }
+  const grade = normalizeGrade(body.grade, score, maxScore);
+  const comment = String(body.comment || '').slice(0, 500);
+
+  const row = await findPracticeRowByClientId(id, deps);
+  if (!row) fail('NOT_FOUND', 'Файл не найден.');
+
+  const accs = await listPracticeAccounts(deps);
+  const classes = role === 'teacher' ? splitScope(caller.scope) : [];
+  if (!practiceAllowed(caller, role, classes, [], row, accs)) {
+    fail('FORBIDDEN', 'Этот ученик вне вашей области доступа.');
+  }
+
+  const updatedRows = await db('PATCH', PRACTICE_TABLE, {
+    query: 'client_id=eq.' + eq(id) + '&select=' + PRACTICE_COLUMNS,
+    prefer: 'return=representation',
+    body: {
+      score: score,
+      max_score: maxScore,
+      grade: grade,
+      comment: comment,
+      reviewer_id: caller.id,
+      reviewed_at: new Date().toISOString()
+    }
+  }, deps);
+
+  const updated = Array.isArray(updatedRows) && updatedRows.length
+    ? updatedRows[0]
+    : Object.assign({}, row, {
+      score: score, max_score: maxScore, grade: grade, comment: comment,
+      reviewer_id: caller.id, reviewed_at: new Date().toISOString()
+    });
+
+  return success({
+    row: updated.client_id || updated.id,
+    submission: practiceRowToSubmission(updated)
+  });
+}
+
 async function adminListAccounts(body, deps) {
   await requireRole(await accountFromToken(body.token, deps), ['admin']);
   const accounts = await listAccounts(deps);
@@ -1026,12 +1383,46 @@ async function adminDeleteAccount(body, deps) {
     parentLinks = await removeChildKeyFromParentScopes(account, deps);
   }
   results = await deleteAttemptsForAccount(account, deps);
+  const practiceFiles = await deletePracticeFilesForAccount(account, deps);
   await deleteAccount(account.id, deps);
 
   return success({
     account: accountPublic(account),
-    deleted: { results: results, parentLinks: parentLinks }
+    deleted: {
+      results: results,
+      parentLinks: parentLinks,
+      practiceFiles: practiceFiles
+    }
   });
+}
+
+/** Удаляет сданные файлы и их строки вместе с аккаунтом. */
+async function deletePracticeFilesForAccount(account, deps) {
+  let rows = [];
+  try {
+    rows = await db('GET', PRACTICE_TABLE, {
+      query: 'select=' + PRACTICE_COLUMNS + '&limit=1000'
+    }, deps);
+  } catch (_) {
+    return 0; // схема ещё не применялась — удалять нечего
+  }
+  const key = loginKey(account.name, account.className);
+  const toDelete = (rows || []).filter(function (row) {
+    const userId = String(row.user_id || '');
+    return userId
+      ? userId === account.id
+      : loginKey(row.student_name, row.class_name) === key;
+  });
+
+  for (const row of toDelete) {
+    await deletePracticeFile(String(row.storage_key || ''), deps);
+  }
+
+  if (toDelete.length) {
+    const ids = toDelete.map(function (row) { return eq(row.id); }).join(',');
+    await db('DELETE', PRACTICE_TABLE, { query: 'id=in.(' + ids + ')' }, deps);
+  }
+  return toDelete.length;
 }
 
 async function setStudentClass(body, deps) {
@@ -1149,7 +1540,11 @@ const ACTIONS = {
   setStudentClass: setStudentClass,
   createStudentAccount: createStudentAccount,
   adminUpdateAccount: adminUpdateAccount,
-  adminDeleteAccount: adminDeleteAccount
+  adminDeleteAccount: adminDeleteAccount,
+  submitPracticeFile: submitPracticeFile,
+  viewPracticeFiles: viewPracticeFiles,
+  getPracticeFile: getPracticeFile,
+  gradePracticeFile: gradePracticeFile
 };
 
 async function parseBody(request) {

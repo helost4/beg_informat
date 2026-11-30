@@ -72,8 +72,48 @@ create table if not exists public.progress (
 comment on column public.progress.scope is
   'Например: variant:A, homework, exam:ege:13:block1.';
 
+-- Файлы практических работ. Сам файл лежит в приватном бакете Storage,
+-- здесь — метаданные, подпись и оценка учителя.
+create table if not exists public.practice_submissions (
+  id           bigint generated always as identity primary key,
+  client_id    text unique,
+  user_id      text references public.users(id) on delete set null,
+  student_name text not null default '',
+  class_name   text not null default '',
+  lesson       text not null default '',
+  work_type    text not null default 'practice',
+  label        text not null default '',
+  file_name    text not null default '',
+  mime_type    text not null default '',
+  file_size    integer not null default 0,
+  storage_key  text not null default '',
+  score        numeric not null default 0,
+  max_score    numeric not null default 0,
+  grade        integer not null default 0,
+  comment      text not null default '',
+  reviewer_id  text,
+  reviewed_at  timestamptz,
+  created_at   timestamptz not null default now()
+);
+
+comment on column public.practice_submissions.client_id is
+  'Ключ идемпотентности сдачи: submissionId из клиента.';
+comment on column public.practice_submissions.storage_key is
+  'Путь к файлу в приватном бакете practice-files.';
+
+create index if not exists practice_submissions_user_idx
+  on public.practice_submissions (user_id, created_at desc);
+create index if not exists practice_submissions_lesson_idx
+  on public.practice_submissions (work_type, lesson);
+
+-- Приватный бакет: читать файлы можно только через /api после проверки прав.
+insert into storage.buckets (id, name, public)
+  values ('practice-files', 'practice-files', false)
+  on conflict (id) do nothing;
+
 -- Edge Function работает от service_role и минует RLS. Прямой доступ
 -- anon/authenticated намеренно запрещён: вся логика прав живёт в /api.
 alter table public.users    enable row level security;
 alter table public.attempts enable row level security;
 alter table public.progress enable row level security;
+alter table public.practice_submissions enable row level security;

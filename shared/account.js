@@ -387,6 +387,96 @@
     });
   }
 
+  /* ---------------- ФАЙЛЫ ПРАКТИЧЕСКИХ РАБОТ ---------------- */
+
+  /** Отправляет один уже прочитанный в base64 файл. Файлы не идут в офлайн-очередь. */
+  function submitPracticeFile(data) {
+    requireAuth();
+    var payload = data || {};
+    var submissionId = String(payload.submissionId || resultId(payload));
+
+    return post('submitPracticeFile', {
+      token: token(),
+      submissionId: submissionId,
+      lesson: payload.lesson || '',
+      workType: payload.workType || 'practice',
+      label: payload.label || '',
+      fileName: payload.fileName || '',
+      mimeType: payload.mimeType || 'application/octet-stream',
+      size: payload.size || 0,
+      data: payload.data || ''
+    }).then(function (res) {
+      return {
+        row: res.row,
+        submission: res.submission || null
+      };
+    });
+  }
+
+  /** Список сданных файлов. Учитель/админ видят свой scope, родитель — своих детей. */
+  function viewPracticeFiles() {
+    requireAuth();
+    return post('viewPracticeFiles', { token: token() }).then(function (res) {
+      return {
+        submissions: Array.isArray(res.submissions) ? res.submissions : [],
+        scope: res.scope || { classes: [], childKeys: [] }
+      };
+    });
+  }
+
+  function getPracticeFile(submissionId) {
+    requireAuth();
+    return post('getPracticeFile', {
+      token: token(),
+      submissionId: String(submissionId || '')
+    }).then(function (res) {
+      return {
+        fileName: res.fileName || '',
+        mimeType: res.mimeType || 'application/octet-stream',
+        size: res.size || 0,
+        data: res.data || ''
+      };
+    });
+  }
+
+  function base64ToBytes(value) {
+    var binary = atob(String(value || ''));
+    var bytes = new Uint8Array(binary.length);
+    for (var i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  /** Скачивает файл через API — публичных ссылок на хранилище нет. */
+  function downloadPracticeFile(submissionId) {
+    return getPracticeFile(submissionId).then(function (file) {
+      var blob = new Blob([base64ToBytes(file.data)], { type: file.mimeType });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = file.fileName || 'practice-file';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      return file;
+    });
+  }
+
+  function gradePracticeFile(data) {
+    requireAuth();
+    var payload = data || {};
+    return post('gradePracticeFile', {
+      token: token(),
+      submissionId: String(payload.submissionId || ''),
+      score: payload.score,
+      maxScore: payload.maxScore,
+      grade: payload.grade,
+      comment: payload.comment || ''
+    }).then(function (res) {
+      return res.row;
+    });
+  }
+
   function adminListAccounts() {
     requireAuth();
     return post('adminListAccounts', { token: token() }).then(function (res) {
@@ -569,6 +659,11 @@
     saveResult: saveResult,
     getMyResults: getMyResults,
     viewResults: viewResults,
+    submitPracticeFile: submitPracticeFile,
+    viewPracticeFiles: viewPracticeFiles,
+    getPracticeFile: getPracticeFile,
+    downloadPracticeFile: downloadPracticeFile,
+    gradePracticeFile: gradePracticeFile,
     adminListAccounts: adminListAccounts,
     adminCreateAccount: adminCreateAccount,
     adminSetRole: adminSetRole,

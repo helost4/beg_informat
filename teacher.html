@@ -102,6 +102,22 @@
     </div>
     <div class="dash-muted" id="resultsEmpty" hidden>Работ пока нет.</div>
   </div>
+
+  <div class="dash-card">
+    <h2>📎 Файлы практических работ</h2>
+    <div class="table-scroll">
+      <table class="practice-grade-table" id="practiceFilesTable" hidden>
+        <thead>
+          <tr>
+            <th>Дата</th><th>Ученик</th><th>Работа</th><th>Файл</th><th>Подпись</th>
+            <th>Баллы</th><th>Макс.</th><th>Оценка</th><th>Комментарий</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="practiceFilesBody"></tbody>
+      </table>
+    </div>
+    <div class="dash-muted" id="practiceFilesEmpty" hidden>Сданных файлов пока нет.</div>
+  </div>
 </div>
 
 <script src="shared/account.js"></script>
@@ -115,6 +131,7 @@
   var statusEl = document.getElementById('status');
   var students = [];
   var results = [];
+  var practiceFiles = [];
   var createdList = [];
   var scope = { classes: [], childKeys: [] };
   var LETTERS = ['а', 'б', 'в', 'г'];
@@ -262,10 +279,63 @@
     }).join('');
   }
 
+  function renderPracticeFiles() {
+    var list = practiceFiles.filter(function (f) { return matchesFilters_(f.className); })
+      .slice(0, 100);
+    var table = document.getElementById('practiceFilesTable');
+    var empty = document.getElementById('practiceFilesEmpty');
+
+    if (!list.length) {
+      table.hidden = true;
+      empty.hidden = false;
+      return;
+    }
+
+    empty.hidden = true;
+    table.hidden = false;
+    document.getElementById('practiceFilesBody').innerHTML = list.map(function (f) {
+      var grades = [2, 3, 4, 5].map(function (g) {
+        return '<option value="' + g + '"' +
+          (Number(f.grade) === g ? ' selected' : '') + '>' + g + '</option>';
+      }).join('');
+
+      return '<tr data-id="' + esc(f.id) + '">' +
+        '<td><small>' + esc(Account.formatDate(f.timestamp)) + '</small></td>' +
+        '<td><b>' + esc(f.studentName) + '</b><div class="ps-muted">' +
+          esc(f.className) + '</div></td>' +
+        '<td>' + esc(f.lesson) + '<div class="ps-muted">' +
+          esc(f.workType || '') + '</div></td>' +
+        '<td><button type="button" class="ps-download" data-download="' +
+          esc(f.id) + '">Скачать</button><div class="ps-muted">' +
+          esc(f.fileName) + '</div></td>' +
+        '<td>' + esc(f.label || '—') + '</td>' +
+        '<td><input type="number" class="g-score" min="0" max="100" step="1" value="' +
+          esc(f.score) + '"></td>' +
+        '<td><input type="number" class="g-max" min="1" max="100" step="1" value="' +
+          esc(f.maxScore || 5) + '"></td>' +
+        '<td><select class="g-grade">' + grades + '</select></td>' +
+        '<td><input type="text" class="g-comment" maxlength="500" value="' +
+          esc(f.comment || '') + '" placeholder="Что исправить"></td>' +
+        '<td><button type="button" class="grade-save">Сохранить</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  function loadPracticeFiles() {
+    return Account.viewPracticeFiles().then(function (data) {
+      practiceFiles = data.submissions || [];
+      renderPracticeFiles();
+    }).catch(function (err) {
+      setStatus('Не удалось загрузить сданные файлы: ' +
+        (err && err.message ? err.message : err), 'error');
+    });
+  }
+
   function renderAll() {
     renderClassFilter();
     renderStudents();
     renderResults();
+    renderPracticeFiles();
   }
 
   function populateCreateClasses() {
@@ -368,6 +438,7 @@
           results = data.results || [];
           scope = data.scope || scope;
           renderStats(); renderAll(); populateCreateClasses();
+          loadPracticeFiles();
         });
       })
       .catch(function (err) {
@@ -379,11 +450,13 @@
   document.getElementById('classFilter').addEventListener('change', function () {
     renderStudents();
     renderResults();
+    renderPracticeFiles();
   });
 
   document.getElementById('letterFilter').addEventListener('change', function () {
     renderStudents();
     renderResults();
+    renderPracticeFiles();
   });
 
   document.getElementById('studentsBody').addEventListener('change', function (e) {
@@ -400,6 +473,9 @@
         results.forEach(function (r) {
           if (r.accountId === select.dataset.id) r.className = className;
         });
+        practiceFiles.forEach(function (f) {
+          if (f.accountId === select.dataset.id) f.className = className;
+        });
         renderClassFilter();
         renderStudents();
         renderResults();
@@ -409,6 +485,51 @@
         setStatus('Ошибка: ' + (err && err.message ? err.message : err), 'error');
       })
       .then(function () { select.disabled = false; });
+  });
+
+  document.getElementById('practiceFilesBody').addEventListener('click', function (e) {
+    var download = e.target.closest ? e.target.closest('[data-download]') : null;
+    if (download) {
+      download.disabled = true;
+      Account.downloadPracticeFile(download.dataset.download).catch(function (err) {
+        setStatus('Не удалось скачать файл: ' +
+          (err && err.message ? err.message : err), 'error');
+      }).then(function () { download.disabled = false; });
+      return;
+    }
+
+    var save = e.target.closest ? e.target.closest('.grade-save') : null;
+    if (!save) return;
+
+    var row = save.closest('tr');
+    var id = row && row.dataset.id;
+    if (!id) return;
+
+    var score = Number(row.querySelector('.g-score').value);
+    var maxScore = Number(row.querySelector('.g-max').value);
+    var grade = Number(row.querySelector('.g-grade').value);
+    var comment = row.querySelector('.g-comment').value;
+
+    save.disabled = true;
+    setStatus('Сохраняем оценку…');
+    Account.gradePracticeFile({
+      submissionId: id, score: score, maxScore: maxScore,
+      grade: grade, comment: comment
+    }).then(function () {
+      practiceFiles.forEach(function (f) {
+        if (String(f.id) === String(id)) {
+          f.score = score;
+          f.maxScore = maxScore;
+          f.grade = grade;
+          f.comment = comment;
+          f.reviewedAt = new Date().toISOString();
+        }
+      });
+      renderPracticeFiles();
+      setStatus('Оценка сохранена.', 'ok');
+    }).catch(function (err) {
+      setStatus('Ошибка: ' + (err && err.message ? err.message : err), 'error');
+    }).then(function () { save.disabled = false; });
   });
 
   document.getElementById('exportBtn').onclick = function () {
@@ -444,6 +565,7 @@
     renderStats();
     renderAll();
     populateCreateClasses();
+    loadPracticeFiles();
     var scopeNote = (student.role === 'teacher' && !(scope.classes || []).length)
       ? ' Для вас пока не назначены классы — обратитесь к администратору.'
       : '';

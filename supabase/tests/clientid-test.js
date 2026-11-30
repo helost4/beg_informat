@@ -68,6 +68,34 @@ const Account = win.Account;
   ok('adminDeleteAccount отправляет accountId', delReq.accountId === 'u3');
   ok('adminDeleteAccount возвращает deleted', !!delRes.deleted && delRes.deleted.results === 0);
 
+  await Account.submitPracticeFile({
+    submissionId: 'sub-1', lesson: 'Практика № 5', workType: 'practice-05',
+    label: 'Отчёт', fileName: 'Пр5.odt', mimeType: 'application/vnd.oasis.opendocument.text',
+    size: 12, data: 'YQ=='
+  });
+  const fileReq = sent[sent.length - 1];
+  ok('submitPracticeFile sends action', fileReq.action === 'submitPracticeFile');
+  ok('submitPracticeFile sends token', fileReq.token === 'tok');
+  ok('submitPracticeFile sends submissionId', fileReq.submissionId === 'sub-1');
+  ok('submitPracticeFile sends fileName', fileReq.fileName === 'Пр5.odt');
+  ok('submitPracticeFile sends data', fileReq.data === 'YQ==');
+
+  await Account.viewPracticeFiles();
+  ok('viewPracticeFiles sends action', sent[sent.length - 1].action === 'viewPracticeFiles');
+
+  await Account.getPracticeFile('sub-1');
+  const getReq = sent[sent.length - 1];
+  ok('getPracticeFile sends action', getReq.action === 'getPracticeFile');
+  ok('getPracticeFile sends id', getReq.submissionId === 'sub-1');
+
+  await Account.gradePracticeFile({
+    submissionId: 'sub-1', score: 4, maxScore: 5, grade: 4, comment: 'Исправьте опечатку'
+  });
+  const gradeReq = sent[sent.length - 1];
+  ok('gradePracticeFile sends action', gradeReq.action === 'gradePracticeFile');
+  ok('gradePracticeFile sends score', gradeReq.score === 4);
+  ok('gradePracticeFile sends comment', gradeReq.comment === 'Исправьте опечатку');
+
   ok('normalizeClassName: «5 а» → «5а»', Account.normalizeClassName('5 а') === '5а');
   ok('baseClass: «5а» → «5 класс»', Account.baseClass('5а') === '5 класс');
   ok('subclassOf: «5а» → «а»', Account.subclassOf('5а') === 'а');

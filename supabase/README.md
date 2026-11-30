@@ -6,12 +6,11 @@
 
 | Файл | Назначение |
 |------|------------|
-| `schema.sql` | Таблицы `users`, `attempts`, `progress`, индексы, RLS. |
+| `schema.sql` | Таблицы `users`, `attempts`, `progress`, `practice_submissions`, индексы, RLS и приватный бакет `practice-files`. |
 | `import.sql` | Импорт CSV-выгрузок листов «Аккаунты» и «Лист1». |
-| `functions/api/index.ts` | Точка входа Edge Function (CLI ожидает `index.ts`). |
 | `functions/api/index.js` | Логика `/functions/v1/api` — drop-in замена `/exec`. |
-| `functions/api/test.mjs` | 71 проверка контракта API на моке Supabase REST. |
-| `tests/clientid-test.js` | 15 проверок `clientId`, офлайн-очереди и подклассов. |
+| `functions/api/test.mjs` | 108 проверок контракта API на моке Supabase REST и Storage. |
+| `tests/clientid-test.js` | 30 проверок `clientId`, офлайн-очереди, подклассов и файловых действий. |
 | `../shared/account.js` | Клиент теперь всегда шлёт `clientId` (идемпотентность). |
 
 **Важно:** dual-write/тень (шаг 4 плана) ещё не реализован. Сейчас Edge Function пишет только в Supabase. Переключать трафик следует после импорта и сверки.
@@ -24,7 +23,8 @@
 - `attempts.client_id` — ключ идемпотентности из `_id`/`clientId` клиента. Повторная отправка после потери ответа не создаёт дубль.
 - `attempts.legacy_row` — номер строки CSV для сверки со старым листом.
 - `progress` — материализованное состояние урока; сейчас клиент по-прежнему хранит черновик в `localStorage`.
-- RLS включён, политик нет: весь доступ идёт через Edge Function с `service_role`. Прямой anon-доступ запрещён.
+- `practice_submissions.client_id` — ключ идемпотентности сдачи файла; `storage_key` указывает на объект в приватном бакете `practice-files`.
+- RLS включён, политик нет: весь доступ идёт через Edge Function с `service_role`. Прямой anon-доступ запрещён. Бакет `practice-files` тоже приватный — файлы выдаются только через `getPracticeFile`.
 
 ## 1. Создание проекта и секретов
 
@@ -118,7 +118,7 @@ values
 
 ### Подклассы
 
-Логика полностью совпадает с Apps Script (версия `2026-11-23-admin-delete-v1`):
+Логика полностью совпадает с Apps Script (версия `2026-11-30-practice-files-v1`):
 
 ```
 setStudentClass       { token, accountId, className } → { ok, result, account }
@@ -127,6 +127,14 @@ createStudentAccount  { token, name, className } → { ok, result, created[], er
 adminUpdateAccount    { token, accountId, name?, className?, newPassword?, generatePassword? }
                                                 → { ok, result, account, credentials? }
 adminDeleteAccount    { token, accountId }        → { ok, result, account, deleted }
+submitPracticeFile    { token, submissionId, lesson, workType, label,
+                        fileName, mimeType, size, data }
+                                                   → { ok, result, row, submission }
+viewPracticeFiles     { token }                   → { ok, result, submissions, scope }
+getPracticeFile       { token, submissionId }     → { ok, result, fileName, mimeType,
+                                                      size, data, submission }
+gradePracticeFile     { token, submissionId, score, maxScore, grade, comment }
+                                                   → { ok, result, row, submission }
 ```
 
 Публичная регистрация (`register`) отключена: сервер возвращает
@@ -135,8 +143,14 @@ adminDeleteAccount    { token, accountId }        → { ok, result, account, del
 `adminUpdateAccount` доступен только администратору и только для роли `student`.
 `adminDeleteAccount` тоже доступен только администратору: он удаляет аккаунт,
 все результаты ученика (включая старые строки без `user_id`) и ключ ребёнка
-в `scope` родителей. Ответ содержит `deleted.results` и `deleted.parentLinks`.
+в `scope` родителей, а также сданные файлы практических работ и объекты Storage.
+Ответ содержит `deleted.results`, `deleted.parentLinks` и `deleted.practiceFiles`.
 Последнего администратора удалить нельзя (`LAST_ADMIN`).
+
+Файлы практических работ: только ODF (`.odt`, `.ods`, `.odp`, `.odf`) до 2 МБ,
+загрузка идёт сразу и не использует офлайн-очередь. `submissionId` защищает от
+дублей. Список и скачивание доступны по scope (`5 класс` включает `5а`, `5б`, …),
+оценку ставит только учитель или админ. Публичных URL у файлов нет.
 
 - доступно `teacher` и `admin`; учитель ограничен своим `scope`, где `5 класс` включает `5а`, `5б`, …;
 - `className` нормализуется (`5 а` / `5-а` / `5А` → `5а`), некорректные значения — `BAD_REQUEST`, занятые — `ACCOUNT_EXISTS`;
@@ -160,8 +174,8 @@ window.ACCOUNT_API_URL = 'https://<PROJECT_REF>.supabase.co/functions/v1/api';
 ## 6. Тесты
 
 ```bash
-node supabase/functions/api/test.mjs           # 71 проверка
-node supabase/tests/clientid-test.js           # 15 проверок
+node supabase/functions/api/test.mjs           # 108 проверок
+node supabase/tests/clientid-test.js           # 30 проверок
 ```
 
 ## Порядок включения (рекомендуемый)

@@ -153,6 +153,13 @@ adminUpdateAccount   { token, accountId, name?, className?,     → account, cre
                        newPassword?, generatePassword? }         (только admin, только student)
 adminDeleteAccount   { token, accountId }                       → account, deleted
                                                                 (только admin)
+submitPracticeFile   { token, submissionId, lesson, workType,    → row, submission
+                       label, fileName, mimeType, size, data }    (только student)
+viewPracticeFiles    { token }                                   → submissions, scope
+getPracticeFile      { token, submissionId }                     → fileName, mimeType,
+                                                                  size, data
+gradePracticeFile    { token, submissionId, score, maxScore,     → row, submission
+                       grade, comment }                           (teacher/admin)
 ```
 
 `createStudentAccount` создаёт учеников с серверно-сгенерированным паролем.
@@ -169,6 +176,23 @@ adminDeleteAccount   { token, accountId }                       → account, del
 в `scope` родителей. В ответе приходит счётчик `deleted.results` и
 `deleted.parentLinks`. Удаление последнего администратора запрещено (`LAST_ADMIN`).
 Операция необратима: интерфейс запрашивает обычное подтверждение браузера.
+Вместе с аккаунтом удаляются и сданные файлы практических работ (`deleted.practiceFiles`).
+
+### Файлы практических работ
+
+Ученик прикрепляет ODF-файл (`.odt`, `.ods`, `.odp`, `.odf`, до 2 МБ) в конце
+практической работы. Файл сохраняется в папке Google Drive «Практические работы»,
+а в листе «Практика-файлы» — метаданные и оценка. `submissionId` работает как ключ
+идемпотентности: повторная отправка не создаёт дубль. Файлы **не** идут в офлайн-очередь —
+без интернета нужно показать ошибку и повторить отправку.
+
+`viewPracticeFiles` доступен всем ролям: ученик видит только свои сдачи, учитель —
+классы из `scope` (`5 класс` включает `5а`, `5б`, …), родитель — привязанных детей,
+админ — все. `getPracticeFile` возвращает base64 и работает только после проверки прав;
+публичных ссылок на файлы нет. `gradePracticeFile` доступен только учителю и админу:
+сервер принимает баллы, оценку и комментарий и проверяет `scope` по текущему классу ученика.
+Текущая версия скрипта — `2026-11-30-practice-files-v1`; после загрузки кода нужно
+создать новую версию и повторно развернуть веб-приложение.
 
 `viewResults` доступен ролям `teacher`, `parent` и `admin`. Учитель получит
 только строки своих классов, родитель — только привязанных детей. Ответы
