@@ -204,6 +204,17 @@
     ]
   };
 
+  /* Контрольные работы по классам */
+  const CONTROL_CATALOG = {
+    "10 класс": [
+      {
+        file: "10-class/control-10-numeration.html",
+        title: "Контрольная работа. Системы счисления",
+        tag: "40 минут · 10 вариантов · 10 заданий"
+      }
+    ]
+  };
+
   /* ---------- Рендер уроков ---------- */
   const container = document.getElementById('lessonsList');
 
@@ -356,6 +367,14 @@
       allClasses
         ? 'Уроки пока не добавлены.'
         : `Для ${selectedClass} пока нет обычных уроков.`
+    );
+
+    renderSection(
+      '📝 Контрольные работы' + (allClasses ? ' — все классы' : ' · ' + selectedClass),
+      itemsForClass(CONTROL_CATALOG, selectedClass),
+      allClasses
+        ? 'Контрольные работы пока не добавлены.'
+        : `Для ${selectedClass} пока нет контрольных работ.`
     );
 
     renderExamSection(selectedClass);

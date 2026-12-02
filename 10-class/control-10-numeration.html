@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Контрольная работа. Системы счисления — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .control-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #eff6ff;
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .timer-box {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e40af;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-box.warning { color: #dc2626; }
+  .control-notice {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    color: #78350f;
+    line-height: 1.5;
+  }
+  .task input[type=text] {
+    font-family: "Courier New", monospace;
+    letter-spacing: .04em;
+  }
+  .result-line {
+    font-size: 1.4rem;
+    margin: 10px 0;
+    font-weight: 600;
+  }
+  .bubble-field .bubble {
+    font-size: 2.2rem;
+  }
+  @media (max-width: 640px) {
+    .timer-box { font-size: 1.3rem; }
+    .control-toolbar { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubble-field" aria-hidden="true">
+  <span class="bubble" style="top:10%; left:6%;  animation-delay:0s;">2</span>
+  <span class="bubble" style="top:24%; left:91%; animation-delay:1s;">8</span>
+  <span class="bubble" style="top:58%; left:8%;  animation-delay:2s;">10</span>
+  <span class="bubble" style="top:80%; left:86%; animation-delay:1.5s;">16</span>
+  <span class="bubble" style="top:42%; left:50%; animation-delay:.5s;">₁₀</span>
+  <span class="bubble" style="top:90%; left:44%; animation-delay:2.5s;">🧮</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🧮</div>
+    <h1>Контрольная работа. Системы счисления</h1>
+    <div class="sub">10 класс · 10 вариантов · 10 заданий · 40 минут</div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="card" id="workCard">
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">
+        👤 Ученик: <span id="studentNameDisplay">—</span>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">
+        ФИО и класс подставлены из вашего входа и будут отправлены учителю вместе с результатом.
+      </div>
+    </div>
+
+    <div class="control-toolbar">
+      <div class="timer-box" id="timerBox">⏱ <span id="timer">40:00</span></div>
+      <div class="muted" id="progressText">Отвечено 0 из 10</div>
+    </div>
+
+    <div class="control-notice">
+      ⚠️ Ответы проверяются <b>только после сдачи работы</b>. После нажатия кнопки изменить ответы нельзя.
+      На выполнение отводится 40 минут; по истечении времени работа будет сдана автоматически.
+    </div>
+
+    <div id="tasks"></div>
+
+    <div style="text-align:center;margin-top:22px">
+      <button class="btn" id="submitBtn">✅ Завершить и сдать работу</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard" style="text-align:center">
+    <div class="muted">Результат контрольной работы</div>
+    <div class="result-line" id="finalScore"></div>
+    <div class="grade" id="finalGrade"></div>
+    <div class="muted" id="finalComment" style="margin-top:10px"></div>
+    <div class="muted" id="sentStatus" style="margin-top:14px;font-size:.85rem;"></div>
+    <button class="btn ghost" style="margin-top:20px" id="restartBtn">🔄 Получить другой вариант</button>
+  </div>
+
+  <footer>УМК К.Ю. Полякова · Контрольная работа по информатике (10 класс)</footer>
+</div>
+
+<script>
+const CONTROL_DATA = {
+  "title": "Контрольная работа. Системы счисления",
+  "className": "10 класс",
+  "variants": {
+    "1": [
+      {
+        "q": "Переведите число 1001010₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "74"
+      },
+      {
+        "q": "Переведите число 570₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "376"
+      },
+      {
+        "q": "Переведите число 5F₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "95"
+      },
+      {
+        "q": "Переведите число 42 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "101010"
+      },
+      {
+        "q": "Переведите число 473 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "731"
+      },
+      {
+        "q": "Переведите число 335 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "14F"
+      },
+      {
+        "q": "Вычислите: 1010000₂ + 37₈. Ответ запишите в десятичной системе.",
+        "answer": "111"
+      },
+      {
+        "q": "Вычислите: 10110₂ × 4₁₀. Ответ запишите в десятичной системе.",
+        "answer": "88"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 317 в двоичной системе без ведущих нулей?",
+        "answer": "9"
+      },
+      {
+        "q": "Переведите число 5D₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1011101"
+      }
+    ],
+    "2": [
+      {
+        "q": "Переведите число 10011001₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "153"
+      },
+      {
+        "q": "Переведите число 535₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "349"
+      },
+      {
+        "q": "Переведите число 19₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "25"
+      },
+      {
+        "q": "Переведите число 125 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1111101"
+      },
+      {
+        "q": "Переведите число 434 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "662"
+      },
+      {
+        "q": "Переведите число 354 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "162"
+      },
+      {
+        "q": "Вычислите: 100011₂ + 24₈. Ответ запишите в десятичной системе.",
+        "answer": "55"
+      },
+      {
+        "q": "Вычислите: 10110₂ × 3₁₀. Ответ запишите в десятичной системе.",
+        "answer": "66"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 1705 в двоичной системе без ведущих нулей?",
+        "answer": "11"
+      },
+      {
+        "q": "Переведите число 65₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1100101"
+      }
+    ],
+    "3": [
+      {
+        "q": "Переведите число 1101111₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "111"
+      },
+      {
+        "q": "Переведите число 624₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "404"
+      },
+      {
+        "q": "Переведите число BC₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "188"
+      },
+      {
+        "q": "Переведите число 135 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10000111"
+      },
+      {
+        "q": "Переведите число 355 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "543"
+      },
+      {
+        "q": "Переведите число 622 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "26E"
+      },
+      {
+        "q": "Вычислите: 101100₂ + 54₈. Ответ запишите в десятичной системе.",
+        "answer": "88"
+      },
+      {
+        "q": "Вычислите: 11010₂ × 7₁₀. Ответ запишите в десятичной системе.",
+        "answer": "182"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 893 в двоичной системе без ведущих нулей?",
+        "answer": "10"
+      },
+      {
+        "q": "Переведите число 7D₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1111101"
+      }
+    ],
+    "4": [
+      {
+        "q": "Переведите число 111100₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "60"
+      },
+      {
+        "q": "Переведите число 404₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "260"
+      },
+      {
+        "q": "Переведите число 9B₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "155"
+      },
+      {
+        "q": "Переведите число 74 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1001010"
+      },
+      {
+        "q": "Переведите число 292 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "444"
+      },
+      {
+        "q": "Переведите число 685 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "2AD"
+      },
+      {
+        "q": "Вычислите: 100110₂ + 46₈. Ответ запишите в десятичной системе.",
+        "answer": "76"
+      },
+      {
+        "q": "Вычислите: 1011₂ × 5₁₀. Ответ запишите в десятичной системе.",
+        "answer": "55"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 1909 в двоичной системе без ведущих нулей?",
+        "answer": "11"
+      },
+      {
+        "q": "Переведите число 88₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10001000"
+      }
+    ],
+    "5": [
+      {
+        "q": "Переведите число 10011001₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "153"
+      },
+      {
+        "q": "Переведите число 247₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "167"
+      },
+      {
+        "q": "Переведите число 7D₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "125"
+      },
+      {
+        "q": "Переведите число 124 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1111100"
+      },
+      {
+        "q": "Переведите число 212 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "324"
+      },
+      {
+        "q": "Переведите число 280 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "118"
+      },
+      {
+        "q": "Вычислите: 11100₂ + 75₈. Ответ запишите в десятичной системе.",
+        "answer": "89"
+      },
+      {
+        "q": "Вычислите: 1101₂ × 5₁₀. Ответ запишите в десятичной системе.",
+        "answer": "65"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 1179 в двоичной системе без ведущих нулей?",
+        "answer": "11"
+      },
+      {
+        "q": "Переведите число 6A₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1101010"
+      }
+    ],
+    "6": [
+      {
+        "q": "Переведите число 10000001₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "129"
+      },
+      {
+        "q": "Переведите число 564₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "372"
+      },
+      {
+        "q": "Переведите число DC₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "220"
+      },
+      {
+        "q": "Переведите число 157 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10011101"
+      },
+      {
+        "q": "Переведите число 242 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "362"
+      },
+      {
+        "q": "Переведите число 468 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "1D4"
+      },
+      {
+        "q": "Вычислите: 1001010₂ + 31₈. Ответ запишите в десятичной системе.",
+        "answer": "99"
+      },
+      {
+        "q": "Вычислите: 1101₂ × 6₁₀. Ответ запишите в десятичной системе.",
+        "answer": "78"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 1908 в двоичной системе без ведущих нулей?",
+        "answer": "11"
+      },
+      {
+        "q": "Переведите число 10₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10000"
+      }
+    ],
+    "7": [
+      {
+        "q": "Переведите число 10000101₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "133"
+      },
+      {
+        "q": "Переведите число 244₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "164"
+      },
+      {
+        "q": "Переведите число 87₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "135"
+      },
+      {
+        "q": "Переведите число 118 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1110110"
+      },
+      {
+        "q": "Переведите число 193 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "301"
+      },
+      {
+        "q": "Переведите число 586 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "24A"
+      },
+      {
+        "q": "Вычислите: 1010100₂ + 74₈. Ответ запишите в десятичной системе.",
+        "answer": "144"
+      },
+      {
+        "q": "Вычислите: 11110₂ × 8₁₀. Ответ запишите в десятичной системе.",
+        "answer": "240"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 545 в двоичной системе без ведущих нулей?",
+        "answer": "10"
+      },
+      {
+        "q": "Переведите число 2C₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "101100"
+      }
+    ],
+    "8": [
+      {
+        "q": "Переведите число 110001₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "49"
+      },
+      {
+        "q": "Переведите число 527₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "343"
+      },
+      {
+        "q": "Переведите число 62₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "98"
+      },
+      {
+        "q": "Переведите число 81 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "1010001"
+      },
+      {
+        "q": "Переведите число 375 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "567"
+      },
+      {
+        "q": "Переведите число 767 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "2FF"
+      },
+      {
+        "q": "Вычислите: 11001₂ + 76₈. Ответ запишите в десятичной системе.",
+        "answer": "87"
+      },
+      {
+        "q": "Вычислите: 11001₂ × 6₁₀. Ответ запишите в десятичной системе.",
+        "answer": "150"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 1465 в двоичной системе без ведущих нулей?",
+        "answer": "11"
+      },
+      {
+        "q": "Переведите число DD₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "11011101"
+      }
+    ],
+    "9": [
+      {
+        "q": "Переведите число 1011111₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "95"
+      },
+      {
+        "q": "Переведите число 265₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "181"
+      },
+      {
+        "q": "Переведите число BB₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "187"
+      },
+      {
+        "q": "Переведите число 143 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10001111"
+      },
+      {
+        "q": "Переведите число 268 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "414"
+      },
+      {
+        "q": "Переведите число 291 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "123"
+      },
+      {
+        "q": "Вычислите: 100001₂ + 53₈. Ответ запишите в десятичной системе.",
+        "answer": "76"
+      },
+      {
+        "q": "Вычислите: 11001₂ × 6₁₀. Ответ запишите в десятичной системе.",
+        "answer": "150"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 665 в двоичной системе без ведущих нулей?",
+        "answer": "10"
+      },
+      {
+        "q": "Переведите число 97₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "10010111"
+      }
+    ],
+    "10": [
+      {
+        "q": "Переведите число 1010001₂ в десятичную систему. Ответ запишите числом.",
+        "answer": "81"
+      },
+      {
+        "q": "Переведите число 423₈ в десятичную систему. Ответ запишите числом.",
+        "answer": "275"
+      },
+      {
+        "q": "Переведите число 60₁₆ в десятичную систему. Ответ запишите числом.",
+        "answer": "96"
+      },
+      {
+        "q": "Переведите число 56 в двоичную систему. Ответ запишите без индекса.",
+        "answer": "111000"
+      },
+      {
+        "q": "Переведите число 294 в восьмеричную систему. Ответ запишите без индекса.",
+        "answer": "446"
+      },
+      {
+        "q": "Переведите число 827 в шестнадцатеричную систему. Ответ запишите без индекса, цифры A–F заглавными.",
+        "answer": "33B"
+      },
+      {
+        "q": "Вычислите: 1000101₂ + 72₈. Ответ запишите в десятичной системе.",
+        "answer": "127"
+      },
+      {
+        "q": "Вычислите: 10001₂ × 7₁₀. Ответ запишите в десятичной системе.",
+        "answer": "119"
+      },
+      {
+        "q": "Сколько бит нужно, чтобы записать число 453 в двоичной системе без ведущих нулей?",
+        "answer": "9"
+      },
+      {
+        "q": "Переведите число 2D₁₆ в двоичную систему. Ответ запишите без индекса.",
+        "answer": "101101"
+      }
+    ]
+  }
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function initControlWork(){
+  'use strict';
+
+  /* ---------- ДОСТУП ---------- */
+  const student = window.__student || (window.Account && Account.currentStudent());
+  if (!student) return;
+
+  const baseClass = (window.Account && Account.baseClass)
+    ? Account.baseClass(student.class)
+    : student.class;
+  const privileged = window.Account && Account.hasAnyRole &&
+    Account.hasAnyRole(['teacher', 'parent', 'admin']);
+
+  if (baseClass !== CONTROL_DATA.className && !privileged) {
+    alert('Эта контрольная работа предназначена для ' + CONTROL_DATA.className + '.');
+    window.location.href = '../lessons.html';
+    return;
+  }
+
+  const TITLE = CONTROL_DATA.title;
+  const DURATION_MS = 40 * 60 * 1000;
+  const MAX_SCORE = 10;
+  const variantKeys = Object.keys(CONTROL_DATA.variants).map(Number);
+  const studentKey = (student.accountId || student.id) || 'anonymous';
+  const PROGRESS_KEY = 'controlNumeration:v1:' + studentKey;
+  const LAST_KEY = 'controlNumeration:last:' + studentKey;
+  const NEXT_KEY = 'controlNumeration:next:' + studentKey;
+
+  const workCard = document.getElementById('workCard');
+  const resultCard = document.getElementById('resultCard');
+  const tasksEl = document.getElementById('tasks');
+  const timerEl = document.getElementById('timer');
+  const timerBox = document.getElementById('timerBox');
+  const progressEl = document.getElementById('progressText');
+  const variantBadge = document.getElementById('variantBadge');
+  const nameDisplay = document.getElementById('studentNameDisplay');
+  const finalScoreEl = document.getElementById('finalScore');
+  const finalGradeEl = document.getElementById('finalGrade');
+  const finalCommentEl = document.getElementById('finalComment');
+  const sentStatusEl = document.getElementById('sentStatus');
+  const submitBtn = document.getElementById('submitBtn');
+  const restartBtn = document.getElementById('restartBtn');
+
+  nameDisplay.textContent = student.name + ' · ' + student.class;
+
+  let progress = readProgress();
+  let variant = null;
+  let record = null;
+  let timerId = null;
+  let submitting = false;
+
+  /* ---------- ЗАПИСИ ПРОХОЖДЕНИЯ ---------- */
+  function readProgress(){
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      return (data && typeof data === 'object') ? data : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveProgress(){
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch (e) {
+      console.warn('Не удалось сохранить прогресс контрольной:', e);
+    }
+  }
+
+  function ensureRecord(v){
+    if (!progress[v]) {
+      progress[v] = {
+        startedAt: new Date().toISOString(),
+        answers: [],
+        finished: false
+      };
+    }
+    if (!progress[v].startedAt) progress[v].startedAt = new Date().toISOString();
+    if (!Array.isArray(progress[v].answers)) progress[v].answers = [];
+    saveProgress();
+    return progress[v];
+  }
+
+  function completedLocal(){
+    const set = new Set();
+    Object.keys(progress).forEach(function(k){
+      if (progress[k] && progress[k].finished) set.add(Number(k));
+    });
+    return set;
+  }
+
+  function loadCompleted(){
+    const local = completedLocal();
+    if (!window.Account || !Account.isLoggedIn || !Account.isLoggedIn()) {
+      return Promise.resolve(local);
+    }
+
+    let timedOut = false;
+    const timeout = new Promise(function(resolve){
+      setTimeout(function(){ timedOut = true; resolve(null); }, 3000);
+    });
+
+    const request = Account.getMyResults().then(function(rows){
+      if (timedOut) return null;
+      const set = new Set(local);
+      (rows || []).forEach(function(r){
+        if (String(r.lesson || '') !== TITLE) return;
+        const match = /^Вариант\s+(\d+)$/.exec(String(r.variant || ''));
+        if (match) set.add(Number(match[1]));
+      });
+      return set;
+    }).catch(function(){ return null; });
+
+    return Promise.race([request, timeout]).then(function(set){
+      return set || local;
+    });
+  }
+
+  function chooseVariant(completed){
+    const forced = parseInt(new URLSearchParams(window.location.search).get('variant'), 10);
+    if (forced >= 1 && forced <= 10) return forced;
+
+    let wantsNext = false;
+    try {
+      wantsNext = !!sessionStorage.getItem(NEXT_KEY);
+      if (wantsNext) sessionStorage.removeItem(NEXT_KEY);
+    } catch (e) {}
+
+    let last = null;
+    try { last = Number(localStorage.getItem(LAST_KEY)) || null; } catch (e) {}
+
+    // Обычная перезагрузка показывает ту же работу и её результат.
+    if (!wantsNext && last && progress[last] && progress[last].finished) return last;
+
+    const available = variantKeys.filter(function(v){ return !completed.has(v); });
+    if (!available.length) return last || 1;
+
+    // Если вариант уже начат, но не сдан — продолжаем его.
+    if (!wantsNext && last && progress[last] && progress[last].startedAt &&
+        !progress[last].finished && !completed.has(last)) {
+      return last;
+    }
+
+    return available[Math.floor(Math.random() * available.length)];
+  }
+
+  /* ---------- ОТОБРАЖЕНИЕ ---------- */
+  function escapeAttr(value){
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function normalize(value){
+    return String(value == null ? '' : value)
+      .trim()
+      .replace(/\s+/g, '')
+      .toUpperCase()
+      .replace(/^0+(?=\d)/, '');
+  }
+
+  function gradeInfo(pct){
+    if (pct >= 85) return { grade: 5, comment: 'Отличный результат.' };
+    if (pct >= 65) return { grade: 4, comment: 'Хороший результат.' };
+    if (pct >= 45) return { grade: 3, comment: 'Удовлетворительный результат. Повторите переводы между системами счисления.' };
+    return { grade: 2, comment: 'Нужно повторить тему «Системы счисления».' };
+  }
+
+  function formatTime(ms){
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function answeredCount(){
+    let count = 0;
+    tasksEl.querySelectorAll('input[type=text]').forEach(function(inp){
+      if (inp.value.trim()) count++;
+    });
+    return count;
+  }
+
+  function updateProgressText(){
+    progressEl.textContent = 'Отвечено ' + answeredCount() + ' из 10';
+  }
+
+  function renderTasks(){
+    const tasks = CONTROL_DATA.variants[variant];
+    tasksEl.innerHTML = tasks.map(function(t, i){
+      const saved = (record.answers && record.answers[i]) || '';
+      return '<div class="task" data-task="' + i + '">' +
+        '<div class="q">' + (i + 1) + '. ' + t.q + '</div>' +
+        '<input type="text" id="ans' + i + '" autocomplete="off" placeholder="Введите ответ" value="' + escapeAttr(saved) + '">' +
+        '</div>';
+    }).join('');
+
+    tasksEl.querySelectorAll('input[type=text]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        const i = Number(this.id.slice(3));
+        record.answers[i] = this.value;
+        saveProgress();
+        updateProgressText();
+      });
+    });
+    updateProgressText();
+  }
+
+  function lockInputs(){
+    tasksEl.querySelectorAll('input[type=text]').forEach(function(inp){
+      inp.disabled = true;
+    });
+    submitBtn.disabled = true;
+  }
+
+  function startTimer(){
+    clearInterval(timerId);
+    function tick(){
+      const elapsed = Date.now() - new Date(record.startedAt).getTime();
+      const left = DURATION_MS - elapsed;
+      timerEl.textContent = formatTime(left);
+      timerBox.classList.toggle('warning', left < 5 * 60 * 1000);
+
+      if (left <= 0) {
+        clearInterval(timerId);
+        finishWork(true);
+      }
+    }
+    tick();
+    if (!record.finished) timerId = setInterval(tick, 1000);
+  }
+
+  function showResult(score, auto){
+    clearInterval(timerId);
+    workCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+    lockInputs();
+
+    const pct = score / MAX_SCORE * 100;
+    const info = gradeInfo(pct);
+    finalScoreEl.textContent = 'Набрано ' + score + ' из ' + MAX_SCORE + ' баллов (' + Math.round(pct) + '%)';
+    finalGradeEl.textContent = 'Оценка: ' + info.grade;
+    finalCommentEl.textContent = (auto ? 'Время вышло. Работа сдана автоматически. ' : '') + info.comment;
+    sentStatusEl.textContent = 'Отправляем результат учителю…';
+  }
+
+  function sendResult(score){
+    const payload = {
+      studentName: student.name,
+      className: CONTROL_DATA.className,
+      lesson: TITLE,
+      variant: 'Вариант ' + variant,
+      score: score,
+      maxScore: MAX_SCORE,
+      grade: gradeInfo(score / MAX_SCORE * 100).grade,
+      workType: 'test'
+    };
+
+    window.Account.saveResult(payload).then(function(){
+      record.resultSent = true;
+      saveProgress();
+      sentStatusEl.textContent = '✅ Результат сохранён в журнале учителя.';
+    }).catch(function(err){
+      console.warn('Результат контрольной поставлен в очередь:', err, payload);
+      sentStatusEl.textContent = '⏳ Результат поставлен в очередь и будет отправлен позже.';
+    });
+  }
+
+  function finishWork(auto){
+    if (submitting || record.finished) return;
+    submitting = true;
+
+    const inputs = tasksEl.querySelectorAll('input[type=text]');
+    const answers = [];
+    inputs.forEach(function(inp, i){ answers[i] = inp.value; });
+    record.answers = answers;
+
+    let score = 0;
+    CONTROL_DATA.variants[variant].forEach(function(t, i){
+      if (normalize(answers[i]) === normalize(t.answer)) score++;
+    });
+
+    record.finished = true;
+    record.finishedAt = new Date().toISOString();
+    record.score = score;
+    record.maxScore = MAX_SCORE;
+    record.grade = gradeInfo(score / MAX_SCORE * 100).grade;
+    record.resultSent = false;
+
+    try { localStorage.setItem(LAST_KEY, String(variant)); } catch (e) {}
+    saveProgress();
+
+    showResult(score, auto);
+    sendResult(score);
+  }
+
+  function showFinished(){
+    const score = Number(record.score) || 0;
+    renderTasks();
+    showResult(score, false);
+    sentStatusEl.textContent = record.resultSent
+      ? '✅ Результат сохранён в журнале учителя.'
+      : '⏳ Если результат не был отправлен, он будет дослан при восстановлении связи.';
+  }
+
+  submitBtn.addEventListener('click', function(){
+    finishWork(false);
+  });
+
+  restartBtn.addEventListener('click', function(){
+    try { sessionStorage.setItem(NEXT_KEY, '1'); } catch (e) {}
+    window.location.reload();
+  });
+
+  function showAllDone(){
+    workCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+    variantBadge.textContent = 'Все варианты сданы';
+    finalScoreEl.textContent = 'Вы выполнили все 10 вариантов контрольной работы.';
+    finalGradeEl.textContent = '';
+    finalCommentEl.textContent = 'Если нужно посмотреть другой вариант, обратитесь к учителю.';
+    sentStatusEl.textContent = '';
+    restartBtn.style.display = 'none';
+  }
+
+  /* ---------- ЗАПУСК ---------- */
+  loadCompleted().then(function(completed){
+    const forced = parseInt(new URLSearchParams(location.search).get('variant'), 10);
+    const forcedValid = forced >= 1 && forced <= 10;
+    const allDone = variantKeys.every(function(v){ return completed.has(v); });
+
+    if (allDone && !forcedValid) {
+      let last = null;
+      try { last = Number(localStorage.getItem(LAST_KEY)) || null; } catch (e) {}
+      if (!last || !progress[last] || !progress[last].finished) {
+        showAllDone();
+        return;
+      }
+    }
+
+    variant = chooseVariant(completed);
+    record = ensureRecord(variant);
+    variantBadge.textContent = 'Вариант ' + variant;
+
+    if (record.finished) {
+      showFinished();
+      return;
+    }
+
+    renderTasks();
+    startTimer();
+  });
+})();
+</script>
+
+</body>
+</html>
