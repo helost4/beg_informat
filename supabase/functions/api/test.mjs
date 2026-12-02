@@ -25,7 +25,7 @@ function eq(name, actual, expected) {
 
 function createDb() {
   return {
-    users: [], attempts: [], practice: [], storage: {},
+    users: [], attempts: [], practice: [], controlSettings: [], storage: {},
     nextAttemptId: 1, nextUserId: 1, nextPracticeId: 1
   };
 }
@@ -143,6 +143,25 @@ function makeFetch(db) {
         const removed = db.attempts.filter(r => ids.includes(String(r.id)));
         db.attempts = db.attempts.filter(r => !ids.includes(String(r.id)));
         return json(prefer.includes('representation') ? removed : []);
+      }
+    }
+
+    if (table === 'control_settings') {
+      if (method === 'GET') {
+        let rows = db.controlSettings.slice();
+        if (q.has('key')) {
+          const value = q.get('key').replace(/^eq\./, '');
+          rows = rows.filter(r => String(r.key) === value);
+        }
+        if (q.has('limit')) rows = rows.slice(0, Number(q.get('limit')));
+        return json(rows);
+      }
+      if (method === 'POST') {
+        const body = JSON.parse(options.body);
+        let row = db.controlSettings.find(r => String(r.key) === String(body.key));
+        if (row) Object.assign(row, body);
+        else { row = Object.assign({}, body); db.controlSettings.push(row); }
+        return json(prefer.includes('representation') ? [row] : []);
       }
     }
 
@@ -694,6 +713,60 @@ const run = async () => {
     eq('файлы удалены с аккаунтом', removed.deleted.practiceFiles, 1);
     eq('строка сдачи удалена', db.practice.length, 0);
     eq('файл убран из Storage', Object.keys(db.storage).length, 0);
+  }
+
+  // 15. Настройки контрольной работы: чтение всеми, запись только teacher/admin.
+  {
+    const db = createDb();
+    const student = legacyAccount(db, { id: 'student', name: 'Петров Пётр',
+      class_name: '10 класс', login_key: 'петров пётр|10 класс' });
+    const teacher = legacyAccount(db, { id: 'teacher', name: 'Сидорова Анна',
+      class_name: '11 класс', role: 'teacher', scope: '10 класс' });
+    const admin = legacyAccount(db, { id: 'admin', name: 'Администратор',
+      class_name: 'Администрация', role: 'admin' });
+    for (const acc of [student, teacher, admin]) await legacyPassword(acc, 'qwerty1');
+
+    const studentToken = (await post({ action: 'login', name: student.name,
+      className: student.class_name, password: 'qwerty1' }, db)).token;
+    const teacherToken = (await post({ action: 'login', name: teacher.name,
+      className: 'Учитель', password: 'qwerty1' }, db)).token;
+    const adminToken = (await post({ action: 'login', name: admin.name,
+      className: 'Администратор', password: 'qwerty1' }, db)).token;
+
+    const initial = await post({ action: 'getControlSettings', token: studentToken }, db);
+    check('настройки по умолчанию доступны ученику', initial.ok === true, JSON.stringify(initial));
+    eq('длительность по умолчанию', initial.settings.durationMinutes, 40);
+    eq('окно по умолчанию пусто', [initial.settings.start, initial.settings.end], ['', '']);
+
+    const saved = await post({ action: 'saveControlSettings', token: teacherToken,
+      settings: { start: '2026-12-10T08:00:00+03:00', end: '2026-12-10T09:00:00+03:00',
+        durationMinutes: 35 } }, db);
+    check('учитель сохранил настройки', saved.ok === true, JSON.stringify(saved));
+    eq('сохранённая длительность', saved.settings.durationMinutes, 35);
+    eq('одна строка настроек', db.controlSettings.length, 1);
+
+    const reread = await post({ action: 'getControlSettings', token: studentToken }, db);
+    eq('ученик видит окно доступа', reread.settings.start, saved.settings.start);
+    eq('ученик видит длительность', reread.settings.durationMinutes, 35);
+
+    const denied = await post({ action: 'saveControlSettings', token: studentToken,
+      settings: { durationMinutes: 90 } }, db);
+    eq('ученик не меняет настройки', denied.error, 'FORBIDDEN');
+    eq('настройки не изменены', db.controlSettings[0].duration_minutes, 35);
+
+    const badWindow = await post({ action: 'saveControlSettings', token: adminToken,
+      settings: { start: '2026-12-10T09:00:00+03:00', end: '2026-12-10T08:00:00+03:00',
+        durationMinutes: 30 } }, db);
+    eq('неверное окно отклонено', badWindow.error, 'BAD_REQUEST');
+    const badDuration = await post({ action: 'saveControlSettings', token: adminToken,
+      settings: { durationMinutes: 0 } }, db);
+    eq('неверная длительность отклонена', badDuration.error, 'BAD_REQUEST');
+
+    const updated = await post({ action: 'saveControlSettings', token: adminToken,
+      settings: { start: '', end: '', durationMinutes: 50 } }, db);
+    check('администратор обновил настройки', updated.ok === true, JSON.stringify(updated));
+    eq('строка не дублируется', db.controlSettings.length, 1);
+    eq('новое значение', updated.settings.durationMinutes, 50);
   }
 
   const ok = failures.length === 0;

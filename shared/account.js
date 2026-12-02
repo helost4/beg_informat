@@ -367,6 +367,66 @@
     });
   }
 
+  /* ---------------- НАСТРОЙКИ КОНТРОЛЬНОЙ РАБОТЫ ---------------- */
+
+  var DEFAULT_CONTROL_SETTINGS = {
+    key: 'control_numeration',
+    start: '',
+    end: '',
+    durationMinutes: 40,
+    updatedAt: '',
+    updatedBy: ''
+  };
+
+  function normalizeControlSettings(raw) {
+    var data = raw || {};
+    var minutes = Number(data.durationMinutes);
+    return {
+      key: data.key || DEFAULT_CONTROL_SETTINGS.key,
+      start: data.start || '',
+      end: data.end || '',
+      durationMinutes: isFinite(minutes) && minutes > 0
+        ? minutes : DEFAULT_CONTROL_SETTINGS.durationMinutes,
+      updatedAt: data.updatedAt || '',
+      updatedBy: data.updatedBy || ''
+    };
+  }
+
+  /** Доступно всем авторизованным: ученик узнаёт окно доступа и длительность. */
+  function getControlSettings(key) {
+    requireAuth();
+    return post('getControlSettings', {
+      token: token(),
+      key: key || DEFAULT_CONTROL_SETTINGS.key
+    }).then(function (res) {
+      return normalizeControlSettings(res.settings);
+    });
+  }
+
+  /** Изменять настройки может только учитель или администратор (проверяет и сервер). */
+  function saveControlSettings(settings) {
+    requireAuth();
+    if (!hasAnyRole(['teacher', 'admin'])) {
+      return Promise.reject(makeError('FORBIDDEN',
+        'Изменять настройки контрольной работы может только учитель или администратор.'));
+    }
+
+    var data = settings || {};
+    var payload = {
+      key: data.key || DEFAULT_CONTROL_SETTINGS.key,
+      durationMinutes: data.durationMinutes
+    };
+    if (data.start) payload.start = data.start;
+    if (data.end) payload.end = data.end;
+
+    return post('saveControlSettings', {
+      token: token(),
+      settings: payload
+    }).then(function (res) {
+      return normalizeControlSettings(res.settings);
+    });
+  }
+
   /* ---------------- РОЛИ: ОТЧЁТЫ И УПРАВЛЕНИЕ ---------------- */
 
   function requireAuth() {
@@ -658,6 +718,8 @@
     logout: logout,
     saveResult: saveResult,
     getMyResults: getMyResults,
+    getControlSettings: getControlSettings,
+    saveControlSettings: saveControlSettings,
     viewResults: viewResults,
     submitPracticeFile: submitPracticeFile,
     viewPracticeFiles: viewPracticeFiles,

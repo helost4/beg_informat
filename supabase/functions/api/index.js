@@ -113,6 +113,17 @@ const ATTEMPT_COLUMNS = [
   'work_type', 'created_at', 'legacy_row'
 ].join(',');
 
+// Настройки контрольной работы: окно доступности и длительность.
+const CONTROL_SETTINGS_TABLE = 'control_settings';
+const DEFAULT_CONTROL_SETTINGS = {
+  key: 'control_numeration',
+  start: '',
+  end: '',
+  durationMinutes: 40,
+  updatedAt: '',
+  updatedBy: ''
+};
+
 const PRACTICE_TABLE = 'practice_submissions';
 const PRACTICE_BUCKET = 'practice-files';
 const PRACTICE_EXTENSIONS = ['.odt', '.ods', '.odp', '.odf'];
@@ -126,6 +137,46 @@ const PRACTICE_COLUMNS = [
 
 function eq(value) {
   return encodeURIComponent(String(value == null ? '' : value));
+}
+
+function normalizeControlKey(value) {
+  const key = String(value == null ? '' : value).trim().slice(0, 100);
+  return key || DEFAULT_CONTROL_SETTINGS.key;
+}
+
+function normalizeSettingsDate(value, label) {
+  const raw = String(value == null ? '' : value).trim();
+  if (!raw) return '';
+  const ms = new Date(raw).getTime();
+  if (!isFinite(ms)) fail('BAD_REQUEST', 'Некорректная дата (' + label + '): ' + raw);
+  return new Date(ms).toISOString();
+}
+
+function normalizeDurationMinutes(value) {
+  let minutes = Number(value);
+  if (!isFinite(minutes)) {
+    fail('BAD_REQUEST', 'Укажите длительность работы в минутах.');
+  }
+  minutes = Math.round(minutes);
+  if (minutes < 1 || minutes > 240) {
+    fail('BAD_REQUEST', 'Длительность должна быть от 1 до 240 минут.');
+  }
+  return minutes;
+}
+
+function settingsFromRow(row) {
+  if (!row) return Object.assign({}, DEFAULT_CONTROL_SETTINGS);
+  return {
+    key: normalizeControlKey(row.key),
+    start: String(row.start_at || ''),
+    end: String(row.end_at || ''),
+    durationMinutes: normalizeDurationMinutes(
+      row.duration_minutes == null || row.duration_minutes === ''
+        ? DEFAULT_CONTROL_SETTINGS.durationMinutes
+        : row.duration_minutes),
+    updatedAt: String(row.updated_at || ''),
+    updatedBy: String(row.updated_by || '')
+  };
 }
 
 async function getAccountById(id, deps) {
@@ -822,6 +873,50 @@ async function myResults(body, deps) {
 
   results.sort(sortByTimeDesc);
   return success({ results: stripTs(results.slice(0, 500)) });
+}
+
+async function getControlSettings(body, deps) {
+  await accountFromToken(body.token, deps);
+  const key = normalizeControlKey(body.key);
+  const rows = await db('GET', CONTROL_SETTINGS_TABLE, {
+    query: 'key=eq.' + eq(key) + '&limit=1'
+  }, deps);
+  return success({ settings: settingsFromRow(rows && rows[0]) });
+}
+
+async function saveControlSettings(body, deps) {
+  const caller = await accountFromToken(body.token, deps);
+  requireRole(caller, ['teacher', 'admin']);
+
+  const input = body.settings || {};
+  const settings = {
+    key: normalizeControlKey(input.key || body.key),
+    start: normalizeSettingsDate(input.start, 'начало доступа'),
+    end: normalizeSettingsDate(input.end, 'окончание доступа'),
+    durationMinutes: normalizeDurationMinutes(input.durationMinutes)
+  };
+
+  if (settings.start && settings.end &&
+      new Date(settings.start).getTime() >= new Date(settings.end).getTime()) {
+    fail('BAD_REQUEST', 'Конец доступа должен быть позже начала.');
+  }
+
+  const row = {
+    key: settings.key,
+    start_at: settings.start || null,
+    end_at: settings.end || null,
+    duration_minutes: settings.durationMinutes,
+    updated_at: new Date().toISOString(),
+    updated_by: caller.id
+  };
+
+  const saved = await db('POST', CONTROL_SETTINGS_TABLE, {
+    prefer: 'resolution=merge-duplicates,return=representation',
+    body: row
+  }, deps);
+
+  const result = Array.isArray(saved) && saved[0] ? settingsFromRow(saved[0]) : settings;
+  return success({ settings: result });
 }
 
 async function viewResults(body, deps) {
@@ -1532,6 +1627,8 @@ const ACTIONS = {
   login: login,
   saveResult: saveResult,
   myResults: myResults,
+  getControlSettings: getControlSettings,
+  saveControlSettings: saveControlSettings,
   viewResults: viewResults,
   adminListAccounts: adminListAccounts,
   adminCreateAccount: adminCreateAccount,

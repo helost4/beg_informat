@@ -1,6 +1,6 @@
 -- ============================================================
 -- СХЕМА SUPABASE ДЛЯ ИНТЕРАКТИВНЫХ УРОКОВ ИНФОРМАТИКИ
--- Эквивалент двух листов Apps Script: «Аккаунты» и «Лист1».
+-- Эквивалент листов Apps Script: «Аккаунты», «Лист1» и «Настройки».
 -- Выполнить в SQL Editor Supabase перед деплоем Edge Function.
 -- ============================================================
 
@@ -111,9 +111,29 @@ insert into storage.buckets (id, name, public)
   values ('practice-files', 'practice-files', false)
   on conflict (id) do nothing;
 
+-- Настройки контрольной работы (окно доступности и длительность).
+-- Одна строка на ключ; менять их может только teacher/admin через /api.
+create table if not exists public.control_settings (
+  key              text primary key,
+  start_at         timestamptz,
+  end_at           timestamptz,
+  duration_minutes integer not null default 40
+                   check (duration_minutes between 1 and 240),
+  updated_at       timestamptz not null default now(),
+  updated_by       text
+);
+
+insert into public.control_settings (key, duration_minutes)
+  values ('control_numeration', 40)
+  on conflict (key) do nothing;
+
+comment on table public.control_settings is
+  'Настройки контрольных работ. Пустые start_at/end_at означают доступ без ограничения по времени.';
+
 -- Edge Function работает от service_role и минует RLS. Прямой доступ
 -- anon/authenticated намеренно запрещён: вся логика прав живёт в /api.
 alter table public.users    enable row level security;
 alter table public.attempts enable row level security;
 alter table public.progress enable row level security;
 alter table public.practice_submissions enable row level security;
+alter table public.control_settings enable row level security;

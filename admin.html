@@ -95,6 +95,31 @@
   </div>
 
   <div class="dash-card">
+    <h2>⏱ Контрольная работа: системы счисления</h2>
+    <p class="dash-muted">Окно доступности и время на выполнение. Пустые даты означают доступ без ограничения; изменения сразу видны ученикам.</p>
+    <form class="dash-form" id="controlSettingsForm" style="max-width:760px;">
+      <div class="form-row">
+        <div>
+          <label for="controlStart">Доступ с</label>
+          <input id="controlStart" type="datetime-local">
+        </div>
+        <div>
+          <label for="controlEnd">Доступ до</label>
+          <input id="controlEnd" type="datetime-local">
+        </div>
+        <div>
+          <label for="controlDuration">Время на работу, минут</label>
+          <input id="controlDuration" type="number" min="1" max="240" step="1" required value="40">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="dash-btn" type="submit" id="controlSettingsSaveBtn">💾 Сохранить настройки</button>
+      </div>
+      <div class="dash-muted" id="controlSettingsStatus" style="margin-top:10px;"></div>
+    </form>
+  </div>
+
+  <div class="dash-card">
     <h2>👥 Аккаунты</h2>
     <p class="dash-muted">Роль и права проверяются сервером по записи в таблице — не по данным браузера.</p>
 
@@ -836,6 +861,73 @@
 
   updateScopeHint('student');
   syncCreatePasswordMode();
+  /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ РАБОТЫ ---------- */
+
+  function inputDate_(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+      'T' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  function isoDate_(value) {
+    if (!value) return '';
+    var d = new Date(value);
+    return isNaN(d.getTime()) ? '' : d.toISOString();
+  }
+
+  function controlStatus_(text) {
+    document.getElementById('controlSettingsStatus').textContent = text;
+  }
+
+  function loadControlSettings_() {
+    return Account.getControlSettings('control_numeration').then(function (settings) {
+      document.getElementById('controlStart').value = inputDate_(settings.start);
+      document.getElementById('controlEnd').value = inputDate_(settings.end);
+      document.getElementById('controlDuration').value = settings.durationMinutes;
+      controlStatus_((settings.start || settings.end)
+        ? 'Текущее окно доступа сохранено.'
+        : 'Доступ открыт всегда. Длительность: ' + settings.durationMinutes + ' мин.');
+    }).catch(function (err) {
+      controlStatus_('Не удалось загрузить настройки: ' + (err && err.message ? err.message : err));
+    });
+  }
+
+  document.getElementById('controlSettingsForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = document.getElementById('controlSettingsSaveBtn');
+    var start = isoDate_(document.getElementById('controlStart').value);
+    var end = isoDate_(document.getElementById('controlEnd').value);
+    var duration = Number(document.getElementById('controlDuration').value);
+
+    if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+      controlStatus_('Ошибка: окончание доступа должно быть позже начала.');
+      return;
+    }
+
+    btn.disabled = true;
+    controlStatus_('Сохраняем…');
+    Account.saveControlSettings({
+      key: 'control_numeration',
+      start: start,
+      end: end,
+      durationMinutes: duration
+    }).then(function (settings) {
+      controlStatus_('✅ Сохранено. Доступ: ' +
+        (settings.start ? new Date(settings.start).toLocaleString('ru-RU') : 'без начала') +
+        ' — ' + (settings.end ? new Date(settings.end).toLocaleString('ru-RU') : 'без окончания') +
+        ', длительность ' + settings.durationMinutes + ' мин.');
+    }).catch(function (err) {
+      controlStatus_('Ошибка: ' + (err && err.message ? err.message : err));
+    }).then(function () {
+      btn.disabled = false;
+    });
+  });
+
+  loadControlSettings_();
+
   reload().catch(function (err) {
     setStatus('Не удалось загрузить аккаунты: ' + (err && err.message ? err.message : err), 'error');
     if (err && (err.code === 'AUTH_REQUIRED' || err.code === 'TOKEN_EXPIRED')) {

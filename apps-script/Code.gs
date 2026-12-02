@@ -7,6 +7,8 @@
      login      { name, className, track?, password }
      saveResult { token, result: { lesson, variant, score, maxScore, grade, workType } }
      myResults  { token }
+     getControlSettings  { token, key }                         // любой авторизованный
+     saveControlSettings { token, settings }                    // teacher / admin
      viewResults        { token }                                // teacher / parent / admin
      adminListAccounts  { token }                                // admin
      adminCreateAccount { token, name, className, password, role, scope }
@@ -47,11 +49,25 @@ var ACCOUNT_HEADERS = [
   'role', 'scope'
 ];
 
+// Одна строка на набор настроек. Сейчас используется ключ control_numeration.
+var SETTINGS_SHEET = 'Настройки';
+var SETTINGS_HEADERS = [
+  'key', 'start', 'end', 'durationMinutes', 'updatedAt', 'updatedBy'
+];
+var DEFAULT_CONTROL_SETTINGS = {
+  key: 'control_numeration',
+  start: '',
+  end: '',
+  durationMinutes: 40,
+  updatedAt: '',
+  updatedBy: ''
+};
+
 var VALID_ROLES = ['student', 'teacher', 'parent', 'admin'];
 
 // Метка версии видна при открытии /exec в браузере — так легко проверить,
 // что на сайте работает именно эта версия скрипта.
-var SCRIPT_VERSION = '2026-11-30-practice-files-v1';
+var SCRIPT_VERSION = '2026-12-02-control-settings-v1';
 
 /* ============================================================
    ТОЧКИ ВХОДА
@@ -77,6 +93,8 @@ function doPost(e) {
       case 'login':               return json_(login_(body));
       case 'saveResult':          return json_(saveResult_(body));
       case 'myResults':           return json_(myResults_(body));
+      case 'getControlSettings':  return json_(getControlSettings_(body));
+      case 'saveControlSettings': return json_(saveControlSettings_(body));
       case 'viewResults':         return json_(viewResults_(body));
       case 'adminListAccounts':   return json_(adminListAccounts_(body));
       case 'adminCreateAccount':  return json_(adminCreateAccount_(body));
@@ -120,12 +138,16 @@ function setup() {
   var accounts = getOrCreateSheet_(ss, ACCOUNTS_SHEET);
   ensureHeaders_(accounts, ACCOUNT_HEADERS);
 
+  var settings = getOrCreateSheet_(ss, SETTINGS_SHEET);
+  ensureHeaders_(settings, SETTINGS_HEADERS);
+
   var secret = getSecret_();
 
   var message =
     'Готово.\n' +
     'Лист результатов: ' + results.getName() + '\n' +
     'Лист аккаунтов: ' + accounts.getName() + '\n' +
+    'Лист настроек: ' + settings.getName() + '\n' +
     'Секрет токена: ' + (secret ? 'настроен' : 'не настроен');
 
   Logger.log(message);
@@ -463,6 +485,134 @@ function myResults_(body) {
   });
 
   return success_({ results: results });
+}
+
+/* ============================================================
+   НАСТРОЙКИ КОНТРОЛЬНОЙ РАБОТЫ
+
+   Хранятся на листе «Настройки», одну строку на ключ. Читать может
+   любой авторизованный пользователь, менять — только teacher/admin.
+   Функция saveResult_ не меняется: контракт сдачи результатов не затронут.
+   ============================================================ */
+
+function normalizeControlKey_(value) {
+  var key = String(value || '').trim().slice(0, 100);
+  return key || 'control_numeration';
+}
+
+function normalizeSettingsDate_(value, label) {
+  var raw = String(value || '').trim();
+  if (!raw) return '';
+  var ms = new Date(raw).getTime();
+  if (!isFinite(ms)) {
+    throwAppError_('BAD_REQUEST', 'Некорректная дата (' + label + '): ' + raw);
+  }
+  return new Date(ms).toISOString();
+}
+
+function normalizeDurationMinutes_(value) {
+  var minutes = Number(value);
+  if (!isFinite(minutes)) {
+    throwAppError_('BAD_REQUEST', 'Укажите длительность работы в минутах.');
+  }
+  minutes = Math.round(minutes);
+  if (minutes < 1 || minutes > 240) {
+    throwAppError_('BAD_REQUEST', 'Длительность должна быть от 1 до 240 минут.');
+  }
+  return minutes;
+}
+
+function settingsDateString_(value) {
+  if (value instanceof Date) return value.toISOString();
+  return String(value || '');
+}
+
+function readControlSettings_(key) {
+  var sheet = getOrCreateSheet_(SpreadsheetApp.getActiveSpreadsheet(), SETTINGS_SHEET);
+  ensureHeaders_(sheet, SETTINGS_HEADERS);
+
+  var map = headerMap_(sheet);
+  var values = sheet.getDataRange().getValues();
+
+  for (var i = 1; i < values.length; i++) {
+    if (normalizeControlKey_(cell_(values[i], map, 'key')) !== key) continue;
+    return {
+      key: key,
+      start: settingsDateString_(cell_(values[i], map, 'start')),
+      end: settingsDateString_(cell_(values[i], map, 'end')),
+      durationMinutes: normalizeDurationMinutes_(
+        cell_(values[i], map, 'durationMinutes') || DEFAULT_CONTROL_SETTINGS.durationMinutes),
+      updatedAt: settingsDateString_(cell_(values[i], map, 'updatedAt')),
+      updatedBy: String(cell_(values[i], map, 'updatedBy') || '')
+    };
+  }
+
+  var defaults = Object.assign({}, DEFAULT_CONTROL_SETTINGS);
+  defaults.key = key;
+  return defaults;
+}
+
+function writeControlSettings_(settings) {
+  var sheet = getOrCreateSheet_(SpreadsheetApp.getActiveSpreadsheet(), SETTINGS_SHEET);
+  ensureHeaders_(sheet, SETTINGS_HEADERS);
+
+  var map = headerMap_(sheet);
+  var values = sheet.getDataRange().getValues();
+  var rowNumber = -1;
+
+  for (var i = 1; i < values.length; i++) {
+    if (normalizeControlKey_(cell_(values[i], map, 'key')) === settings.key) {
+      rowNumber = i + 1;
+      break;
+    }
+  }
+
+  var width = sheet.getLastColumn();
+  var row = padRow_([
+    settings.key, settings.start, settings.end, settings.durationMinutes,
+    settings.updatedAt, settings.updatedBy
+  ], width);
+
+  if (rowNumber > 0) {
+    sheet.getRange(rowNumber, 1, 1, width).setValues([row]);
+  } else {
+    sheet.appendRow(row);
+  }
+}
+
+function getControlSettings_(body) {
+  accountFromToken_(body.token);
+  return success_({ settings: readControlSettings_(normalizeControlKey_(body.key)) });
+}
+
+function saveControlSettings_(body) {
+  var account = accountFromToken_(body.token);
+  requireRole_(account, ['teacher', 'admin']);
+
+  var input = body.settings || {};
+  var settings = {
+    key: normalizeControlKey_(input.key || body.key),
+    start: normalizeSettingsDate_(input.start, 'начало доступа'),
+    end: normalizeSettingsDate_(input.end, 'окончание доступа'),
+    durationMinutes: normalizeDurationMinutes_(input.durationMinutes),
+    updatedAt: new Date().toISOString(),
+    updatedBy: account.id
+  };
+
+  if (settings.start && settings.end &&
+      new Date(settings.start).getTime() >= new Date(settings.end).getTime()) {
+    throwAppError_('BAD_REQUEST', 'Конец доступа должен быть позже начала.');
+  }
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    writeControlSettings_(settings);
+  } finally {
+    lock.releaseLock();
+  }
+
+  return success_({ settings: settings });
 }
 
 /* ============================================================

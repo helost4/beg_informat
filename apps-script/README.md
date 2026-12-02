@@ -38,6 +38,17 @@ id, name, className, track, loginKey, salt, passwordHash, createdAt, updatedAt, 
 Колонки `role` и `scope` добавляются автоматически при повторном запуске
 `setup()` — существующие строки не повреждаются.
 
+**`Настройки`** — лист с окном доступности и длительностью контрольной работы:
+
+```
+key, start, end, durationMinutes, updatedAt, updatedBy
+```
+
+Сейчас используется одна строка с `key = control_numeration`. Пустые `start`
+и `end` означают доступ без ограничения; `durationMinutes` по умолчанию 40.
+Учитель и администратор меняют значения в своих кабинетах; ученик читает их
+через `getControlSettings`. Лист создаётся при повторном запуске `setup()`.
+
 ## Установка
 
 1. Откройте Apps Script, привязанный к вашей таблице (тот, что уже отдаёт
@@ -141,6 +152,9 @@ makeParent('Иванов Иван', 'Родители', 'иванов иван|5
 ### Новые действия API
 
 ```
+getControlSettings   { token, key? }                            → settings
+saveControlSettings  { token, settings: { key?, start?, end?,    → settings
+                       durationMinutes } }                       (только teacher/admin)
 viewResults          { token }                                  → students, results, scope
 adminListAccounts    { token }                                  → accounts
 adminCreateAccount   { token, name, className, password, role, scope }
@@ -191,8 +205,14 @@ gradePracticeFile    { token, submissionId, score, maxScore,     → row, submis
 админ — все. `getPracticeFile` возвращает base64 и работает только после проверки прав;
 публичных ссылок на файлы нет. `gradePracticeFile` доступен только учителю и админу:
 сервер принимает баллы, оценку и комментарий и проверяет `scope` по текущему классу ученика.
-Текущая версия скрипта — `2026-11-30-practice-files-v1`; после загрузки кода нужно
-создать новую версию и повторно развернуть веб-приложение.
+Настройки контрольной работы (`getControlSettings`/`saveControlSettings`) доступны
+всем авторизованным на чтение; запись проверяется сервером и разрешена только
+`teacher`/`admin`. Контракт `saveResult` не менялся.
+
+Текущая версия скрипта — `2026-12-02-control-settings-v1`; после загрузки кода нужно
+запустить `setup()` (создаст лист «Настройки»), создать новую версию и повторно
+развернуть веб-приложение. Иначе страница контрольной работы не сможет прочитать
+настройки доступа.
 
 `viewResults` доступен ролям `teacher`, `parent` и `admin`. Учитель получит
 только строки своих классов, родитель — только привязанных детей. Ответы

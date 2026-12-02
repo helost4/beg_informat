@@ -6,11 +6,11 @@
 
 | Файл | Назначение |
 |------|------------|
-| `schema.sql` | Таблицы `users`, `attempts`, `progress`, `practice_submissions`, индексы, RLS и приватный бакет `practice-files`. |
+| `schema.sql` | Таблицы `users`, `attempts`, `progress`, `practice_submissions`, `control_settings`, индексы, RLS и приватный бакет `practice-files`. |
 | `import.sql` | Импорт CSV-выгрузок листов «Аккаунты» и «Лист1». |
-| `functions/api/index.js` | Логика `/functions/v1/api` — drop-in замена `/exec`. |
-| `functions/api/test.mjs` | 108 проверок контракта API на моке Supabase REST и Storage. |
-| `tests/clientid-test.js` | 30 проверок `clientId`, офлайн-очереди, подклассов и файловых действий. |
+| `functions/api/index.js` | Логика `/functions/v1/api` — drop-in замена `/exec`, включая настройки контрольной работы. |
+| `functions/api/test.mjs` | 123 проверки контракта API на моке Supabase REST и Storage. |
+| `tests/clientid-test.js` | 37 проверок `clientId`, офлайн-очереди, подклассов, файловых действий и настроек. |
 | `../shared/account.js` | Клиент теперь всегда шлёт `clientId` (идемпотентность). |
 
 **Важно:** dual-write/тень (шаг 4 плана) ещё не реализован. Сейчас Edge Function пишет только в Supabase. Переключать трафик следует после импорта и сверки.
@@ -24,6 +24,7 @@
 - `attempts.legacy_row` — номер строки CSV для сверки со старым листом.
 - `progress` — материализованное состояние урока; сейчас клиент по-прежнему хранит черновик в `localStorage`.
 - `practice_submissions.client_id` — ключ идемпотентности сдачи файла; `storage_key` указывает на объект в приватном бакете `practice-files`.
+- `control_settings.key = 'control_numeration'` — окно доступности (`start_at`/`end_at`) и длительность работы (`duration_minutes`). Пустые даты = доступ без ограничения. Чтение через `getControlSettings` доступно всем авторизованным, запись через `saveControlSettings` — только `teacher`/`admin`.
 - RLS включён, политик нет: весь доступ идёт через Edge Function с `service_role`. Прямой anon-доступ запрещён. Бакет `practice-files` тоже приватный — файлы выдаются только через `getPracticeFile`.
 
 ## 1. Создание проекта и секретов
@@ -174,8 +175,8 @@ window.ACCOUNT_API_URL = 'https://<PROJECT_REF>.supabase.co/functions/v1/api';
 ## 6. Тесты
 
 ```bash
-node supabase/functions/api/test.mjs           # 108 проверок
-node supabase/tests/clientid-test.js           # 30 проверок
+node supabase/functions/api/test.mjs           # 123 проверки
+node supabase/tests/clientid-test.js           # 37 проверок
 ```
 
 ## Порядок включения (рекомендуемый)

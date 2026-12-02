@@ -96,6 +96,26 @@ const Account = win.Account;
   ok('gradePracticeFile sends score', gradeReq.score === 4);
   ok('gradePracticeFile sends comment', gradeReq.comment === 'Исправьте опечатку');
 
+  const settings = await Account.getControlSettings('control_numeration');
+  const settingsReq = sent[sent.length - 1];
+  ok('getControlSettings sends action', settingsReq.action === 'getControlSettings');
+  ok('getControlSettings sends key', settingsReq.key === 'control_numeration');
+  ok('getControlSettings has default duration', settings.durationMinutes === 40);
+
+  let forbidden = false;
+  try {
+    await Account.saveControlSettings({ durationMinutes: 30 });
+  } catch (e) { forbidden = e.code === 'FORBIDDEN'; }
+  ok('ученик не меняет настройки на клиенте', forbidden);
+
+  store.set('student', JSON.stringify({ id: 'u1', accountId: 'u1', name: 'Иван',
+    'class': '6 класс', role: 'teacher' }));
+  await Account.saveControlSettings({ start: '2026-12-10T08:00:00Z', durationMinutes: 35 });
+  const saveSettingsReq = sent[sent.length - 1];
+  ok('saveControlSettings sends action', saveSettingsReq.action === 'saveControlSettings');
+  ok('saveControlSettings sends settings', saveSettingsReq.settings.durationMinutes === 35);
+  ok('saveControlSettings sends start', saveSettingsReq.settings.start === '2026-12-10T08:00:00Z');
+
   ok('normalizeClassName: «5 а» → «5а»', Account.normalizeClassName('5 а') === '5а');
   ok('baseClass: «5а» → «5 класс»', Account.baseClass('5а') === '5 класс');
   ok('subclassOf: «5а» → «а»', Account.subclassOf('5а') === 'а');
