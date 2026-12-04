@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Упрощение логических выражений — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .logic-table {
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: .9rem;
+    width: auto;
+    max-width: 100%;
+  }
+  .logic-table th, .logic-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 34px;
+  }
+  .logic-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+  .logic-table tr:nth-child(even) td { background: #f8fafc; }
+  .q { overflow-x: auto; }
+  .q .logic-table { font-weight: 400; }
+
+  .logic-callout {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    color: #1e3a8a;
+    line-height: 1.5;
+  }
+  .logic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .logic-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .logic-card h4 { margin: 0 0 8px; color: #1e293b; font-size: .98rem; }
+  .logic-card p { margin: 6px 0; font-size: .9rem; line-height: 1.45; }
+
+  .formula-line {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.08rem;
+    text-align: center;
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  .formula {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.03rem;
+  }
+
+  .table-laws {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: .9rem;
+  }
+  .table-laws th, .table-laws td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .table-laws th { background: #f1f5f9; }
+  .table-laws td:first-child { white-space: nowrap; font-weight: 600; color: #334155; }
+  .table-laws code, .formula-line code { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1rem; }
+
+  .step-list { margin: 8px 0 0; padding-left: 22px; line-height: 1.7; color: #334155; }
+  .step-list code { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1rem; }
+
+  .simplify-lab { display: grid; gap: 12px; margin-top: 12px; }
+  .simplify-row {
+    background: #fff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .simplify-row .expr {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.08rem;
+    color: #1e293b;
+    margin-bottom: 8px;
+  }
+  .simplify-row select {
+    width: 100%;
+    max-width: 320px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+    font-size: .95rem;
+  }
+  .simplify-row .lab-res { margin-top: 8px; font-weight: 600; min-height: 1.4em; }
+  .simplify-row .lab-res.ok { color: #16a34a; }
+  .simplify-row .lab-res.bad { color: #dc2626; }
+
+  @media (max-width: 640px) {
+    .logic-table { font-size: .8rem; }
+    .logic-table th, .logic-table td { padding: 5px 6px; min-width: 28px; }
+    .table-laws td:first-child { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubble-field" aria-hidden="true">
+  <span class="bubble" style="top:10%; left:5%;  animation-delay:0s;">∧</span>
+  <span class="bubble" style="top:24%; left:90%; animation-delay:1s;">∨</span>
+  <span class="bubble" style="top:58%; left:8%;  animation-delay:2s;">¬</span>
+  <span class="bubble" style="top:78%; left:85%; animation-delay:1.5s;">≡</span>
+  <span class="bubble" style="top:42%; left:48%; animation-delay:.5s;">( )</span>
+  <span class="bubble" style="top:90%; left:45%; animation-delay:2.5s;">🧮</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🧮</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Упрощатель</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер логики</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест ЕГЭ</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+
+    <div class="card" style="margin-top:20px; background:#eff6ff;">
+      <h3>🧪 Мини-тренажёр: выбери результат упрощения</h3>
+      <p class="muted">Подберите самый простой эквивалент выражения. Проверка происходит сразу.</p>
+      <div class="simplify-lab" id="simplifyLab"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта</h2>
+    <p class="muted" style="margin:-8px 0 14px">Кликните по узлу, чтобы раскрыть/свернуть ветвь</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО подставлено из вашего входа и будет отправлено в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Задания для отработки навыков упрощения логических выражений.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>УМК К.Ю. Полякова · Интерактивный урок (10 класс)</footer>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ УРОКА
+   ============================================================ */
+const LESSON_DATA = {
+  "title": "Упрощение логических выражений",
+  "subtitle": "10 класс · УМК Полякова К.Ю. · Продолжение темы «Алгебра логики»",
+  "className": "10 класс",
+  "gameLevels": [
+    { "name": "🥉 Новичок", "threshold": 0, "badge": "badgeBronze" },
+    { "name": "🥈 Упрощатель", "threshold": 40, "badge": "badgeSilver" },
+    { "name": "🥇 Мастер логики", "threshold": 75, "badge": "badgeGold" }
+  ],
+  "goal": "Научиться упрощать логические выражения с помощью законов алгебры логики, распознавать эквивалентные выражения и применять упрощения при решении заданий ЕГЭ.",
+  "tasks": [
+    "Повторить основные законы алгебры логики и порядок выполнения операций.",
+    "Освоить пошаговый алгоритм упрощения: скобки, отрицания, импликации, законы поглощения и де Моргана.",
+    "Научиться доказывать эквивалентность выражений с помощью таблиц истинности.",
+    "Научиться распознавать законы «в лицах»: исключённое третье, противоречие, поглощение, де Морган."
+  ],
+  "theory": [
+    {
+      "title": "🧩 Что значит упростить выражение",
+      "image": "🧮 ≡ ✅",
+      "body": "<p><b>Упростить логическое выражение</b> — значит заменить его более коротким, но <b>эквивалентным</b> выражением.</p>\n        <p class=\"formula-line\">F ≡ G ⇔ таблицы истинности F и G совпадают</p>\n        <p>Эквивалентность — это не «похоже» и не «почти всегда». Выражения должны совпадать <b>на всех наборах</b> значений переменных.</p>\n        <div class=\"logic-callout\">💡 Часто упрощение меняет только запись: смысл выражения остаётся тем же. Например, <span class=\"formula\">A ∧ (A ∨ B)</span> и <span class=\"formula\">A</span> — одно и то же.</div>\n        <p><b>Зачем это нужно:</b></p>\n        <ul class=\"step-list\">\n          <li> легче понять условие задачи;</li>\n          <li> меньше ошибок при построении таблицы истинности;</li>\n          <li> быстрее проверять варианты ответов ЕГЭ;</li>\n          <li> короче запись логических условий в алгоритмах и схемах.</li>\n        </ul>"
+    },
+    {
+      "title": "📜 Законы алгебры логики",
+      "image": "📜 ⚖️ 🔁",
+      "body": "<p>Эти равенства — главный инструмент упрощения. Их нужно узнавать «в лицо».</p>\n        <table class=\"table-laws\">\n          <tr><th>Закон</th><th>Формула</th></tr>\n          <tr><td>Двойное отрицание</td><td><code>¬¬A = A</code></td></tr>\n          <tr><td>Идемпотентность</td><td><code>A ∧ A = A</code>, <code>A ∨ A = A</code></td></tr>\n          <tr><td>Исключённое третье</td><td><code>A ∨ ¬A = 1</code></td></tr>\n          <tr><td>Противоречие</td><td><code>A ∧ ¬A = 0</code></td></tr>\n          <tr><td>Константы</td><td><code>A ∧ 1 = A</code>, <code>A ∧ 0 = 0</code>, <code>A ∨ 0 = A</code>, <code>A ∨ 1 = 1</code></td></tr>\n          <tr><td>Переместительный</td><td><code>A ∧ B = B ∧ A</code>, <code>A ∨ B = B ∨ A</code></td></tr>\n          <tr><td>Сочетательный</td><td><code>(A ∧ B) ∧ C = A ∧ (B ∧ C)</code>, <code>(A ∨ B) ∨ C = A ∨ (B ∨ C)</code></td></tr>\n          <tr><td>Распределительный</td><td><code>A ∧ (B ∨ C) = A ∧ B ∨ A ∧ C</code>; <code>A ∨ B ∧ C = (A ∨ B) ∧ (A ∨ C)</code></td></tr>\n          <tr><td>Поглощение</td><td><code>A ∨ A ∧ B = A</code>, <code>A ∧ (A ∨ B) = A</code></td></tr>\n          <tr><td>Де Морган</td><td><code>¬(A ∧ B) = ¬A ∨ ¬B</code>, <code>¬(A ∨ B) = ¬A ∧ ¬B</code></td></tr>\n          <tr><td>Импликация</td><td><code>A → B = ¬A ∨ B</code></td></tr>\n          <tr><td>Эквивалентность</td><td><code>A ≡ B = A ∧ B ∨ ¬A ∧ ¬B</code></td></tr>\n        </table>\n        <div class=\"logic-callout\">⚠️ Запятая в формулах здесь не используется: <code>A ∧ B ∨ C</code> читается как <code>(A ∧ B) ∨ C</code>, потому что И выполняется раньше ИЛИ.</div>"
+    },
+    {
+      "title": "🔣 Порядок операций и скобки",
+      "image": "1️⃣2️⃣3️⃣ 🔣",
+      "body": "<p>Если скобок нет, операции выполняются так:</p>\n        <ol class=\"step-list\">\n          <li><code>¬</code> — отрицание;</li>\n          <li><code>∧</code> — конъюнкция (И);</li>\n          <li><code>∨</code> — дизъюнкция (ИЛИ);</li>\n          <li><code>→</code> — импликация;</li>\n          <li><code>≡</code> — эквивалентность.</li>\n        </ol>\n        <p>Скобки всегда меняют порядок: сначала считается то, что внутри.</p>\n        <div class=\"logic-grid\">\n          <div class=\"logic-card\">\n            <h4>Без скобок</h4>\n            <p class=\"formula-line\">A ∨ B ∧ C = A ∨ (B ∧ C)</p>\n            <p>Сначала <code>B ∧ C</code>, потом <code>∨ A</code>.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>Со скобками</h4>\n            <p class=\"formula-line\">(A ∨ B) ∧ C</p>\n            <p>Сначала <code>A ∨ B</code>, потом <code>∧ C</code>. Это другое выражение!</p>\n          </div>\n        </div>\n        <p class=\"formula-line\">A → B = ¬A ∨ B</p>\n        <p>Это очень частое упрощение: импликацию почти всегда заменяют дизъюнкцией с отрицанием посылки.</p>"
+    },
+    {
+      "title": "🪜 Алгоритм упрощения",
+      "image": "🪜 🔎 ✂️",
+      "body": "<p>Работайте по шагам — так сложно потерять знак или скобку.</p>\n        <ol class=\"step-list\">\n          <li><b>Раскройте скобки</b> распределительным законом, если без этого нельзя применить поглощение.</li>\n          <li><b>Замените импликации и эквивалентности</b>: <code>A → B = ¬A ∨ B</code>.</li>\n          <li><b>Проведите отрицания через скобки</b> по де Моргана: <code>¬(A ∧ B) = ¬A ∨ ¬B</code>.</li>\n          <li><b>Уничтожьте пары</b>: <code>A ∨ ¬A = 1</code>, <code>A ∧ ¬A = 0</code>.</li>\n          <li><b>Примените константы</b>: <code>A ∨ 0 = A</code>, <code>A ∧ 1 = A</code>, <code>A ∨ 1 = 1</code>, <code>A ∧ 0 = 0</code>.</li>\n          <li><b>Сгруппируйте одинаковые члены</b> и примените поглощение: <code>A ∨ A ∧ B = A</code>.</li>\n          <li><b>Проверьте результат</b> таблицей истинности, если сомневаетесь.</li>\n        </ol>\n        <div class=\"logic-callout\">🎯 Главный признак правильного упрощения: выражение стало короче, но сохранило те же значения на всех наборах.</div>"
+    },
+    {
+      "title": "🧠 Частые ловушки",
+      "image": "⚠️ 🚫 ✅",
+      "body": "<div class=\"logic-grid\">\n          <div class=\"logic-card\">\n            <h4>❌ Неправильно: «сократить» A</h4>\n            <p class=\"formula\">A ∨ A ∧ B ≠ A ∧ B</p>\n            <p>Правильно: <code>A ∨ A ∧ B = A</code>. Поглощает более сложный член, а не наоборот.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>❌ Забыть скобку при ¬</h4>\n            <p class=\"formula\">¬(A ∧ B) = ¬A ∨ ¬B</p>\n            <p>А <code>¬A ∧ ¬B</code> — это отрицание дизъюнкции: <code>¬(A ∨ B)</code>.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>❌ Счесть импликацию «причинностью»</h4>\n            <p class=\"formula\">A → B = ¬A ∨ B</p>\n            <p>При <code>A = 0</code> импликация всегда истинна, независимо от B.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>✅ Проверка таблицей</h4>\n            <p>Если сомневаетесь, построьте две таблицы истинности и сравните последние столбцы. Это всегда работает.</p>\n          </div>\n        </div>"
+    }
+  ],
+  "mindmap": {
+    "center": "Упрощение логики",
+    "branches": [
+      {
+        "text": "Законы",
+        "color": "#3b82f6",
+        "children": [
+          "¬¬A = A",
+          "A ∨ ¬A = 1",
+          "A ∧ ¬A = 0",
+          "Поглощение",
+          "Де Морган"
+        ]
+      },
+      {
+        "text": "Преобразования",
+        "color": "#ec4899",
+        "children": [
+          "A → B = ¬A ∨ B",
+          "A ≡ B = AB ∨ ¬A¬B",
+          "Раскрыть скобки",
+          "Проставить ¬"
+        ]
+      },
+      {
+        "text": "Алгоритм",
+        "color": "#22c55e",
+        "children": [
+          "Скобки",
+          "Импликации",
+          "¬ по де Моргана",
+          "Константы",
+          "Поглощение"
+        ]
+      },
+      {
+        "text": "Проверка",
+        "color": "#f59e0b",
+        "children": [
+          "2^n наборов",
+          "Сравнить столбцы",
+          "Эквивалентность",
+          "Все строки совпадают"
+        ]
+      }
+    ]
+  },
+  "solutions": [
+    {
+      "title": "Задача 1. Поглощение",
+      "task": "<p>Упростите выражение <span class=\"formula\">A ∨ A ∧ B</span>.</p>",
+      "template": [
+        "1. Видим общий член A: выражение имеет вид X ∨ X ∧ Y.",
+        "2. Закон поглощения: X ∨ X ∧ Y = X.",
+        "3. Значит, A ∨ A ∧ B = A.",
+        "4. Проверка: при A = 1 выражение равно 1 при любом B; при A = 0 равно 0."
+      ],
+      "answer": "A",
+      "hint": "Закон поглощения: X ∨ X ∧ Y = X."
+    },
+    {
+      "title": "Задача 2. Де Морган и константы",
+      "task": "<p>Упростите <span class=\"formula\">¬(A ∨ ¬A) ∧ B</span>.</p>",
+      "template": [
+        "1. Внутри скобок стоит исключённое третье: A ∨ ¬A = 1.",
+        "2. Получаем ¬1 ∧ B.",
+        "3. ¬1 = 0.",
+        "4. 0 ∧ B = 0."
+      ],
+      "answer": "0",
+      "hint": "Сначала A ∨ ¬A = 1, затем ¬1 = 0."
+    },
+    {
+      "title": "Задача 3. Импликация",
+      "task": "<p>Упростите <span class=\"formula\">A → A</span>.</p>",
+      "template": [
+        "1. Заменим импликацию: A → A = ¬A ∨ A.",
+        "2. Это исключённое третье: ¬A ∨ A = 1.",
+        "3. Выражение всегда истинно."
+      ],
+      "answer": "1",
+      "hint": "A → B = ¬A ∨ B, а ¬A ∨ A = 1."
+    },
+    {
+      "title": "Задача 4. Раскрытие скобок",
+      "task": "<p>Упростите <span class=\"formula\">A ∧ (B ∨ ¬B) ∨ A ∧ C</span>.</p>",
+      "template": [
+        "1. B ∨ ¬B = 1.",
+        "2. Получаем A ∧ 1 ∨ A ∧ C.",
+        "3. A ∧ 1 = A, значит A ∨ A ∧ C.",
+        "4. По закону поглощения A ∨ A ∧ C = A."
+      ],
+      "answer": "A",
+      "hint": "Сначала исключённое третье, затем поглощение."
+    },
+    {
+      "title": "Задача 5. Сравнение двух выражений",
+      "task": "<p>Эквивалентны ли выражения <span class=\"formula\">¬(A ∧ B)</span> и <span class=\"formula\">¬A ∨ ¬B</span>?</p>",
+      "template": [
+        "1. Применим закон де Моргана к первому выражению: ¬(A ∧ B) = ¬A ∨ ¬B.",
+        "2. Получили в точности второе выражение.",
+        "3. Значит, выражения эквивалентны на всех наборах A и B."
+      ],
+      "answer": "Да, эквивалентны",
+      "hint": "Отрицание конъюнкции равно дизъюнкции отрицаний."
+    }
+  ],
+  "variants": {
+    "A": [
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Упростите выражение <span class=\"formula\">A ∨ A</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">1</span>",
+          "<span class=\"formula\">0</span>",
+          "<span class=\"formula\">¬A</span>"
+        ],
+        "answer": 0,
+        "exp": "Закон идемпотентности: A ∨ A = A."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Чему равно выражение <span class=\"formula\">A ∧ ¬A</span>?</p>",
+        "options": [
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">1</span>",
+          "<span class=\"formula\">0</span>",
+          "<span class=\"formula\">¬A</span>"
+        ],
+        "answer": 2,
+        "exp": "Противоречие: A ∧ ¬A = 0."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A ∨ 0</span>. В ответе напишите одну переменную или константу.</p>",
+        "answer": "A",
+        "exp": "Ноль нейтрален для дизъюнкции: A ∨ 0 = A."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A ∧ 1</span>.</p>",
+        "answer": "A",
+        "exp": "Единица нейтральна для конъюнкции: A ∧ 1 = A."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">A ∨ A ∧ B</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A ∧ B</span>",
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">B</span>",
+          "<span class=\"formula\">1</span>"
+        ],
+        "answer": 1,
+        "exp": "Закон поглощения: A ∨ A ∧ B = A."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">¬(A ∧ B)</span>.</p>",
+        "options": [
+          "<span class=\"formula\">¬A ∨ ¬B</span>",
+          "<span class=\"formula\">¬A ∧ ¬B</span>",
+          "<span class=\"formula\">A ∧ B</span>",
+          "<span class=\"formula\">A ∨ B</span>"
+        ],
+        "answer": 0,
+        "exp": "Закон де Моргана: ¬(A ∧ B) = ¬A ∨ ¬B."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">A → B</span>, заменив импликацию базовыми операциями.</p>",
+        "options": [
+          "<span class=\"formula\">¬A ∨ B</span>",
+          "<span class=\"formula\">A ∨ ¬B</span>",
+          "<span class=\"formula\">A ∧ ¬B</span>",
+          "<span class=\"formula\">¬A ∧ B</span>"
+        ],
+        "answer": 0,
+        "exp": "Импликация: A → B = ¬A ∨ B."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">¬¬A ∧ B</span>.</p>",
+        "options": [
+          "<span class=\"formula\">¬A ∧ B</span>",
+          "<span class=\"formula\">A ∧ B</span>",
+          "<span class=\"formula\">A ∨ B</span>",
+          "<span class=\"formula\">¬A ∨ ¬B</span>"
+        ],
+        "answer": 1,
+        "exp": "Двойное отрицание: ¬¬A = A, значит выражение равно A ∧ B."
+      },
+      {
+        "level": "hard",
+        "weight": 1,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A ∧ (B ∨ ¬B) ∨ A ∧ C</span>.</p>",
+        "answer": "A",
+        "exp": "B ∨ ¬B = 1, затем A ∧ 1 = A и A ∨ A ∧ C = A."
+      },
+      {
+        "level": "hard",
+        "weight": 2,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">¬(A ∨ ¬A) ∧ B</span>.</p>",
+        "answer": "0",
+        "exp": "A ∨ ¬A = 1, ¬1 = 0, 0 ∧ B = 0."
+      }
+    ],
+    "B": [
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Упростите выражение <span class=\"formula\">A ∧ A</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">1</span>",
+          "<span class=\"formula\">0</span>",
+          "<span class=\"formula\">¬A</span>"
+        ],
+        "answer": 0,
+        "exp": "Закон идемпотентности: A ∧ A = A."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Чему равно <span class=\"formula\">A ∨ ¬A</span>?</p>",
+        "options": [
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">0</span>",
+          "<span class=\"formula\">1</span>",
+          "<span class=\"formula\">¬A</span>"
+        ],
+        "answer": 2,
+        "exp": "Исключённое третье: A ∨ ¬A = 1."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A ∧ 0</span>.</p>",
+        "answer": "0",
+        "exp": "Ноль «поглощает» конъюнкцию: A ∧ 0 = 0."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A ∨ 1</span>.</p>",
+        "answer": "1",
+        "exp": "Единица «поглощает» дизъюнкцию: A ∨ 1 = 1."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">A ∧ (A ∨ B)</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A ∨ B</span>",
+          "<span class=\"formula\">A</span>",
+          "<span class=\"formula\">B</span>",
+          "<span class=\"formula\">0</span>"
+        ],
+        "answer": 1,
+        "exp": "Закон поглощения: A ∧ (A ∨ B) = A."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">¬(A ∨ B)</span>. Запишите ответ через ¬, ∧ или ∨.</p>",
+        "answer": "¬A ∧ ¬B",
+        "exp": "Закон де Моргана: ¬(A ∨ B) = ¬A ∧ ¬B."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "text",
+        "q": "<p>Упростите <span class=\"formula\">A → A</span>.</p>",
+        "answer": "1",
+        "exp": "A → A = ¬A ∨ A = 1."
+      },
+      {
+        "level": "medium",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Какое выражение эквивалентно <span class=\"formula\">¬(¬A ∧ B)</span>?</p>",
+        "options": [
+          "<span class=\"formula\">A ∨ ¬B</span>",
+          "<span class=\"formula\">¬A ∨ B</span>",
+          "<span class=\"formula\">A ∧ ¬B</span>",
+          "<span class=\"formula\">¬A ∧ ¬B</span>"
+        ],
+        "answer": 0,
+        "exp": "По де Моргана: ¬(¬A ∧ B) = ¬¬A ∨ ¬B = A ∨ ¬B."
+      },
+      {
+        "level": "hard",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">A ∨ B ∧ ¬B ∨ C</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A ∨ C</span>",
+          "<span class=\"formula\">A ∨ B ∨ C</span>",
+          "<span class=\"formula\">A ∧ C</span>",
+          "<span class=\"formula\">A</span>"
+        ],
+        "answer": 0,
+        "exp": "B ∧ ¬B = 0, затем A ∨ 0 ∨ C = A ∨ C."
+      },
+      {
+        "level": "hard",
+        "weight": 2,
+        "type": "choice",
+        "q": "<p>Упростите <span class=\"formula\">(A → B) ∧ A</span>.</p>",
+        "options": [
+          "<span class=\"formula\">A ∧ B</span>",
+          "<span class=\"formula\">A ∨ B</span>",
+          "<span class=\"formula\">¬A ∧ B</span>",
+          "<span class=\"formula\">A</span>"
+        ],
+        "answer": 0,
+        "exp": "A → B = ¬A ∨ B. Тогда (¬A ∨ B) ∧ A = ¬A ∧ A ∨ B ∧ A = 0 ∨ A ∧ B = A ∧ B."
+      }
+    ]
+  },
+  "homework": [
+    {
+      "type": "text",
+      "q": "Упростите выражение A ∨ A ∧ ¬B.",
+      "answer": "A",
+      "exp": "Закон поглощения: A ∨ A ∧ ¬B = A."
+    },
+    {
+      "type": "choice",
+      "q": "Какое выражение равно ¬(A ∨ ¬B)?",
+      "options": [
+        "¬A ∨ B",
+        "¬A ∧ B",
+        "A ∧ ¬B",
+        "A ∨ ¬B"
+      ],
+      "answer": 1,
+      "exp": "По де Моргана: ¬(A ∨ ¬B) = ¬A ∧ ¬¬B = ¬A ∧ B."
+    },
+    {
+      "type": "text",
+      "q": "Упростите A → 1.",
+      "answer": "1",
+      "exp": "A → 1 = ¬A ∨ 1 = 1."
+    },
+    {
+      "type": "text",
+      "q": "Упростите (A ∧ B) ∨ (A ∧ ¬B).",
+      "answer": "A",
+      "exp": "Вынесем A: A ∧ (B ∨ ¬B) = A ∧ 1 = A."
+    },
+    {
+      "type": "choice",
+      "q": "Чему равно 0 → A?",
+      "options": [
+        "0",
+        "1",
+        "A",
+        "¬A"
+      ],
+      "answer": 1,
+      "exp": "0 → A = ¬0 ∨ A = 1 ∨ A = 1. Из ложной посылки следует что угодно."
+    },
+    {
+      "type": "text",
+      "q": "Упростите ¬(A ∧ ¬A) ∨ B.",
+      "answer": "1",
+      "exp": "A ∧ ¬A = 0, ¬0 = 1, 1 ∨ B = 1."
+    }
+  ]
+};
+
+</script>
+
+<script>
+/* ============================================================
+   МИНИ-ТРЕНАЖЁР ПО УПРОЩЕНИЮ (СПЕЦИАЛЬНО ДЛЯ ЭТОГО УРОКА)
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function () {
+  const box = document.getElementById('simplifyLab');
+  if (!box) return;
+
+  const items = [
+    {
+      expr: 'A ∨ A ∧ B',
+      options: ['A', 'A ∧ B', 'B', '1'],
+      correct: 'A',
+      exp: 'Поглощение: A ∨ A ∧ B = A.'
+    },
+    {
+      expr: '¬(A ∨ B)',
+      options: ['¬A ∨ ¬B', '¬A ∧ ¬B', 'A ∧ B', 'A ∨ B'],
+      correct: '¬A ∧ ¬B',
+      exp: 'Де Морган: ¬(A ∨ B) = ¬A ∧ ¬B.'
+    },
+    {
+      expr: 'A → B',
+      options: ['A ∧ B', '¬A ∧ B', '¬A ∨ B', 'A ∨ ¬B'],
+      correct: '¬A ∨ B',
+      exp: 'Импликация: A → B = ¬A ∨ B.'
+    },
+    {
+      expr: '(A ∧ B) ∨ (A ∧ ¬B)',
+      options: ['A', 'B', 'A ∧ B', '1'],
+      correct: 'A',
+      exp: 'A ∧ (B ∨ ¬B) = A ∧ 1 = A.'
+    }
+  ];
+
+  box.innerHTML = items.map(function (item, i) {
+    const options = item.options.map(function (o) {
+      return '<option value="' + o + '">' + o + '</option>';
+    }).join('');
+    return '<div class="simplify-row">' +
+      '<div class="expr">' + (i + 1) + '. ' + item.expr + '</div>' +
+      '<select id="simp' + i + '" aria-label="Выберите упрощённое выражение">' +
+      '<option value="">— выберите ответ —</option>' + options +
+      '</select><div class="lab-res" id="simpRes' + i + '"></div></div>';
+  }).join('');
+
+  items.forEach(function (item, i) {
+    const sel = document.getElementById('simp' + i);
+    const res = document.getElementById('simpRes' + i);
+    sel.addEventListener('change', function () {
+      if (!sel.value) {
+        res.textContent = '';
+        res.className = 'lab-res';
+        return;
+      }
+      if (sel.value === item.correct) {
+        res.textContent = '✅ Верно. ' + item.exp;
+        res.className = 'lab-res ok';
+      } else {
+        res.textContent = '❌ Пока нет. Подсказка: ' + item.exp;
+        res.className = 'lab-res bad';
+      }
+    });
+  });
+});
+</script>
+
+<script src="../shared/account.js"></script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+
+</body>
+</html>
