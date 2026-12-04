@@ -58,48 +58,53 @@
   </div>
 
   <div class="dash-card">
-    <h2>⏱ Контрольная работа: системы счисления (10 класс)</h2>
-    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пока даты не заданы, работа для этого класса закрыта.</p>
-    <div style="overflow-x:auto;">
-      <table class="dash-table" style="min-width:760px;">
-        <thead>
-          <tr>
-            <th>Класс</th>
-            <th>Доступ с</th>
-            <th>Доступ до</th>
-            <th>Минут</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody id="numControlRows"></tbody>
-      </table>
-    </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="dash-btn" type="button" id="numControlSaveBtn">💾 Сохранить расписание 10 классов</button>
-      <span class="dash-muted" id="numControlStatus"></span>
-    </div>
-  </div>
+    <h2>📝 Контрольные работы</h2>
+    <p class="dash-muted">Здесь настраивается доступ к контрольным работам. Для каждого класса можно задать своё время. Пока даты не заданы, контрольная для учеников закрыта.</p>
 
-  <div class="dash-card">
-    <h2>🎨 Контрольная работа: графический редактор (5 класс)</h2>
-    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пока даты не заданы, работа для этого класса закрыта.</p>
-    <div style="overflow-x:auto;">
-      <table class="dash-table" style="min-width:760px;">
-        <thead>
-          <tr>
-            <th>Класс</th>
-            <th>Доступ с</th>
-            <th>Доступ до</th>
-            <th>Минут</th>
-            <th>Статус</th>
-          </tr>
-        </thead>
-        <tbody id="graphicControlRows"></tbody>
-      </table>
+    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">⏱ Системы счисления (10 класс)</h3>
+      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 10а–10г.</p>
+      <div style="overflow-x:auto;">
+        <table class="dash-table" style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Класс</th>
+              <th>Доступ с</th>
+              <th>Доступ до</th>
+              <th>Минут</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="numControlRows"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="dash-btn" type="button" id="numControlSaveBtn">💾 Сохранить расписание 10 классов</button>
+        <span class="dash-muted" id="numControlStatus"></span>
+      </div>
     </div>
-    <div class="btn-row" style="margin-top:12px;">
-      <button class="dash-btn" type="button" id="graphicControlSaveBtn">💾 Сохранить расписание 5 классов</button>
-      <span class="dash-muted" id="graphicControlStatus"></span>
+
+    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">🎨 Графический редактор (5 класс)</h3>
+      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5г.</p>
+      <div style="overflow-x:auto;">
+        <table class="dash-table" style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Класс</th>
+              <th>Доступ с</th>
+              <th>Доступ до</th>
+              <th>Минут</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="graphicControlRows"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="dash-btn" type="button" id="graphicControlSaveBtn">💾 Сохранить расписание 5 классов</button>
+        <span class="dash-muted" id="graphicControlStatus"></span>
+      </div>
     </div>
   </div>
   <div class="dash-card">
