@@ -55,6 +55,7 @@
 
   function isAllowed(exam) {
     if (!exam || !student) return false;
+    if (window.Account && Account.isPrivileged && Account.isPrivileged()) return true;
     var base = window.Account && Account.baseClass ? Account.baseClass(student.class) : student.class;
     return exam.classes.indexOf(base) !== -1;
   }

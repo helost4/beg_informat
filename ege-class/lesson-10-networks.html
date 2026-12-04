@@ -302,10 +302,14 @@ let resultSent = false;
 let accountBest = {};
 
 /* ============================================================
-   ДОСТУП: ТРЕНАЖЁР ТОЛЬКО ДЛЯ 9–11 КЛАССОВ
+   ДОСТУП: ТРЕНАЖЁР ДЛЯ 9–11 КЛАССОВ, А ТАКЖЕ ДЛЯ УЧИТЕЛЯ/АДМИНА
    ============================================================ */
 (function guardTrainerClass() {
   if (!window.__student) return;
+
+  const privileged = window.Account && Account.hasAnyRole &&
+    Account.hasAnyRole(['teacher', 'parent', 'admin']);
+  if (privileged) return;
 
   const allowed = ['9 класс', '10 класс', '11 класс'];
   const studentBaseClass = window.Account && Account.baseClass
