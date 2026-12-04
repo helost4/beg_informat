@@ -57,11 +57,20 @@
     <div id="createdCredentials" style="margin-top:14px;"></div>
   </div>
 
-  <div class="dash-card">
+  <div class="dash-card" id="controlsBlock">
     <h2>📝 Контрольные работы</h2>
     <p class="dash-muted">Здесь настраивается доступ к контрольным работам. Для каждого класса можно задать своё время. Пока даты не заданы, контрольная для учеников закрыта.</p>
 
-    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+    <div class="dash-form" style="max-width:320px;margin:12px 0 4px;">
+      <label for="controlClassFilter">Фильтр по классу</label>
+      <select id="controlClassFilter">
+        <option value="">Все классы</option>
+        <option value="5 класс">5 класс</option>
+        <option value="10 класс">10 класс</option>
+      </select>
+    </div>
+
+    <div class="control-section" data-control-class="10 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
       <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">⏱ Системы счисления (10 класс)</h3>
       <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 10а–10г.</p>
       <div style="overflow-x:auto;">
@@ -84,7 +93,7 @@
       </div>
     </div>
 
-    <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+    <div class="control-section" data-control-class="5 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
       <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">🎨 Графический редактор (5 класс)</h3>
       <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5г.</p>
       <div style="overflow-x:auto;">
@@ -853,6 +862,21 @@
 
   var graphicSaveBtn = document.getElementById('graphicControlSaveBtn');
   if (graphicSaveBtn) graphicSaveBtn.addEventListener('click', saveGraphicControlSettings_);
+
+
+  (function initControlClassFilter_() {
+    var filter = document.getElementById('controlClassFilter');
+    if (!filter) return;
+    function apply() {
+      var v = filter.value;
+      document.querySelectorAll('.control-section[data-control-class]').forEach(function (el) {
+        var show = !v || el.getAttribute('data-control-class') === v;
+        el.style.display = show ? '' : 'none';
+      });
+    }
+    filter.addEventListener('change', apply);
+    apply();
+  })();
 
   loadControlSettings_();
   loadGraphicControlSettings_();
