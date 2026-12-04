@@ -136,7 +136,7 @@
 
   <div class="dash-card">
     <h2>🎨 Контрольная работа: графический редактор (5 класс)</h2>
-    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пустые даты — доступ без ограничения по времени.</p>
+    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пока даты не заданы, работа для этого класса закрыта.</p>
     <div style="overflow-x:auto;">
       <table class="dash-table" style="min-width:760px;">
         <thead>
@@ -926,7 +926,7 @@
       document.getElementById('controlDuration').value = settings.durationMinutes;
       controlStatus_((settings.start || settings.end)
         ? 'Текущее окно доступа сохранено.'
-        : 'Доступ открыт всегда. Длительность: ' + settings.durationMinutes + ' мин.');
+        : 'Доступ закрыт (даты не заданы). Длительность: ' + settings.durationMinutes + ' мин.');
     }).catch(function (err) {
       controlStatus_('Не удалось загрузить настройки: ' + (err && err.message ? err.message : err));
     });
@@ -1009,7 +1009,7 @@
         if (dur) dur.value = settings.durationMinutes || 40;
         if (state) state.textContent = (settings.start || settings.end)
           ? 'Окно задано'
-          : 'Без ограничения';
+          : 'Закрыто (нет дат)';
       }).catch(function (err) {
         var id = cls.replace(/[^a-zа-я0-9]/gi, '');
         var state = document.getElementById('gcState_' + id);
@@ -1056,7 +1056,7 @@
         }).then(function () {
           var id = p.cls.replace(/[^a-zа-я0-9]/gi, '');
           var state = document.getElementById('gcState_' + id);
-          if (state) state.textContent = (p.start || p.end) ? 'Сохранено' : 'Без ограничения';
+          if (state) state.textContent = (p.start || p.end) ? 'Сохранено' : 'Закрыто (нет дат)';
         });
       });
     });
