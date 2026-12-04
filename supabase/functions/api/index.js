@@ -881,7 +881,9 @@ async function getControlSettings(body, deps) {
   const rows = await db('GET', CONTROL_SETTINGS_TABLE, {
     query: 'key=eq.' + eq(key) + '&limit=1'
   }, deps);
-  return success({ settings: settingsFromRow(rows && rows[0]) });
+  const settings = settingsFromRow(rows && rows[0]);
+  settings.key = key;
+  return success({ settings: settings });
 }
 
 async function saveControlSettings(body, deps) {

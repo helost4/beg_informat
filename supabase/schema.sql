@@ -124,7 +124,11 @@ create table if not exists public.control_settings (
 );
 
 insert into public.control_settings (key, duration_minutes)
-  values ('control_numeration', 40)
+  values ('control_numeration', 40),
+         ('control_graphic_editor:5а', 40),
+         ('control_graphic_editor:5б', 40),
+         ('control_graphic_editor:5в', 40),
+         ('control_graphic_editor:5г', 40)
   on conflict (key) do nothing;
 
 comment on table public.control_settings is

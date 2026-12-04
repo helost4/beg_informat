@@ -17,6 +17,7 @@
     <div class="dash-actions">
       <a class="dash-btn ghost" href="lessons.html">📚 Уроки</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
+      <a class="dash-btn ghost" href="5-class/control-5-graphic-editor-key.html">🔑 Ключ: граф. редактор 5 кл.</a>
       <button class="dash-btn ghost" id="exportBtn" type="button">⬇ CSV</button>
       <button class="dash-btn danger" id="logoutBtn" type="button">🚪 Выйти</button>
     </div>
@@ -81,6 +82,29 @@
     </form>
   </div>
 
+
+  <div class="dash-card">
+    <h2>🎨 Контрольная работа: графический редактор (5 класс)</h2>
+    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пустые даты — доступ без ограничения по времени.</p>
+    <div style="overflow-x:auto;">
+      <table class="dash-table" style="min-width:760px;">
+        <thead>
+          <tr>
+            <th>Класс</th>
+            <th>Доступ с</th>
+            <th>Доступ до</th>
+            <th>Минут</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="graphicControlRows"></tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="dash-btn" type="button" id="graphicControlSaveBtn">💾 Сохранить расписание 5 классов</button>
+      <span class="dash-muted" id="graphicControlStatus"></span>
+    </div>
+  </div>
   <div class="dash-card">
     <h2>👥 Ученики</h2>
     <div class="dash-form" style="max-width:520px;margin-bottom:14px;">
@@ -649,7 +673,118 @@
     });
   });
 
+
+  /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 5 КЛАСС: ГРАФИЧЕСКИЙ РЕДАКТОР ---------- */
+
+  var GRAPHIC_CONTROL_CLASSES = ['5а', '5б', '5в', '5г'];
+
+  function graphicKey_(cls) {
+    return 'control_graphic_editor:' + cls;
+  }
+
+  function graphicStatus_(text) {
+    var el = document.getElementById('graphicControlStatus');
+    if (el) el.textContent = text;
+  }
+
+  function renderGraphicControlRows_() {
+    var tbody = document.getElementById('graphicControlRows');
+    if (!tbody) return;
+    tbody.innerHTML = GRAPHIC_CONTROL_CLASSES.map(function (cls) {
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      return '<tr data-cls="' + cls + '">' +
+        '<td><b>' + cls + '</b></td>' +
+        '<td><input type="datetime-local" id="gcStart_' + id + '"></td>' +
+        '<td><input type="datetime-local" id="gcEnd_' + id + '"></td>' +
+        '<td><input type="number" min="1" max="240" step="1" value="40" id="gcDur_' + id + '" style="width:90px"></td>' +
+        '<td class="dash-muted" id="gcState_' + id + '">—</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function loadGraphicControlSettings_() {
+    renderGraphicControlRows_();
+    var tbody = document.getElementById('graphicControlRows');
+    if (!tbody) return Promise.resolve();
+
+    return Promise.all(GRAPHIC_CONTROL_CLASSES.map(function (cls) {
+      return Account.getControlSettings(graphicKey_(cls)).then(function (settings) {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var start = document.getElementById('gcStart_' + id);
+        var end = document.getElementById('gcEnd_' + id);
+        var dur = document.getElementById('gcDur_' + id);
+        var state = document.getElementById('gcState_' + id);
+        if (start) start.value = inputDate_(settings.start);
+        if (end) end.value = inputDate_(settings.end);
+        if (dur) dur.value = settings.durationMinutes || 40;
+        if (state) state.textContent = (settings.start || settings.end)
+          ? 'Окно задано'
+          : 'Без ограничения';
+      }).catch(function (err) {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var state = document.getElementById('gcState_' + id);
+        if (state) state.textContent = 'Ошибка загрузки';
+      });
+    })).then(function () {
+      graphicStatus_('Расписание загружено.');
+    }).catch(function () {
+      graphicStatus_('Не удалось загрузить часть расписания.');
+    });
+  }
+
+  function saveGraphicControlSettings_() {
+    var btn = document.getElementById('graphicControlSaveBtn');
+    var payloads = [];
+    for (var i = 0; i < GRAPHIC_CONTROL_CLASSES.length; i++) {
+      var cls = GRAPHIC_CONTROL_CLASSES[i];
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      var start = isoDate_(document.getElementById('gcStart_' + id).value);
+      var end = isoDate_(document.getElementById('gcEnd_' + id).value);
+      var duration = Number(document.getElementById('gcDur_' + id).value);
+      if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+        graphicStatus_('Ошибка: для ' + cls + ' окончание должно быть позже начала.');
+        return;
+      }
+      if (!isFinite(duration) || duration < 1 || duration > 240) {
+        graphicStatus_('Ошибка: для ' + cls + ' укажите длительность от 1 до 240 минут.');
+        return;
+      }
+      payloads.push({ key: graphicKey_(cls), start: start, end: end, durationMinutes: duration, cls: cls });
+    }
+
+    if (btn) btn.disabled = true;
+    graphicStatus_('Сохраняем…');
+
+    var chain = Promise.resolve();
+    payloads.forEach(function (p) {
+      chain = chain.then(function () {
+        return Account.saveControlSettings({
+          key: p.key,
+          start: p.start,
+          end: p.end,
+          durationMinutes: p.durationMinutes
+        }).then(function () {
+          var id = p.cls.replace(/[^a-zа-я0-9]/gi, '');
+          var state = document.getElementById('gcState_' + id);
+          if (state) state.textContent = (p.start || p.end) ? 'Сохранено' : 'Без ограничения';
+        });
+      });
+    });
+
+    chain.then(function () {
+      graphicStatus_('✅ Расписание для 5а, 5б, 5в, 5г сохранено.');
+    }).catch(function (err) {
+      graphicStatus_('Ошибка: ' + (err && err.message ? err.message : err));
+    }).then(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  var graphicSaveBtn = document.getElementById('graphicControlSaveBtn');
+  if (graphicSaveBtn) graphicSaveBtn.addEventListener('click', saveGraphicControlSettings_);
+
   loadControlSettings_();
+  loadGraphicControlSettings_();
 
   Account.viewResults().then(function (data) {
     students = data.students || [];
