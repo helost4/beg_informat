@@ -125,6 +125,10 @@ create table if not exists public.control_settings (
 
 insert into public.control_settings (key, duration_minutes)
   values ('control_numeration', 40),
+         ('control_numeration:10а', 40),
+         ('control_numeration:10б', 40),
+         ('control_numeration:10в', 40),
+         ('control_numeration:10г', 40),
          ('control_graphic_editor:5а', 40),
          ('control_graphic_editor:5б', 40),
          ('control_graphic_editor:5в', 40),

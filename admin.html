@@ -109,30 +109,27 @@
   </div>
 
   <div class="dash-card">
-    <h2>⏱ Контрольная работа: системы счисления</h2>
-    <p class="dash-muted">Окно доступности и время на выполнение. Пустые даты означают доступ без ограничения; изменения сразу видны ученикам.</p>
-    <form class="dash-form" id="controlSettingsForm" style="max-width:760px;">
-      <div class="form-row">
-        <div>
-          <label for="controlStart">Доступ с</label>
-          <input id="controlStart" type="datetime-local">
-        </div>
-        <div>
-          <label for="controlEnd">Доступ до</label>
-          <input id="controlEnd" type="datetime-local">
-        </div>
-        <div>
-          <label for="controlDuration">Время на работу, минут</label>
-          <input id="controlDuration" type="number" min="1" max="240" step="1" required value="40">
-        </div>
-      </div>
-      <div class="btn-row">
-        <button class="dash-btn" type="submit" id="controlSettingsSaveBtn">💾 Сохранить настройки</button>
-      </div>
-      <div class="dash-muted" id="controlSettingsStatus" style="margin-top:10px;"></div>
-    </form>
+    <h2>⏱ Контрольная работа: системы счисления (10 класс)</h2>
+    <p class="dash-muted">Для каждого класса параллели задаётся своё окно доступа. Пока даты не заданы, работа для этого класса закрыта.</p>
+    <div style="overflow-x:auto;">
+      <table class="dash-table" style="min-width:760px;">
+        <thead>
+          <tr>
+            <th>Класс</th>
+            <th>Доступ с</th>
+            <th>Доступ до</th>
+            <th>Минут</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="numControlRows"></tbody>
+      </table>
+    </div>
+    <div class="btn-row" style="margin-top:12px;">
+      <button class="dash-btn" type="button" id="numControlSaveBtn">💾 Сохранить расписание 10 классов</button>
+      <span class="dash-muted" id="numControlStatus"></span>
+    </div>
   </div>
-
 
   <div class="dash-card">
     <h2>🎨 Контрольная работа: графический редактор (5 класс)</h2>
@@ -915,54 +912,120 @@
     return isNaN(d.getTime()) ? '' : d.toISOString();
   }
 
+
   function controlStatus_(text) {
-    document.getElementById('controlSettingsStatus').textContent = text;
+    var el = document.getElementById('numControlStatus');
+    if (el) el.textContent = text;
+  }
+
+  var NUM_CONTROL_CLASSES = ['10а', '10б', '10в', '10г'];
+
+  function numKey_(cls) {
+    return 'control_numeration:' + cls;
+  }
+
+  function renderNumControlRows_() {
+    var tbody = document.getElementById('numControlRows');
+    if (!tbody) return;
+    tbody.innerHTML = NUM_CONTROL_CLASSES.map(function (cls) {
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      return '<tr data-cls="' + cls + '">' +
+        '<td><b>' + cls + '</b></td>' +
+        '<td><input type="datetime-local" id="ncStart_' + id + '"></td>' +
+        '<td><input type="datetime-local" id="ncEnd_' + id + '"></td>' +
+        '<td><input type="number" min="1" max="240" step="1" value="40" id="ncDur_' + id + '" style="width:90px"></td>' +
+        '<td class="dash-muted" id="ncState_' + id + '">—</td>' +
+      '</tr>';
+    }).join('');
   }
 
   function loadControlSettings_() {
-    return Account.getControlSettings('control_numeration').then(function (settings) {
-      document.getElementById('controlStart').value = inputDate_(settings.start);
-      document.getElementById('controlEnd').value = inputDate_(settings.end);
-      document.getElementById('controlDuration').value = settings.durationMinutes;
-      controlStatus_((settings.start || settings.end)
-        ? 'Текущее окно доступа сохранено.'
-        : 'Доступ закрыт (даты не заданы). Длительность: ' + settings.durationMinutes + ' мин.');
-    }).catch(function (err) {
-      controlStatus_('Не удалось загрузить настройки: ' + (err && err.message ? err.message : err));
+    renderNumControlRows_();
+    var tbody = document.getElementById('numControlRows');
+    if (!tbody) return Promise.resolve();
+
+    return Promise.all(NUM_CONTROL_CLASSES.map(function (cls) {
+      return Account.getControlSettings(numKey_(cls)).then(function (settings) {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var start = document.getElementById('ncStart_' + id);
+        var end = document.getElementById('ncEnd_' + id);
+        var dur = document.getElementById('ncDur_' + id);
+        var state = document.getElementById('ncState_' + id);
+        if (start) start.value = inputDate_(settings.start);
+        if (end) end.value = inputDate_(settings.end);
+        if (dur) dur.value = settings.durationMinutes || 40;
+        var hasWindow = !!(settings.start || settings.end);
+        if (state) state.textContent = hasWindow ? 'Окно задано' : 'Закрыто (нет дат)';
+        // fallback: если per-class не задан, показать legacy как подсказку
+        if (!hasWindow) {
+          return Account.getControlSettings('control_numeration').then(function (legacy) {
+            if (legacy && (legacy.start || legacy.end)) {
+              if (start) start.value = inputDate_(legacy.start);
+              if (end) end.value = inputDate_(legacy.end);
+              if (dur) dur.value = legacy.durationMinutes || 40;
+              if (state) state.textContent = 'Есть старое общее расписание (нужно сохранить)';
+            }
+          }).catch(function () {});
+        }
+      }).catch(function () {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var state = document.getElementById('ncState_' + id);
+        if (state) state.textContent = 'Ошибка загрузки';
+      });
+    })).then(function () {
+      controlStatus_('Расписание загружено.');
+    }).catch(function () {
+      controlStatus_('Не удалось загрузить часть расписания.');
     });
   }
 
-  document.getElementById('controlSettingsForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var btn = document.getElementById('controlSettingsSaveBtn');
-    var start = isoDate_(document.getElementById('controlStart').value);
-    var end = isoDate_(document.getElementById('controlEnd').value);
-    var duration = Number(document.getElementById('controlDuration').value);
-
-    if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
-      controlStatus_('Ошибка: окончание доступа должно быть позже начала.');
-      return;
+  function saveNumControlSettings_() {
+    var btn = document.getElementById('numControlSaveBtn');
+    var payloads = [];
+    for (var i = 0; i < NUM_CONTROL_CLASSES.length; i++) {
+      var cls = NUM_CONTROL_CLASSES[i];
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      var start = isoDate_(document.getElementById('ncStart_' + id).value);
+      var end = isoDate_(document.getElementById('ncEnd_' + id).value);
+      var duration = Number(document.getElementById('ncDur_' + id).value);
+      if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+        controlStatus_('Ошибка: для ' + cls + ' окончание должно быть позже начала.');
+        return;
+      }
+      if (!isFinite(duration) || duration < 1 || duration > 240) {
+        controlStatus_('Ошибка: для ' + cls + ' укажите длительность от 1 до 240 минут.');
+        return;
+      }
+      payloads.push({ key: numKey_(cls), start: start, end: end, durationMinutes: duration, cls: cls });
     }
 
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
     controlStatus_('Сохраняем…');
-    Account.saveControlSettings({
-      key: 'control_numeration',
-      start: start,
-      end: end,
-      durationMinutes: duration
-    }).then(function (settings) {
-      controlStatus_('✅ Сохранено. Доступ: ' +
-        (settings.start ? new Date(settings.start).toLocaleString('ru-RU') : 'без начала') +
-        ' — ' + (settings.end ? new Date(settings.end).toLocaleString('ru-RU') : 'без окончания') +
-        ', длительность ' + settings.durationMinutes + ' мин.');
+
+    var chain = Promise.resolve();
+    payloads.forEach(function (p) {
+      chain = chain.then(function () {
+        return Account.saveControlSettings({
+          key: p.key,
+          start: p.start,
+          end: p.end,
+          durationMinutes: p.durationMinutes
+        }).then(function () {
+          var id = p.cls.replace(/[^a-zа-я0-9]/gi, '');
+          var state = document.getElementById('ncState_' + id);
+          if (state) state.textContent = (p.start || p.end) ? 'Сохранено' : 'Закрыто (нет дат)';
+        });
+      });
+    });
+
+    chain.then(function () {
+      controlStatus_('✅ Расписание для 10а, 10б, 10в, 10г сохранено.');
     }).catch(function (err) {
       controlStatus_('Ошибка: ' + (err && err.message ? err.message : err));
     }).then(function () {
-      btn.disabled = false;
+      if (btn) btn.disabled = false;
     });
-  });
-
+  }
 
   /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 5 КЛАСС: ГРАФИЧЕСКИЙ РЕДАКТОР ---------- */
 
@@ -1069,6 +1132,9 @@
       if (btn) btn.disabled = false;
     });
   }
+
+  var numSaveBtn = document.getElementById('numControlSaveBtn');
+  if (numSaveBtn) numSaveBtn.addEventListener('click', saveNumControlSettings_);
 
   var graphicSaveBtn = document.getElementById('graphicControlSaveBtn');
   if (graphicSaveBtn) graphicSaveBtn.addEventListener('click', saveGraphicControlSettings_);

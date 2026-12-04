@@ -49,7 +49,7 @@ var ACCOUNT_HEADERS = [
   'role', 'scope'
 ];
 
-// Одна строка на набор настроек. Ключи: control_numeration и control_graphic_editor:<класс>.
+// Одна строка на набор настроек. Ключи: control_numeration:<класс> (для 10 кл.), control_graphic_editor:<класс> (для 5 кл.).
 var SETTINGS_SHEET = 'Настройки';
 var SETTINGS_HEADERS = [
   'key', 'start', 'end', 'durationMinutes', 'updatedAt', 'updatedBy'
@@ -67,7 +67,7 @@ var VALID_ROLES = ['student', 'teacher', 'parent', 'admin'];
 
 // Метка версии видна при открытии /exec в браузере — так легко проверить,
 // что на сайте работает именно эта версия скрипта.
-var SCRIPT_VERSION = '2026-12-04-graphic-control-v1';
+var SCRIPT_VERSION = '2026-12-04-class-schedule-v1';
 
 /* ============================================================
    ТОЧКИ ВХОДА

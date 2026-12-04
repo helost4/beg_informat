@@ -776,7 +776,27 @@ const CONTROL_DATA = {
   }
 
   const TITLE = CONTROL_DATA.title;
-  const SETTINGS_KEY = 'control_numeration';
+  const normClass = (window.Account && Account.normalizeClassName)
+    ? Account.normalizeClassName(student.class)
+    : String(student.class || '').trim();
+  const sub = (window.Account && Account.subclassOf)
+    ? Account.subclassOf(normClass)
+    : '';
+  const allowedClasses = ['10а', '10б', '10в', '10г'];
+  function normalizeScheduleClass_(value) {
+    const raw = (window.Account && Account.normalizeClassName)
+      ? Account.normalizeClassName(value)
+      : String(value || '').trim().toLowerCase();
+    const m = /^10([абвг])$/i.exec(raw) || /^10\s*([абвг])$/i.exec(String(value||'').trim());
+    const letter = m ? m[1].toLowerCase() : '';
+    const cls = letter ? ('10' + letter) : raw;
+    return allowedClasses.indexOf(cls) !== -1 ? cls : '';
+  }
+  const ownScheduleClass = (baseClass === CONTROL_DATA.className) ? normalizeScheduleClass_(normClass) : '';
+  const queryClass = normalizeScheduleClass_(new URLSearchParams(location.search).get('class') || '');
+  const settingsClass = ownScheduleClass || queryClass || '10а';
+  const SETTINGS_KEY = 'control_numeration:' + settingsClass;
+  const LEGACY_SETTINGS_KEY = 'control_numeration';
   const MAX_SCORE = CONTROL_DATA.maxScore;
   const variantKeys = Object.keys(CONTROL_DATA.variants).map(Number);
   const studentKey = (student.accountId || student.id) || 'anonymous';
@@ -850,33 +870,42 @@ const CONTROL_DATA = {
         + 'Обновите страницу позже или обратитесь к учителю.'));
     }
 
-    let timedOut = false;
-    const timeout = new Promise(function (resolve) {
-      setTimeout(function () { timedOut = true; resolve({ __timeout: true }); }, 8000);
-    });
-    const request = Account.getControlSettings(SETTINGS_KEY)
-      .then(function (s) { return timedOut ? { __timeout: true } : s; })
-      .catch(function (err) { return { __error: err }; });
-
-    return Promise.race([request, timeout]).then(function (s) {
-      if (s && s.__timeout) {
-        throw new Error('Не удалось получить настройки доступа: сервер не ответил вовремя. '
-          + 'Проверьте соединение и нажмите «Проверить снова».');
-      }
-      if (s && s.__error) {
-        var err = s.__error;
-        var msg = (err && err.message) ? err.message : String(err);
-        if (err && err.code === 'UNKNOWN_ACTION') {
-          throw new Error('Сервер не обновлён (нет поддержки настроек доступа). '
-            + 'Нужно заново развернуть Apps Script или подключить новый API.');
+    function fetchKey(key) {
+      let timedOut = false;
+      const timeout = new Promise(function (resolve) {
+        setTimeout(function () { timedOut = true; resolve({ __timeout: true }); }, 8000);
+      });
+      const request = Account.getControlSettings(key)
+        .then(function (s) { return timedOut ? { __timeout: true } : s; })
+        .catch(function (err) { return { __error: err }; });
+      return Promise.race([request, timeout]).then(function (s) {
+        if (s && s.__timeout) {
+          throw new Error('Не удалось получить настройки доступа: сервер не ответил вовремя. '
+            + 'Проверьте соединение и нажмите «Проверить снова».');
         }
-        throw new Error('Не удалось получить настройки доступа: ' + msg);
-      }
-      if (!s) {
-        throw new Error('Не удалось получить настройки доступа. '
-          + 'Проверьте соединение и попробуйте ещё раз.');
-      }
-      return s;
+        if (s && s.__error) {
+          var err = s.__error;
+          var msg = (err && err.message) ? err.message : String(err);
+          if (err && err.code === 'UNKNOWN_ACTION') {
+            throw new Error('Сервер не обновлён (нет поддержки настроек доступа). '
+              + 'Нужно заново развернуть Apps Script или подключить новый API.');
+          }
+          throw new Error('Не удалось получить настройки доступа: ' + msg);
+        }
+        if (!s) {
+          throw new Error('Не удалось получить настройки доступа. '
+            + 'Проверьте соединение и попробуйте ещё раз.');
+        }
+        return s;
+      });
+    }
+
+    return fetchKey(SETTINGS_KEY).then(function (s) {
+      if (s && (s.start || s.end)) return s;
+      return fetchKey(LEGACY_SETTINGS_KEY).then(function (legacy) {
+        if (legacy && (legacy.start || legacy.end)) return legacy;
+        return s;
+      }).catch(function () { return s; });
     });
   }
 
@@ -1206,14 +1235,22 @@ const CONTROL_DATA = {
     settings = s;
     headerSub.textContent = '10 класс · 10 заданий · ' + settings.durationMinutes +
       ' минут · максимум ' + MAX_SCORE + ' баллов';
-    settingsWindow.textContent = windowText(settings) +
+    var classLabel = settingsClass;
+    var previewLinks = '';
+    if (privileged) {
+      previewLinks = ' <span style="margin-left:8px;">Просмотр расписания: ' +
+        ['10а','10б','10в','10г'].map(function (c) {
+          return '<a href="?class=' + encodeURIComponent(c) + '" style="color:#1d4ed8;font-weight:700;margin-right:6px;">' + c + '</a>';
+        }).join('') + '</span>';
+    }
+    settingsWindow.innerHTML = 'Расписание для <b>' + classLabel + '</b>: ' + windowText(settings) +
       '. На выполнение отводится ' + settings.durationMinutes + ' минут;' +
-      ' по истечении времени работа будет сдана автоматически.';
+      ' по истечении времени работа будет сдана автоматически.' + previewLinks;
 
     if (!isWithinWindow(settings) && !privileged) {
       const reason = !formatDate(settings.start) && !formatDate(settings.end)
-        ? 'Время доступа не настроено. Обратитесь к учителю.'
-        : windowText(settings) + '. Сейчас вне этого интервала.';
+        ? 'Время доступа для класса ' + classLabel + ' не настроено. Обратитесь к учителю.'
+        : 'Для класса ' + classLabel + ': ' + windowText(settings) + '. Сейчас вне этого интервала.';
       showBlocked(reason);
       return;
     }
