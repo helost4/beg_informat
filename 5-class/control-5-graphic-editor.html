@@ -1366,13 +1366,26 @@ const CONTROL_DATA = {
 
     let timedOut = false;
     const timeout = new Promise(function (resolve) {
-      setTimeout(function () { timedOut = true; resolve(null); }, 3000);
+      setTimeout(function () { timedOut = true; resolve({ __timeout: true }); }, 8000);
     });
     const request = Account.getControlSettings(SETTINGS_KEY)
-      .then(function (s) { return timedOut ? null : s; })
-      .catch(function () { return null; });
+      .then(function (s) { return timedOut ? { __timeout: true } : s; })
+      .catch(function (err) { return { __error: err }; });
 
     return Promise.race([request, timeout]).then(function (s) {
+      if (s && s.__timeout) {
+        throw new Error('Не удалось получить настройки доступа: сервер не ответил вовремя. '
+          + 'Проверьте соединение и нажмите «Проверить снова».');
+      }
+      if (s && s.__error) {
+        var err = s.__error;
+        var msg = (err && err.message) ? err.message : String(err);
+        if (err && err.code === 'UNKNOWN_ACTION') {
+          throw new Error('Сервер не обновлён (нет поддержки настроек доступа). '
+            + 'Нужно заново развернуть Apps Script или подключить новый API.');
+        }
+        throw new Error('Не удалось получить настройки доступа: ' + msg);
+      }
       if (!s) {
         throw new Error('Не удалось получить настройки доступа. '
           + 'Проверьте соединение и попробуйте ещё раз.');
