@@ -17,8 +17,11 @@ create table if not exists public.import_accounts_raw (
 create table if not exists public.import_results_raw (
   "timestamp" text, "accountId" text, "studentName" text, "className" text,
   "lesson" text, "variant" text, "score" text, "maxScore" text,
-  "grade" text, "workType" text
+  "grade" text, "workType" text, "details" text
 );
+
+-- Для уже созданной raw-таблицы: колонка появилась вместе с отчётами.
+alter table public.import_results_raw add column if not exists "details" text;
 
 -- Google Sheets экспортирует даты в зависимости от локали: ISO, ДД.ММ.ГГГГ
 -- или ММ/ДД/ГГГГ. Пробуем несколько форматов, при неудаче — now().
@@ -71,7 +74,7 @@ with numbered as (
 )
 insert into public.attempts (
   client_id, user_id, student_name, class_name, lesson, variant,
-  score, max_score, grade, work_type, created_at, legacy_row
+  score, max_score, grade, work_type, details, created_at, legacy_row
 )
 select
   'legacy:' || n.legacy_row                                  as client_id,
@@ -88,6 +91,7 @@ select
     else 2
   end                                                        as grade,
   coalesce(nullif(btrim(n."workType"), ''), 'test')          as work_type,
+  coalesce(btrim(n."details"), '')                           as details,
   public.import_ts_(n."timestamp")                            as created_at,
   n.legacy_row                                               as legacy_row
 from numbered n
