@@ -313,8 +313,9 @@ const run = async () => {
     await legacyPassword(acc, 'qwerty1');
     const login = await post({ action: 'login', name: acc.name, className: acc.class_name, password: 'qwerty1' }, db);
     const token = login.token;
+    const details = [{ n: 1, weight: 1, earned: 1, correct: true }];
     const result = { lesson: 'Тренажер Сети', variant: 'Trainer L1', score: 4, maxScore: 5,
-      grade: 4, workType: 'trainer-level', clientId: 'offline-abc' };
+      grade: 4, workType: 'trainer-level', clientId: 'offline-abc', details };
 
     const r1 = await post({ action: 'saveResult', token, result }, db);
     const r2 = await post({ action: 'saveResult', token, result }, db);
@@ -324,6 +325,7 @@ const run = async () => {
     eq('row совпадает при повторе', r2.row, r1.row);
     eq('workType сохранён', db.attempts[0].work_type, 'trainer-level');
     eq('user_id сохранён', db.attempts[0].user_id, acc.id);
+    eq('details сохранён', db.attempts[0].details, JSON.stringify(details));
   }
 
   // 5. myResults: свои + legacy по имя|класс, сортировка и лимит полей.
@@ -362,7 +364,9 @@ const run = async () => {
     const mkRow = (id, user, lesson, cls) => ({ id, user_id: user.id, student_name: user.name,
       class_name: cls, lesson, variant: 'A', score: 4, max_score: 5, grade: 4,
       work_type: 'test', created_at: '2026-0' + id + '-01T00:00:00.000Z' });
-    db.attempts.push(mkRow(1, student, 'Урок6', '6 класс'), mkRow(2, other, 'Урок5', '5 класс'),
+    const row1 = mkRow(1, student, 'Урок6', '6 класс');
+    row1.details = JSON.stringify([{ n: 1, weight: 2, earned: 2, correct: true }]);
+    db.attempts.push(row1, mkRow(2, other, 'Урок5', '5 класс'),
       mkRow(3, admin, 'Служебный', 'Администратор'));
 
     const asTeacher = await post({ action: 'viewResults', token: await legacyToken('teacher', Date.now() + 864e5) }, db);
@@ -375,6 +379,7 @@ const run = async () => {
 
     const asAdmin = await post({ action: 'viewResults', token: await legacyToken('admin', Date.now() + 864e5) }, db);
     eq('admin видит все ученические строки', asAdmin.results.map(r => r.lesson).sort(), ['Урок5', 'Урок6']);
+    eq('details в viewResults', asAdmin.results.find(r => r.lesson === 'Урок6').details, row1.details);
     eq('студенты aggregated', asAdmin.students.length, 2);
     check('нет _tsMs в ответе', !JSON.stringify(asAdmin).includes('_tsMs'));
   }

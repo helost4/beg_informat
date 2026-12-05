@@ -30,7 +30,7 @@ var PROP_SECRET = 'ACCOUNT_TOKEN_SECRET';
 
 var RESULT_HEADERS = [
   'timestamp', 'accountId', 'studentName', 'className',
-  'lesson', 'variant', 'score', 'maxScore', 'grade', 'workType'
+  'lesson', 'variant', 'score', 'maxScore', 'grade', 'workType', 'details'
 ];
 
 var PRACTICE_SHEET = 'Практика-файлы';
@@ -67,7 +67,7 @@ var VALID_ROLES = ['student', 'teacher', 'parent', 'admin'];
 
 // Метка версии видна при открытии /exec в браузере — так легко проверить,
 // что на сайте работает именно эта версия скрипта.
-var SCRIPT_VERSION = '2026-12-04-class-schedule-v1';
+var SCRIPT_VERSION = '2026-12-04-report-details-v1';
 
 /* ============================================================
    ТОЧКИ ВХОДА
@@ -406,6 +406,16 @@ function saveResult_(body) {
   var maxScore = toNumber_(result.maxScore);
   var grade = normalizeGrade_(result.grade, score, maxScore);
 
+  var details = '';
+  if (result.details !== undefined && result.details !== null) {
+    try {
+      details = typeof result.details === 'string' ? result.details : JSON.stringify(result.details);
+    } catch (e) {
+      details = '';
+    }
+    if (details.length > 50000) details = details.slice(0, 50000);
+  }
+
   var row = {
     timestamp: new Date(),
     accountId: account.id,
@@ -416,7 +426,8 @@ function saveResult_(body) {
     score: score,
     maxScore: maxScore,
     grade: grade,
-    workType: String(result.workType || 'test').slice(0, 50)
+    workType: String(result.workType || 'test').slice(0, 50),
+    details: details
   };
 
   var lock = LockService.getScriptLock();
@@ -474,6 +485,7 @@ function myResults_(body) {
       maxScore: toNumber_(cell_(row, map, 'maxScore')),
       grade: toNumber_(cell_(row, map, 'grade')),
       workType: String(cell_(row, map, 'workType') || ''),
+      details: String(cell_(row, map, 'details') || ''),
       _tsMs: isFinite(tsMs) ? tsMs : 0
     });
   }
@@ -1304,6 +1316,7 @@ function viewResults_(body) {
       maxScore: toNumber_(cell_(row, map, 'maxScore')),
       grade: toNumber_(cell_(row, map, 'grade')),
       workType: String(cell_(row, map, 'workType') || ''),
+      details: String(cell_(row, map, 'details') || ''),
       timestamp: ts,
       _tsMs: isFinite(tsMs) ? tsMs : 0
     });

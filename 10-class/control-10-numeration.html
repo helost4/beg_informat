@@ -1142,7 +1142,7 @@ const CONTROL_DATA = {
     sentStatusEl.textContent = 'Отправляем результат учителю…';
   }
 
-  function sendResult(score) {
+  function sendResult(score, details) {
     const payload = {
       studentName: student.name,
       className: CONTROL_DATA.className,
@@ -1151,7 +1151,8 @@ const CONTROL_DATA = {
       score: score,
       maxScore: MAX_SCORE,
       grade: gradeInfo(score / MAX_SCORE * 100).grade,
-      workType: 'test'
+      workType: 'test',
+      details: details || []
     };
 
     window.Account.saveResult(payload).then(function () {
@@ -1174,8 +1175,16 @@ const CONTROL_DATA = {
     record.answers = answers;
 
     let score = 0;
-    CONTROL_DATA.variants[variant].forEach(function (t, i) {
-      if (normalize(answers[i]) === normalize(t.answer)) score += t.weight;
+    const details = CONTROL_DATA.variants[variant].map(function (t, i) {
+      const weight = Number(t.weight || 1);
+      const correct = normalize(answers[i]) === normalize(t.answer);
+      if (correct) score += weight;
+      return {
+        n: i + 1,
+        weight: weight,
+        earned: correct ? weight : 0,
+        correct: correct
+      };
     });
 
     record.finished = true;
@@ -1183,13 +1192,14 @@ const CONTROL_DATA = {
     record.score = score;
     record.maxScore = MAX_SCORE;
     record.grade = gradeInfo(score / MAX_SCORE * 100).grade;
+    record.details = details;
     record.resultSent = false;
 
     try { localStorage.setItem(LAST_KEY, String(variant)); } catch (e) {}
     saveProgress();
 
     showResult(score, auto);
-    sendResult(score);
+    sendResult(score, details);
   }
 
   function showFinished() {

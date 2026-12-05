@@ -36,14 +36,20 @@ create table if not exists public.attempts (
   max_score    numeric not null default 0,
   grade        integer not null default 2,
   work_type    text not null default 'test',
+  details      text not null default '',
   created_at   timestamptz not null default now(),
   legacy_row   integer
 );
+
+-- Для уже существующих баз: колонка с разбалловкой по заданиям.
+alter table public.attempts add column if not exists details text not null default '';
 
 comment on column public.attempts.client_id is
   'Ключ идемпотентности: _id/clientId из клиентской очереди. Повторная отправка не создаёт дубль.';
 comment on column public.attempts.legacy_row is
   'Номер строки в старом листе Google Sheets — для сверки при миграции.';
+comment on column public.attempts.details is
+  'JSON с разбалловкой по заданиям: [{n, weight, earned, correct}]. Пусто для старых попыток.';
 
 create index if not exists attempts_user_created_idx
   on public.attempts (user_id, created_at desc);

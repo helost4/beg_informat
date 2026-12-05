@@ -110,7 +110,7 @@ async function db(method, table, opts, deps) {
 const ATTEMPT_COLUMNS = [
   'id', 'client_id', 'user_id', 'student_name', 'class_name',
   'lesson', 'variant', 'score', 'max_score', 'grade',
-  'work_type', 'created_at', 'legacy_row'
+  'work_type', 'details', 'created_at', 'legacy_row'
 ].join(',');
 
 // Настройки контрольной работы: окно доступности и длительность.
@@ -268,17 +268,41 @@ async function deleteAttemptsForAccount(account, deps) {
   return deleteAttemptsByIds(ids, deps);
 }
 
+const ATTEMPT_COLUMNS_FALLBACK = ATTEMPT_COLUMNS.replace(',details,', ',');
+
 async function insertAttempt(row, deps) {
-  let rows = await db('POST', 'attempts', {
-    query: 'on_conflict=client_id',
-    prefer: 'resolution=ignore-duplicates,return=representation',
-    body: row
-  }, deps);
+  let rows;
+  try {
+    rows = await db('POST', 'attempts', {
+      query: 'on_conflict=client_id',
+      prefer: 'resolution=ignore-duplicates,return=representation',
+      body: row
+    }, deps);
+  } catch (e) {
+    const msg = String((e && e.message) || e || '');
+    if (row.details !== undefined && row.details !== null && /details/i.test(msg)) {
+      const fallback = Object.assign({}, row);
+      delete fallback.details;
+      rows = await db('POST', 'attempts', {
+        query: 'on_conflict=client_id',
+        prefer: 'resolution=ignore-duplicates,return=representation',
+        body: fallback
+      }, deps);
+    } else {
+      throw e;
+    }
+  }
 
   if ((!Array.isArray(rows) || !rows.length) && row.client_id) {
-    rows = await db('GET', 'attempts', {
-      query: 'client_id=eq.' + eq(row.client_id) + '&select=' + ATTEMPT_COLUMNS + '&limit=1'
-    }, deps);
+    try {
+      rows = await db('GET', 'attempts', {
+        query: 'client_id=eq.' + eq(row.client_id) + '&select=' + ATTEMPT_COLUMNS + '&limit=1'
+      }, deps);
+    } catch (e) {
+      rows = await db('GET', 'attempts', {
+        query: 'client_id=eq.' + eq(row.client_id) + '&select=' + ATTEMPT_COLUMNS_FALLBACK + '&limit=1'
+      }, deps);
+    }
   }
   return Array.isArray(rows) && rows[0] ? rows[0] : null;
 }
@@ -327,6 +351,7 @@ function attemptToResult(r, includeAccount) {
     out.accountId = String(r.user_id || '');
     out.studentName = String(r.student_name || '');
     out.className = String(r.class_name || '');
+    out.details = r.details == null ? '' : (typeof r.details === 'string' ? r.details : JSON.stringify(r.details));
   }
   out.lesson = String(r.lesson || '');
   out.variant = String(r.variant || '');
@@ -825,6 +850,14 @@ async function saveResult(body, deps) {
   const clientId = String(result.clientId || result.client_id || result._id || '')
     .trim() || null;
 
+  var details = null;
+  if (result.details !== undefined && result.details !== null) {
+    try {
+      details = typeof result.details === 'string' ? result.details : JSON.stringify(result.details);
+    } catch (e) { details = null; }
+    if (details && details.length > 50000) details = details.slice(0, 50000);
+  }
+
   const row = await insertAttempt({
     client_id: clientId,
     user_id: account.id,
@@ -836,6 +869,7 @@ async function saveResult(body, deps) {
     max_score: maxScore,
     grade: grade,
     work_type: String(result.workType || 'test').slice(0, 50),
+    details: details,
     created_at: new Date().toISOString(),
     legacy_row: null
   }, deps);
@@ -848,19 +882,20 @@ async function saveResult(body, deps) {
 
 async function myResults(body, deps) {
   const account = await accountFromToken(body.token, deps);
-  const select = '&select=' + ATTEMPT_COLUMNS;
+  async function loadAttemptRows(query) {
+    try {
+      return await db('GET', 'attempts', { query: query + '&select=' + ATTEMPT_COLUMNS }, deps);
+    } catch (e) {
+      return await db('GET', 'attempts', { query: query + '&select=' + ATTEMPT_COLUMNS_FALLBACK }, deps);
+    }
+  }
 
-  const own = await db('GET', 'attempts', {
-    query: 'user_id=eq.' + eq(account.id) + select + '&order=created_at.desc&limit=500'
-  }, deps);
+  const own = await loadAttemptRows('user_id=eq.' + eq(account.id) + '&order=created_at.desc&limit=500');
 
   // Старые строки без user_id искали по «имя|класс». После смены «5 класс» → «5а»
   // строки старого потока тоже должны остаться в истории ученика.
-  const legacy = await db('GET', 'attempts', {
-    query: 'user_id=is.null' +
-      '&student_name=eq.' + eq(account.name) +
-      select + '&order=created_at.desc&limit=1000'
-  }, deps);
+  const legacy = await loadAttemptRows('user_id=is.null' +
+      '&student_name=eq.' + eq(account.name) + '&order=created_at.desc&limit=1000');
 
   const seen = {};
   const results = [];
@@ -938,9 +973,16 @@ async function viewResults(body, deps) {
     });
   }
 
-  const rows = await db('GET', 'attempts', {
-    query: 'select=' + ATTEMPT_COLUMNS + '&order=created_at.desc&limit=2000'
-  }, deps);
+  let rows;
+  try {
+    rows = await db('GET', 'attempts', {
+      query: 'select=' + ATTEMPT_COLUMNS + '&order=created_at.desc&limit=2000'
+    }, deps);
+  } catch (e) {
+    rows = await db('GET', 'attempts', {
+      query: 'select=' + ATTEMPT_COLUMNS_FALLBACK + '&order=created_at.desc&limit=2000'
+    }, deps);
+  }
   const accounts = await listAccounts(deps);
 
   const accountById = {};

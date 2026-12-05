@@ -115,6 +115,29 @@
         <span class="dash-muted" id="graphicControlStatus"></span>
       </div>
     </div>
+
+    <div class="control-section" id="reportSection" style="border:1px solid #c7d2fe;border-radius:14px;padding:16px;margin-top:14px;background:#eef2ff;">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">📄 Отчёт по контрольной работе</h3>
+      <p class="dash-muted" style="margin-top:0;">Выберите контрольную и класс — отчёт скачается в формате .odt (открывается в LibreOffice, Word и Google Документах). В таблице: Фамилия и имя, баллы по каждому заданию, итог и оценка.</p>
+      <div class="form-row" style="max-width:820px;">
+        <div>
+          <label for="reportControlSelect">Контрольная</label>
+          <select id="reportControlSelect"></select>
+        </div>
+        <div>
+          <label for="reportClassSelect">Класс</label>
+          <select id="reportClassSelect"><option value="">Все классы</option></select>
+        </div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:center;font-weight:600;margin:10px 0 2px;">
+        <input type="checkbox" id="reportLatestOnly" checked style="width:auto;">
+        Только последняя попытка каждого ученика
+      </label>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="dash-btn" type="button" id="reportDownloadBtn">⬇️ Скачать отчёт (.odt)</button>
+        <span class="dash-muted" id="reportStatus"></span>
+      </div>
+    </div>
   </div>
   <div class="dash-card">
     <h2>👥 Ученики</h2>
@@ -182,6 +205,7 @@
 </div>
 
 <script src="shared/account.js"></script>
+<script src="shared/control-report.js"></script>
 <script>
 (function () {
   'use strict';
