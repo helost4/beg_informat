@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>П/р № 8 «Создаём графические модели. Школьная столовая» — 6 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .practice-wrap{max-width:920px;margin:0 auto;padding:44px 20px 64px;}
+
+  .practice-header{
+    background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);
+    border-radius:22px;padding:30px 26px;margin-bottom:24px;
+    border:2px solid #c7d2fe;text-align:center;
+    box-shadow:0 10px 30px rgba(59,130,246,.10);
+  }
+  .practice-header h1{
+    margin:0 0 6px;font-size:1.85rem;line-height:1.25;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .practice-header .task-title{
+    font-size:1.2rem;font-weight:800;color:#1e293b;
+    margin:6px auto 10px;max-width:660px;line-height:1.4;
+  }
+  .practice-header .lead{
+    margin:12px auto 0;max-width:680px;color:#334155;
+    font-size:.98rem;line-height:1.6;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:20px;
+    padding:6px 12px;font-size:.8rem;font-weight:600;color:#334155;
+  }
+  .chip.blue{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+  .chip.green{background:#f0fdf4;border-color:#86efac;color:#166534;}
+  .chip.pink{background:#fdf2f8;border-color:#f9a8d4;color:#9d174d;}
+
+  .toc{
+    display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    margin:0 0 24px;
+  }
+  .toc a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 14px;color:#1e293b;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .toc a:hover{border-color:#3b82f6;background:#eff6ff;transform:translateY(-2px);}
+  .toc .toc-letter{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    font-size:.95rem;font-weight:900;
+  }
+
+  .stage{
+    display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+    padding:12px 18px;border-radius:14px;
+    background:linear-gradient(90deg,#1e40af,#3b82f6);
+    color:#fff;font-weight:800;font-size:1.05rem;
+    box-shadow:0 6px 18px rgba(59,130,246,.25);
+  }
+  .stage .stage-letter{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;color:#1e40af;font-size:1.05rem;font-weight:900;
+  }
+  .stage small{display:block;font-weight:500;font-size:.78rem;opacity:.9;margin-top:2px;}
+
+  .step{
+    background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 6px 20px rgba(59,130,246,.08);border:1px solid #e2e8f0;
+    scroll-margin-top:90px;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;font-weight:900;font-size:1.15rem;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    margin-right:10px;vertical-align:middle;flex:none;
+  }
+  .step h2{
+    display:inline-block;vertical-align:middle;margin:0 0 12px;
+    font-size:1.22rem;color:#1e293b;line-height:1.35;
+  }
+  .step h3{margin:22px 0 8px;font-size:1rem;color:#1e40af;}
+  .step p{margin:10px 0;line-height:1.65;color:#334155;}
+  .step ul,.step ol{margin:10px 0;padding-left:26px;line-height:1.7;color:#334155;}
+  .step li{margin:6px 0;}
+  .step li::marker{color:#3b82f6;font-weight:700;}
+
+  .callout{border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55;}
+  .callout.tip{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b;color:#92400e;}
+  .callout.ok{background:#f0fdf4;border-left:4px solid #22c55e;color:#14532d;}
+  .callout b{font-weight:800;}
+  .callout ul{margin:8px 0 0;}
+
+  .kbd{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;
+    font-family:Consolas,monospace;font-size:.88rem;color:#1e293b;
+    white-space:nowrap;
+  }
+  code.inline{background:#f1f5f9;padding:1px 6px;border-radius:6px;
+    font-family:Consolas,monospace;font-size:.9em;color:#0f172a;}
+
+  .fig{
+    margin:18px 0;padding:14px;border-radius:16px;
+    background:linear-gradient(135deg,#f8fafc,#eff6ff);
+    border:1px solid #dbeafe;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .fig-cap{text-align:center;font-size:.82rem;color:#64748b;margin-top:10px;line-height:1.45;}
+  .fig-cap b{color:#1e40af;}
+
+  .fm{background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(15,23,42,.12);font-family:'Segoe UI',sans-serif;}
+  .fm-title{display:flex;justify-content:space-between;align-items:center;
+    background:#e8eef6;padding:7px 10px;font-size:.76rem;font-weight:700;color:#1e293b;
+    border-radius:10px 10px 0 0;border-bottom:1px solid #cbd5e1;}
+  .fm-winbtns{display:flex;gap:10px;color:#64748b;font-weight:400;}
+  .fm-toolbar{display:flex;align-items:center;gap:8px;padding:6px 10px;
+    background:#f8fafc;border-bottom:1px solid #e2e8f0;font-size:.7rem;color:#475569;}
+  .fm-path{border:1px solid #cbd5e1;border-radius:5px;padding:4px 8px;background:#fff;flex:1;}
+  .fm-body{display:grid;grid-template-columns:130px 1fr;min-height:150px;}
+  .fm-side{background:#f1f5f9;border-right:1px solid #e2e8f0;padding:8px;font-size:.7rem;color:#475569;}
+  .fm-side div{padding:6px 7px;border-radius:6px;}
+  .fm-side .hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+  .fm-sub div{padding:7px 9px;font-size:.72rem;}
+  .fm-sub .hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+
+  .primitives{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:16px 0;}
+  .primitive{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:14px;}
+  .primitive .ico{font-size:1.7rem;line-height:1;}
+  .primitive h4{margin:6px 0 4px;font-size:.92rem;color:#1e40af;}
+  .primitive p{margin:0;font-size:.82rem;color:#475569;line-height:1.5;}
+  .primitive.blue{border-color:#93c5fd;background:#eff6ff;}
+  .primitive.green{border-color:#86efac;background:#f0fdf4;}
+  .primitive.amber{border-color:#fcd34d;background:#fffbeb;}
+  .primitive.pink{border-color:#f9a8d4;background:#fdf2f8;}
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px;}
+  table.tbl th,table.tbl td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word;}
+  table.tbl th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  table.tbl tr:nth-child(even) td{background:#f8fafc;}
+  table.tbl td b{color:#1e40af;}
+  table.tbl.compact{min-width:360px;font-size:.82rem;}
+
+  .checklist{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:18px;margin:8px 0 0;}
+  .checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .checklist-head h3{margin:0;color:#15803d;font-size:1.05rem;}
+  .check-progress{font-weight:800;color:#15803d;background:#dcfce7;padding:4px 11px;border-radius:20px;font-size:.82rem;}
+  .check-bar{height:10px;background:#dcfce7;border-radius:6px;overflow:hidden;margin:10px 0;}
+  .check-bar > div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s;}
+  .checklist label{display:block;position:relative;padding:8px 0 8px 30px;font-size:.93rem;
+    color:#166534;cursor:pointer;border-bottom:1px dashed #bbf7d0;line-height:1.45;}
+  .checklist label:last-of-type{border-bottom:none;}
+  .checklist label b{word-break:break-word;}
+  .checklist input{position:absolute;left:0;top:9px;width:20px;height:20px;
+    accent-color:#22c55e;cursor:pointer;}
+
+  .assets-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:16px 0;}
+  .asset-card{
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 10px;text-align:center;display:flex;flex-direction:column;
+  }
+  .asset-card img{
+    width:100%;max-width:104px;height:88px;object-fit:contain;
+    display:block;margin:0 auto 8px;border-radius:8px;
+    background-color:#fff;
+    background-image:linear-gradient(45deg,#eef2f7 25%,transparent 25%),
+      linear-gradient(-45deg,#eef2f7 25%,transparent 25%),
+      linear-gradient(45deg,transparent 75%,#eef2f7 75%),
+      linear-gradient(-45deg,transparent 75%,#eef2f7 75%);
+    background-size:16px 16px;
+    background-position:0 0,0 8px,8px -8px,-8px 0;
+  }
+  .asset-card h4{margin:0 0 2px;font-size:.9rem;color:#1e40af;line-height:1.25;}
+  .asset-card p{margin:0 0 8px;font-size:.74rem;color:#64748b;line-height:1.35;flex:1;}
+  .asset-card a{
+    display:inline-block;background:#eff6ff;border:1px solid #93c5fd;
+    color:#1e40af;text-decoration:none;font-weight:700;font-size:.78rem;
+    padding:6px 10px;border-radius:8px;transition:.15s;
+  }
+  .asset-card a:hover{background:#dbeafe;border-color:#3b82f6;}
+  .download-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0;}
+  .btn-download{
+    display:inline-flex;align-items:center;gap:8px;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    text-decoration:none;font-weight:800;font-size:.92rem;
+    padding:12px 20px;border-radius:12px;
+    box-shadow:0 6px 16px rgba(59,130,246,.25);transition:.2s;
+  }
+  .btn-download:hover{transform:translateY(-2px);box-shadow:0 10px 22px rgba(59,130,246,.32);}
+  .btn-download.secondary{
+    background:#fff;color:#1e40af;border:2px solid #93c5fd;box-shadow:none;
+  }
+  .btn-download.secondary:hover{background:#eff6ff;}
+
+  .final-card{background:linear-gradient(135deg,#f0fdf4,#eff6ff);border:2px solid #86efac;
+    border-radius:18px;padding:26px;text-align:center;margin-top:24px;}
+  .final-card h2{justify-content:center;margin-bottom:8px;color:#166534;}
+  .final-card p{color:#334155;line-height:1.6;max-width:680px;margin:8px auto;}
+
+  @media(max-width:640px){
+    .practice-wrap{padding:70px 12px 48px;}
+    .practice-header{padding:20px 16px;}
+    .practice-header h1{font-size:1.45rem;}
+    .practice-header .task-title{font-size:1.05rem;}
+    .step{padding:18px 15px;}
+    .step-num{width:36px;height:36px;font-size:1rem;margin-right:8px;}
+    .step h2{font-size:1.08rem;}
+    .stage{font-size:.95rem;padding:10px 14px;}
+    .fig{padding:10px;}
+    .fm-body{grid-template-columns:96px 1fr;}
+    table.tbl{min-width:0;font-size:.8rem;}
+    table.tbl th,table.tbl td{padding:6px 7px;}
+    .assets-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+  }
+
+  @media print{
+    body{background:#fff;padding:0;}
+    .practice-wrap{max-width:none;padding:0;}
+    .toc{display:none;}
+    .step,.fig,.checklist{break-inside:avoid;box-shadow:none;}
+    .practice-header{box-shadow:none;}
+    .download-row,.asset-card a{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="practice-wrap">
+
+  <div class="practice-header">
+    <h1>🍽 Практическая работа № 8</h1>
+    <div class="task-title">Создаём графические модели. Школьная столовая</div>
+    <div class="lead">
+      Тема: «Графические модели». Вы построите <b>план школьной столовой своей мечты</b> —
+      вид сверху. Готовые картинки стола, стула, тарелки и приборов нужно вставить,
+      переместить, повернуть, уменьшить и размножить. Работаем в графическом редакторе
+      <b>KolourPaint</b> (colorPaint) на Astra Linux 1.8.
+    </div>
+    <div class="chips">
+      <span class="chip blue">🏫 6 класс · УМК Босовой</span>
+      <span class="chip green">🖌 KolourPaint</span>
+      <span class="chip pink">🐧 Astra Linux 1.8</span>
+      <span class="chip">⏱ 35–40 минут</span>
+    </div>
+  </div>
+
+  <nav class="toc" aria-label="План работы">
+    <a href="#stage-a"><span class="toc-letter">А</span> Готовим картинки</a>
+    <a href="#stage-b"><span class="toc-letter">Б</span> Собираем план</a>
+    <a href="#stage-c"><span class="toc-letter">В</span> Оформляем</a>
+    <a href="#stage-d"><span class="toc-letter">Г</span> Проверяем и сдаём</a>
+  </nav>
+
+  <div class="stage" id="stage-a"><span class="stage-letter">А</span>
+    <div>Готовим рабочую папку и картинки<small>Скачиваем заготовки, открываем KolourPaint</small></div>
+  </div>
+
+  <!-- ШАГ 1 -->
+  <div class="step">
+    <span class="step-num">1</span><h2>Шаг 1. Откройте свою папку</h2>
+    <p>На рабочем столе уже есть папки «6 класс», внутри — папки классов, а в них — ваша папка с фамилией и именем. Откройте <b>свою</b> папку:</p>
+    <div class="fm">
+      <div class="fm-title"><span>📁 Файлы — Иванов Иван</span><span class="fm-winbtns">─ □ ×</span></div>
+      <div class="fm-toolbar"><span>⇐ ⇒</span><span class="fm-path">Рабочий стол / 6 класс / <b>6а</b> / Иванов Иван</span><span>Открыть</span></div>
+      <div class="fm-body">
+        <div class="fm-side">
+          <div>🏠 Рабочий стол</div><div>📄 Документы</div><div>🖼 Изображения</div><div>🗑 Корзина</div>
+        </div>
+        <div class="fm-sub">
+          <div class="hl">📁 Иванов Иван</div>
+          <div>Здесь будет файл Пр8_Школьная_столовая.png</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout warn">
+      ⚠️ Не создавайте новую папку и не меняйте букву класса. Если вы учитесь в 6 «б», «в» или «г», откройте папку со своей буквой.
+    </div>
+  </div>
+
+  <!-- ШАГ 2 -->
+  <div class="step">
+    <span class="step-num">2</span><h2>Шаг 2. Получите картинки-заготовки</h2>
+    <p>Для работы нужны готовые картинки. Все они нарисованы <b>вид сверху</b> и имеют <b>прозрачный фон</b> — вокруг стола или тарелки не будет белого квадрата. Скачайте архив и распакуйте его в свою папку: правый щелчок по файлу → <b>«Извлечь здесь»</b>.</p>
+
+    <div class="download-row">
+      <a class="btn-download" href="../shared/img/practice/canteen/canteen-assets.zip" download="canteen-assets.zip">⬇️ Скачать все картинки (ZIP)</a>
+      <a class="btn-download secondary" href="../shared/img/practice/canteen/room-shell.png" download="room-shell.png">⬇️ Скачать готовый фон комнаты</a>
+    </div>
+
+    <div class="assets-grid">
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/table.png" alt="Стол, вид сверху" draggable="false">
+        <h4>Стол</h4>
+        <p>Прямоугольный стол на 4 места</p>
+        <a href="../shared/img/practice/canteen/table.png" download="table.png">Скачать PNG</a>
+      </div>
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/chair.png" alt="Стул, вид сверху" draggable="false">
+        <h4>Стул</h4>
+        <p>Синий стул, видна спинка</p>
+        <a href="../shared/img/practice/canteen/chair.png" download="chair.png">Скачать PNG</a>
+      </div>
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/plate.png" alt="Тарелка, вид сверху" draggable="false">
+        <h4>Тарелка</h4>
+        <p>Круглая тарелка</p>
+        <a href="../shared/img/practice/canteen/plate.png" download="plate.png">Скачать PNG</a>
+      </div>
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/fork.png" alt="Вилка, вид сверху" draggable="false">
+        <h4>Вилка</h4>
+        <p>Столовый прибор</p>
+        <a href="../shared/img/practice/canteen/fork.png" download="fork.png">Скачать PNG</a>
+      </div>
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/spoon.png" alt="Ложка, вид сверху" draggable="false">
+        <h4>Ложка</h4>
+        <p>Столовый прибор</p>
+        <a href="../shared/img/practice/canteen/spoon.png" download="spoon.png">Скачать PNG</a>
+      </div>
+      <div class="asset-card">
+        <img src="../shared/img/practice/canteen/knife.png" alt="Нож, вид сверху" draggable="false">
+        <h4>Нож</h4>
+        <p>Столовый прибор</p>
+        <a href="../shared/img/practice/canteen/knife.png" download="knife.png">Скачать PNG</a>
+      </div>
+    </div>
+
+    <div class="callout tip">
+      💡 Если учитель уже положил папку <b>«Заготовки для столовой»</b> на Рабочий стол, скачивать ничего не нужно — берите картинки оттуда. В любом случае скопируйте нужные PNG в <b>свою</b> папку.
+    </div>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/canteen/sample-plan.png"
+           draggable="false" alt="Пример готового плана школьной столовой: линия раздачи, четыре стола, стулья, тарелки и приборы">
+      <div class="fig-cap"><b>Пример.</b> Так может выглядеть готовый план. Придумайте своё расположение столов — копировать этот план не нужно.</div>
+    </div>
+  </div>
+
+  <!-- ШАГ 3 -->
+  <div class="step">
+    <span class="step-num">3</span><h2>Шаг 3. Создайте лист 1200 × 800 пикселей</h2>
+    <ol>
+      <li>Откройте <b>«Пуск» → «Графика» → «Простой редактор изображений»</b> <span class="app-ru">(KolourPaint)</span>. Если пункта не видно, введите <code class="inline">KolourPaint</code> в поиске меню.</li>
+      <li>Создайте новый рисунок: <b>«Файл» → «Создать»</b> или <span class="kbd">Ctrl</span>+<span class="kbd">N</span>.</li>
+      <li>В окне нового изображения задайте <b>ширину 1200</b> и <b>высоту 800</b> пикселей. Нажмите <b>«ОК»</b>. Лист должен быть альбомным: ширина больше высоты.</li>
+      <li>Проверьте, что в палитре цветов выбран <b>белый</b> цвет фона (правый квадратик).</li>
+      <li>Сразу сохраните заготовку: <span class="kbd">Ctrl</span>+<span class="kbd">S</span>, имя <code class="inline">Пр8_Школьная_столовая</code>, тип <b>PNG image (*.png)</b>, папка — ваша личная.</li>
+    </ol>
+    <div class="callout tip">
+      💡 Если лист не помещается на экране, уменьшите масштаб: <b>«Вид» → «Масштаб» → 50 %</b>. Рисовать при этом удобнее, а все объекты остаются того же размера.
+    </div>
+  </div>
+
+  <div class="stage" id="stage-b"><span class="stage-letter">Б</span>
+    <div>Собираем план столовой<small>Стены → линия раздачи → столы → стулья → посуда</small></div>
+  </div>
+
+  <!-- ШАГ 4 -->
+  <div class="step">
+    <span class="step-num">4</span><h2>Шаг 4. Нарисуйте помещение, линию раздачи и вход</h2>
+    <p>План — это <b>вид сверху</b>. Сначала нарисуем «коробку» столовой, потом расставим мебель.</p>
+
+    <h3>4.1. Стены</h3>
+    <ol>
+      <li>Выберите инструмент <b>«Прямоугольник»</b>. Цвет — тёмно-серый, толщина линии — 3–4 пикселя.</li>
+      <li>Нарисуйте большой прямоугольник почти на весь лист, отступив от края примерно 30 пикселей. Это стены столовой.</li>
+      <li>Чтобы получить вход, ластиком сотрите небольшой кусок нижней стены шириной около 100 пикселей.</li>
+    </ol>
+
+    <h3>4.2. Линия раздачи</h3>
+    <ol>
+      <li>Выберите <b>«Прямоугольник»</b> и включите заливку. Цвет — светло-голубой.</li>
+      <li>Нарисуйте вдоль верхней стены длинный прямоугольник — это <b>линия раздачи</b>, где выдают еду.</li>
+      <li>Инструментом <b>«Текст»</b> подпишите его: <code class="inline">ЛИНИЯ РАЗДАЧИ</code>. Шрифт <b>Liberation Sans</b>, размер <b>14–18</b>.</li>
+    </ol>
+
+    <h3>4.3. Вход</h3>
+    <ol>
+      <li>Инструментом <b>«Текст»</b> напишите <code class="inline">ВХОД</code> рядом с местом, где вы стёрли стену.</li>
+      <li>Можно нарисовать стрелку: треугольник инструментом <b>«Многоугольник»</b> или просто толстую линию.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Можно не рисовать стены самому, а взять готовый фон: скачайте <code class="inline">room-shell.png</code>, откройте его в KolourPaint, нажмите <span class="kbd">Ctrl</span>+<span class="kbd">A</span>, затем <span class="kbd">Ctrl</span>+<span class="kbd">C</span>. Перейдите в свой лист 1200 × 800 и нажмите <span class="kbd">Ctrl</span>+<span class="kbd">V</span>. Если фон встал ровно по листу — работайте дальше. Если он сдвинулся или обрезался, отмените вставку (<span class="kbd">Ctrl</span>+<span class="kbd">Z</span>) и нарисуйте стены сами. Подписи всё равно добавьте сами.
+    </div>
+  </div>
+
+  <!-- ШАГ 5 -->
+  <div class="step">
+    <span class="step-num">5</span><h2>Шаг 5. Вставьте стол и научитесь им управлять</h2>
+    <p>Сейчас вы освоите главные действия: <b>вставить → переместить → уменьшить → повернуть → скопировать</b>. Дальше эти же действия повторите для стула и посуды.</p>
+
+    <h3>5.1. Как вставить картинку</h3>
+    <ol>
+      <li>Откройте картинку <code class="inline">table.png</code> в новом окне KolourPaint: <b>«Файл» → «Открыть»</b>.</li>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">A</span> — выделится вся картинка.</li>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">C</span> — картинка скопируется.</li>
+      <li>Переключитесь на окно со своим планом (кнопка на нижней панели или <span class="kbd">Alt</span>+<span class="kbd">Tab</span>) и нажмите <span class="kbd">Ctrl</span>+<span class="kbd">V</span>. Картинка появится на плане и будет <b>выделена рамкой с маркерами</b>.</li>
+    </ol>
+
+    <h3>5.2. Как переместить</h3>
+    <p>Наведите курсор <b>внутрь выделения</b> и, удерживая левую кнопку мыши, перетащите стол в нужное место. Пока вокруг картинки есть рамка с маркерами, она остаётся «подвижной».</p>
+
+    <h3>5.3. Как уменьшить и сохранить пропорции</h3>
+    <ol>
+      <li>Потяните за <b>угловой маркер</b> выделения внутрь. Картинка станет меньше.</li>
+      <li>Удерживайте <span class="kbd">Shift</span> — тогда ширина и высота будут меняться <b>одинаково</b>, и стол не растянется.</li>
+      <li>Ориентируйтесь на размер: сторона квадратной картинки стола — примерно <b>220 пикселей</b>, стула — <b>100</b>, тарелки — <b>70</b>, прибора — <b>50</b>. Точный размер виден в строке состояния внизу окна.</li>
+      <li>Когда стол встал на место, <b>щёлкните мышью вне выделения</b>. Картинка «приклеится» к листу и станет обычными пикселями.</li>
+    </ol>
+
+    <h3>5.4. Как повернуть</h3>
+    <ol>
+      <li>Сначала <b>выделите картинку</b> инструментом <b>«Выделение прямоугольника»</b>. Это очень важно: эффект применяется к выделению, а не ко всему листу.</li>
+      <li>Щёлкните по выделению <b>правой кнопкой</b> → <b>«Эффекты изображения»</b> → <b>«Повернуть…»</b>. Или откройте меню <b>«Изображение» → «Повернуть…»</b>.</li>
+      <li>Выберите угол <b>90°</b>, <b>180°</b> или <b>270°</b> и нажмите <b>«ОК»</b>.</li>
+      <li>После поворота щёлкните вне выделения, чтобы закрепить результат.</li>
+    </ol>
+    <div class="callout warn">
+      ⚠️ Если картинка не выделена, команда «Повернуть…» повернёт <b>весь план</b> вместе со стенами и подписями. Сразу отмените действие: <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>.
+    </div>
+
+    <h3>5.5. Как скопировать</h3>
+    <ol>
+      <li>Выделите готовый объект прямоугольной рамкой. На левой панели <b>«Инструменты»</b> нажмите <b>нижнюю</b> кнопку <b>«Прозрачное изображение»</b> — она же <b>«Прозрачное выделение»</b>.</li>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">C</span>, затем <span class="kbd">Ctrl</span>+<span class="kbd">V</span> и перетащите копию в сторону.</li>
+      <li>Повторите столько раз, сколько столов или стульев нужно.</li>
+    </ol>
+    <div class="callout tip">
+      💡 Ещё быстрее: удерживайте <span class="kbd">Ctrl</span> и перетащите выделение — получится копия. Но надёжнее и понятнее — <span class="kbd">Ctrl</span>+<span class="kbd">C</span> и <span class="kbd">Ctrl</span>+<span class="kbd">V</span>.
+    </div>
+  </div>
+
+  <!-- ШАГ 6 -->
+  <div class="step">
+    <span class="step-num">6</span><h2>Шаг 6. Расставьте столы и стулья</h2>
+    <p>В столовой должно быть удобно: между столами нужны проходы, а стулья стоят вокруг стола, а не на нём.</p>
+
+    <h3>6.1. Столы</h3>
+    <ol>
+      <li>Вставьте стол и уменьшите его до нужного размера (см. шаг 5).</li>
+      <li>Поставьте <b>не меньше четырёх столов</b>. Например, 2 стола в верхнем ряду и 2 — в нижнем.</li>
+      <li>Следите за проходами: расстояние между столами — не меньше ширины стула, иначе людям не пройти.</li>
+    </ol>
+
+    <h3>6.2. Стулья</h3>
+    <ol>
+      <li>Вставьте стул и уменьшите его примерно до <b>100 пикселей</b>.</li>
+      <li>Поставьте <b>по 4 стула</b> вокруг каждого стола: два сверху и два снизу (или по одному с каждой стороны).</li>
+      <li>Стулья с верхней стороны стола оставьте как есть, а стулья с нижней стороны <b>поверните на 180°</b> — спинка должна смотреть от стола. Стулья слева и справа поверните на <b>90°</b> и <b>270°</b>.</li>
+      <li>Скопируйте стул нужное количество раз. Всего должно получиться <b>не меньше 16 стульев</b>.</li>
+    </ol>
+    <div class="callout ok">
+      ✅ Проверка: у каждого стола 4 стула, спинки смотрят <b>наружу</b> от стола, стулья не залезают на стол и не перекрывают друг друга.
+    </div>
+  </div>
+
+  <!-- ШАГ 7 -->
+  <div class="step">
+    <span class="step-num">7</span><h2>Шаг 7. Накройте столы: тарелки и приборы</h2>
+    <p>Посуду вставляйте <b>после стола</b>, иначе тарелка окажется под столешницей и её не будет видно.</p>
+    <ol>
+      <li>Вставьте тарелку, уменьшите примерно до <b>70 пикселей</b> и поставьте на стол. На каждый стол — <b>4 тарелки</b>, по одной на каждого едока.</li>
+      <li>Вставьте вилку, уменьшите примерно до <b>50 пикселей</b> и положите <b>слева</b> от тарелки.</li>
+      <li>Вставьте нож и положите <b>справа</b> от тарелки.</li>
+      <li>Вставьте ложку. Её можно положить справа от ножа или сверху над тарелкой, повернув на <b>90°</b>.</li>
+      <li>Скопируйте готовый набор «тарелка + приборы» или расставьте посуду по одной. Всего должно быть <b>не меньше 16 тарелок</b> и столько же наборов приборов.</li>
+    </ol>
+    <div class="callout tip">
+      💡 Приборы можно не копировать по одному: выделите все три прибора вокруг тарелки, включите «Прозрачное выделение», скопируйте и вставьте готовый набор к другой тарелке.
+    </div>
+  </div>
+
+  <div class="stage" id="stage-c"><span class="stage-letter">В</span>
+    <div>Оформляем и подписываем<small>Название, обозначения, аккуратность</small></div>
+  </div>
+
+  <!-- ШАГ 8 -->
+  <div class="step">
+    <span class="step-num">8</span><h2>Шаг 8. Добавьте название и обозначения</h2>
+    <ol>
+      <li>Инструментом <b>«Текст»</b> напишите вверху или внизу листа название: <code class="inline">Школьная столовая моей мечты</code>. Шрифт <b>Liberation Sans</b>, размер <b>24–28</b>, цвет — тёмно-синий.</li>
+      <li>Подпишите зоны: <code class="inline">ЛИНИЯ РАЗДАЧИ</code>, <code class="inline">ВХОД</code>, <code class="inline">СТОЛЫ ДЛЯ УЧЕНИКОВ</code>.</li>
+      <li>Добавьте маленькую легенду, если хотите: например, <code class="inline">— стол</code>, <code class="inline">— стул</code>, <code class="inline">— линия раздачи</code>.</li>
+      <li>Проверьте, что текст не закрывает столы и стулья и хорошо читается на белом фоне.</li>
+    </ol>
+
+    <h3>Что обязательно должно быть на плане</h3>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Элемент</th><th>Сколько</th><th>Как проверить</th></tr></thead>
+        <tbody>
+          <tr><td><b>Стены помещения</b></td><td>по периметру</td><td>Замкнутая тёмная рамка, есть проём для входа.</td></tr>
+          <tr><td><b>Линия раздачи</b></td><td>1</td><td>Длинный прямоугольник у стены с подписью.</td></tr>
+          <tr><td><b>Вход</b></td><td>1</td><td>Проём в стене и подпись «ВХОД».</td></tr>
+          <tr><td><b>Столы</b></td><td>не меньше 4</td><td>Прямоугольники с 4 стульями каждый.</td></tr>
+          <tr><td><b>Стулья</b></td><td>не меньше 16</td><td>По 4 вокруг каждого стола, спинки наружу.</td></tr>
+          <tr><td><b>Тарелки</b></td><td>не меньше 16</td><td>По 4 на каждом столе, сверху столешницы.</td></tr>
+          <tr><td><b>Приборы</b></td><td>к каждой тарелке</td><td>Вилка слева, нож справа, ложка рядом.</td></tr>
+          <tr><td><b>Название и подписи</b></td><td>обязательно</td><td>Шрифт Liberation Sans, текст читается.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ШАГ 9 -->
+  <div class="step">
+    <span class="step-num">9</span><h2>Шаг 9. Проверьте композицию</h2>
+    <ul>
+      <li><b>Пропорции.</b> Стол больше стула, стул больше тарелки, тарелка больше прибора. Ничего не растянуто.</li>
+      <li><b>Порядок.</b> Тарелки и приборы лежат <b>на</b> столах, а не под ними. Для этого посуду вставляли после стола.</li>
+      <li><b>Проходы.</b> Между столами можно пройти, стулья не образуют «пробку».</li>
+      <li><b>Прозрачный фон.</b> Вокруг картинок нет белых квадратов.</li>
+      <li><b>Читаемость.</b> Подписи не наезжают на рисунки, не обрезаны краем листа.</li>
+      <li><b>Аккуратность.</b> Объекты выровнены, нет случайных линий и пустых мест у краёв.</li>
+    </ul>
+    <div class="callout tip">
+      💡 Если объект стоит криво, выделите его и переместите. Если он «приклеился» и не двигается — значит, выделение снято. Выделите объект заново.
+    </div>
+  </div>
+
+  <div class="stage" id="stage-d"><span class="stage-letter">Г</span>
+    <div>Проверка и показ учителю<small>Чек-лист, критерии, сохранение</small></div>
+  </div>
+
+  <!-- ШАГ 10 -->
+  <div class="step">
+    <span class="step-num">10</span><h2>Шаг 10. Сохраните рисунок и покажите учителю</h2>
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">S</span>. Если рисунок сохраняется в первый раз, откроется окно сохранения.</li>
+      <li>В поле имени введите ровно <code class="inline">Пр8_Школьная_столовая</code>. Фамилию добавлять не нужно — она уже есть в названии папки.</li>
+      <li>В поле «Тип файла» выберите <b>PNG image (*.png)</b>. Если расширение не добавилось, допишите <code class="inline">.png</code> в конце имени.</li>
+      <li>Проверьте путь: <b>Рабочий стол → 6 класс → 6а → Иванов Иван</b> → <b>«Сохранить»</b>.</li>
+      <li>Закройте файл и откройте его снова двойным щелчком — план должен открыться без ошибок.</li>
+      <li>Поднимите руку. Покажите учителю план на экране и окно своей папки с файлом.</li>
+    </ol>
+    <div class="callout warn">
+      ⚠️ Не прикрепляйте файл к сайту и не отправляйте его по сети — на этот раз достаточно сохранить <code class="inline">.png</code> в папку и показать работу учителю. Не переименовывайте файл и не меняйте расширение.
+    </div>
+  </div>
+
+  <!-- ШАГ 11 -->
+  <div class="step">
+    <span class="step-num">11</span><h2>Проверьте себя по чек-листу</h2>
+    <p>Отмечайте пункты по одному. Когда все галочки будут стоять, работа готова.</p>
+    <div class="checklist">
+      <div class="checklist-head">
+        <h3>✅ Чек-лист готовности</h3>
+        <span class="check-progress" id="checkProgress">Выполнено 0 из 10</span>
+      </div>
+      <div class="check-bar"><div id="checkBar"></div></div>
+
+      <label><input type="checkbox" class="pcheck"> Своя папка <b>Рабочий стол → 6 класс → 6а/6б/6в/6г → Фамилия Имя</b> открыта (новые папки не создавал).</label>
+      <label><input type="checkbox" class="pcheck"> Лист <b>1200 × 800</b> пикселей, альбомный; стены, линия раздачи и вход есть.</label>
+      <label><input type="checkbox" class="pcheck"> На плане <b>не меньше 4 столов</b> и <b>не меньше 16 стульев</b>; у каждого стола по 4 стула.</label>
+      <label><input type="checkbox" class="pcheck"> Стулья повёрнуты правильно: спинки смотрят наружу от стола.</label>
+      <label><input type="checkbox" class="pcheck"> На столах <b>не меньше 16 тарелок</b> и приборы: вилка слева, нож справа, ложка рядом.</label>
+      <label><input type="checkbox" class="pcheck"> Все картинки уменьшены с удержанием <b>Shift</b> и не растянуты.</label>
+      <label><input type="checkbox" class="pcheck"> Вокруг картинок нет белых квадратов — сработал прозрачный фон.</label>
+      <label><input type="checkbox" class="pcheck"> Есть название <b>«Школьная столовая моей мечты»</b> и подписи зон шрифтом Liberation Sans.</label>
+      <label><input type="checkbox" class="pcheck"> Между столами есть проходы, текст не закрывает рисунки, лист выглядит аккуратно.</label>
+      <label><input type="checkbox" class="pcheck"> Файл <b>Пр8_Школьная_столовая.png</b> сохранён в свою папку, открывается заново; учитель увидел работу.</label>
+    </div>
+    <div class="callout tip">
+      💡 Если пункт не выполняется, вернитесь к шагу 3 (лист), шагу 5 (вставка и поворот), шагу 6 (столы и стулья), шагу 7 (посуда) или шагу 10 (сохранение).
+    </div>
+  </div>
+
+  <!-- ШАГ 12 -->
+  <div class="step">
+    <span class="step-num">12</span><h2>Как оценивается работа</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Оценка</th><th>Что сделано</th></tr></thead>
+        <tbody>
+          <tr><td><b>5</b></td><td>План аккуратный и продуманный: есть стены, линия раздачи и вход, не меньше 4 столов и 16 стульев, на каждом столе 4 тарелки и приборы. Картинки не растянуты, фон прозрачный, все подписи читаются, файл PNG сохранён в своей папке.</td></tr>
+          <tr><td><b>4</b></td><td>Всё основные элементы есть, но 1–2 недочёта: например, один стул повёрнут неверно, подпись мелкая или проход слишком узкий.</td></tr>
+          <tr><td><b>3</b></td><td>План есть, но меньше 4 столов или 16 стульев, не на всех столах посуда, нет названия или подписей.</td></tr>
+          <tr><td><b>2</b></td><td>Выполнена только часть задания или файл сохранён не в своей папке.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ШАГ 13 -->
+  <div class="step">
+    <span class="step-num">13</span><h2>Частые ошибки в KolourPaint</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Проблема</th><th>Как исправить</th></tr></thead>
+        <tbody>
+          <tr><td>Вокруг картинки белый квадрат, он закрывает соседние объекты.</td><td>Включите <b>«Прозрачное выделение»</b> — нижнюю кнопку на панели «Инструменты». Убедитесь, что цвет фона в палитре белый. Вставляйте именно PNG с прозрачным фоном.</td></tr>
+          <tr><td>Картинка вставилась огромной или совсем крошечной.</td><td>Пока вокруг неё есть рамка с маркерами, потяните за угол. Если уже щёлкнули вне выделения — отмените (<span class="kbd">Ctrl</span>+<span class="kbd">Z</span>) и вставьте заново.</td></tr>
+          <tr><td>Повернулся весь план, а не картинка.</td><td>Сразу нажмите <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>. Затем <b>выделите картинку</b> и только после этого вызывайте «Повернуть…».</td></tr>
+          <tr><td>Объект «приклеился» и не двигается.</td><td>Выделение снято. Выберите инструмент «Выделение прямоугольника», обведите объект и перетащите.</td></tr>
+          <tr><td>Тарелка оказалась под столом.</td><td>Отмените вставку (<span class="kbd">Ctrl</span>+<span class="kbd">Z</span>) и вставьте посуду ещё раз — уже после стола. Порядок вставки определяет, что видно сверху.</td></tr>
+          <tr><td>Стол или стул растянут, как будто сплющен.</td><td>Отмените и уменьшайте снова, удерживая <span class="kbd">Shift</span>.</td></tr>
+          <tr><td>Русский текст выглядит неправильно.</td><td>Выделите подпись и поставьте шрифт <b>Liberation Sans</b>.</td></tr>
+          <tr><td>Файл сохранился не туда.</td><td>В окне сохранения выберите «Рабочий стол» и проверьте путь вверху: <b>6 класс → буква класса → ваша папка</b>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ШАГ 14 -->
+  <div class="step">
+    <span class="step-num">14</span><h2>Мини-словарик</h2>
+    <div class="primitives">
+      <div class="primitive blue"><h4>Графическая модель</h4><p>Рисунок, схема или план, которые показывают главное в объекте и помогают понять его устройство.</p></div>
+      <div class="primitive green"><h4>План</h4><p>Чертёж помещения или участка, выполненный в уменьшенном виде. Мы делаем план столовой.</p></div>
+      <div class="primitive amber"><h4>Вид сверху</h4><p>Так мы смотрим на столы, стулья и тарелки, как будто поднялись над столовой.</p></div>
+      <div class="primitive pink"><h4>Прозрачный фон</h4><p>Пиксели вокруг объекта, которые не видны и не закрывают соседние картинки.</p></div>
+      <div class="primitive blue"><h4>Масштабирование</h4><p>Уменьшение или увеличение картинки. С <b>Shift</b> пропорции сохраняются.</p></div>
+      <div class="primitive green"><h4>Поворот</h4><p>Изменение положения объекта: в KolourPaint — на 90°, 180° или 270°.</p></div>
+      <div class="primitive amber"><h4>Копирование</h4><p>Создание точной копии объекта. <span class="kbd">Ctrl</span>+<span class="kbd">C</span> — копировать, <span class="kbd">Ctrl</span>+<span class="kbd">V</span> — вставить.</p></div>
+      <div class="primitive pink"><h4>PNG</h4><p>Формат растрового рисунка с поддержкой прозрачности. Файл с расширением <code class="inline">.png</code> открывается в KolourPaint.</p></div>
+    </div>
+  </div>
+
+  <!-- ШАГ 15 -->
+  <div class="step">
+    <span class="step-num">15</span><h2>Дополнительное задание</h2>
+    <p>Если закончили раньше других, добавьте в столовую что-то своё:</p>
+    <ul>
+      <li><b>Зону отдыха</b> — нарисуйте диван или кресла из прямоугольников и овалов.</li>
+      <li><b>Стол для учителей</b> — поставьте ещё один стол и подпишите его.</li>
+      <li><b>Уголок растений</b> — нарисуйте горшки с цветами из овалов и прямоугольников.</li>
+      <li><b>Меню</b> — добавьте доску с надписью «МЕНЮ» и тремя блюдами.</li>
+    </ul>
+    <div class="callout ok">
+      🏆 За дополнительное задание можно получить бонусный балл, если новый объект аккуратно нарисован, подписан и не мешает проходам.
+    </div>
+  </div>
+
+  <div class="final-card">
+    <h2>🏆 Работа готова!</h2>
+    <p>Теперь вы умеете создавать графическую модель помещения: вставлять готовые изображения, перемещать их, поворачивать, уменьшать и копировать.</p>
+    <p style="font-weight:700;color:#166534;">Рабочий стол → 6 класс → 6а/6б/6в/6г → Фамилия Имя → Пр8_Школьная_столовая.png</p>
+    <p style="font-size:.9rem;color:#64748b;">Файл прикреплять не нужно — покажите работу учителю на экране и в окне папки.</p>
+    <p style="font-size:.9rem;color:#64748b;">Практическая работа № 8 · 6 класс · УМК Босовой · KolourPaint (colorPaint) · Astra Linux 1.8</p>
+  </div>
+
+</div>
+
+<script src="../shared/no-copy.js"></script>
+<script src="../shared/account.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.pcheck'));
+  var label = document.getElementById('checkProgress');
+  var bar = document.getElementById('checkBar');
+  if (!boxes.length || !label || !bar) return;
+
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var total = boxes.length;
+    bar.style.width = (done / total * 100) + '%';
+    label.textContent = done === total ? 'Всё готово! 🎉' : 'Выполнено ' + done + ' из ' + total;
+  }
+
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+  update();
+})();
+</script>
+</body>
+</html>
