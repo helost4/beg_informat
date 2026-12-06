@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическая работа № 6 «Редактируем текст» — 5 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .practice-wrap{max-width:920px;margin:0 auto;padding:44px 20px 64px;}
+
+  .practice-header{
+    background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);
+    border-radius:22px;padding:30px 26px;margin-bottom:24px;
+    border:2px solid #c7d2fe;text-align:center;
+    box-shadow:0 10px 30px rgba(59,130,246,.10);
+  }
+  .practice-header h1{
+    margin:0 0 6px;font-size:1.85rem;line-height:1.25;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .practice-header .task-title{
+    font-size:1.2rem;font-weight:800;color:#1e293b;
+    margin:6px auto 10px;max-width:620px;line-height:1.4;
+  }
+  .practice-header .lead{
+    margin:12px auto 0;max-width:640px;color:#334155;
+    font-size:.98rem;line-height:1.6;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:20px;
+    padding:6px 12px;font-size:.8rem;font-weight:600;color:#334155;
+  }
+  .chip.blue{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+  .chip.green{background:#f0fdf4;border-color:#86efac;color:#166534;}
+  .chip.pink{background:#fdf2f8;border-color:#f9a8d4;color:#9d174d;}
+
+  .toc{
+    display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    margin:0 0 24px;
+  }
+  .toc a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 14px;color:#1e293b;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .toc a:hover{border-color:#3b82f6;background:#eff6ff;transform:translateY(-2px);}
+  .toc .toc-letter{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    font-size:.95rem;font-weight:900;
+  }
+
+  .stage{
+    display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+    padding:12px 18px;border-radius:14px;
+    background:linear-gradient(90deg,#1e40af,#3b82f6);
+    color:#fff;font-weight:800;font-size:1.05rem;
+    box-shadow:0 6px 18px rgba(59,130,246,.25);
+  }
+  .stage .stage-letter{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;color:#1e40af;font-size:1.05rem;font-weight:900;
+  }
+  .stage small{display:block;font-weight:500;font-size:.78rem;opacity:.9;margin-top:2px;}
+
+  .step{
+    background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 6px 20px rgba(59,130,246,.08);border:1px solid #e2e8f0;
+    scroll-margin-top:90px;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;font-weight:900;font-size:1.15rem;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    margin-right:10px;vertical-align:middle;flex:none;
+  }
+  .step h2{
+    display:inline-block;vertical-align:middle;margin:0 0 12px;
+    font-size:1.22rem;color:#1e293b;line-height:1.35;
+  }
+  .step h3{margin:22px 0 8px;font-size:1rem;color:#1e40af;}
+  .step p{margin:10px 0;line-height:1.65;color:#334155;}
+  .step ul,.step ol{margin:10px 0;padding-left:26px;line-height:1.7;color:#334155;}
+  .step li{margin:6px 0;}
+  .step li::marker{color:#3b82f6;font-weight:700;}
+
+  .callout{border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55;}
+  .callout.tip{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b;color:#92400e;}
+  .callout.ok{background:#f0fdf4;border-left:4px solid #22c55e;color:#14532d;}
+  .callout.pink{background:#fdf2f8;border-left:4px solid #ec4899;color:#831843;}
+  .callout b{font-weight:800;}
+
+  .kbd{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;
+    font-family:Consolas,monospace;font-size:.88rem;color:#1e293b;
+    white-space:nowrap;
+  }
+  code.inline{background:#f1f5f9;padding:1px 6px;border-radius:6px;
+    font-family:Consolas,monospace;font-size:.9em;color:#0f172a;}
+
+  .fig{
+    margin:18px 0;padding:14px;border-radius:16px;
+    background:linear-gradient(135deg,#f8fafc,#eff6ff);
+    border:1px solid #dbeafe;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .fig-scroll{min-width:560px;}
+  .fig-cap{text-align:center;font-size:.82rem;color:#64748b;margin:10px 0 0;line-height:1.45;}
+  .fig-cap b{color:#1e40af;}
+
+  .num-badge{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:20px;height:20px;border-radius:50%;flex:none;
+    background:#2563eb;color:#fff;font-size:.68rem;font-weight:800;
+    font-family:'Segoe UI',sans-serif;line-height:1;margin-right:5px;
+  }
+
+  /* Макет меню Astra Linux */
+  .desktop-mock{position:relative;background:linear-gradient(135deg,#0f172a,#1e3a8a 58%,#0e7490);
+    border-radius:12px;overflow:hidden;color:#fff;min-height:300px;border:1px solid #1e293b;
+    font-family:'Segoe UI',sans-serif;}
+  .desktop-top{display:flex;justify-content:space-between;padding:7px 12px;
+    background:rgba(15,23,42,.55);font-size:.72rem;}
+  .desktop-icons{display:flex;gap:16px;padding:18px;}
+  .desk-icon{text-align:center;font-size:.66rem;width:76px;line-height:1.3;}
+  .desk-icon .ico{display:block;font-size:2rem;}
+  .start-menu{position:absolute;left:10px;bottom:44px;width:248px;background:#fff;color:#1e293b;
+    border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.35);padding:9px;font-size:.78rem;z-index:2;}
+  .sm-title{font-size:.76rem;font-weight:800;color:#64748b;padding:3px 8px 7px;}
+  .sm-item{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;}
+  .sm-item.hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+  .sm-sub{position:absolute;left:256px;bottom:74px;width:226px;background:#fff;border-radius:10px;
+    box-shadow:0 14px 40px rgba(0,0,0,.35);padding:7px;font-size:.78rem;z-index:3;}
+  .sm-sub div{padding:6px 8px;border-radius:6px;}
+  .sm-sub .hl{background:#dbeafe;color:#1d4ed8;font-weight:700;}
+  .taskbar{position:absolute;left:0;right:0;bottom:0;height:38px;
+    background:rgba(15,23,42,.88);display:flex;align-items:center;gap:12px;
+    padding:0 12px;font-size:.72rem;}
+  .start-btn{background:#2563eb;padding:5px 10px;border-radius:6px;font-weight:700;}
+
+  /* Макет окна LibreOffice Текст */
+  .lo{background:#fff;border:1px solid #cbd5e1;border-radius:10px;overflow:hidden;
+    box-shadow:0 8px 24px rgba(15,23,42,.12);font-family:'Segoe UI',sans-serif;}
+  .lo-titlebar{display:flex;align-items:center;gap:6px;background:linear-gradient(90deg,#dbe7f3,#eef4fa);
+    padding:7px 10px;font-size:.76rem;font-weight:700;color:#1e293b;
+    border-bottom:1px solid #cbd5e1;}
+  .lo-winbtns{margin-left:auto;color:#64748b;font-weight:400;}
+  .lo-menubar{display:flex;gap:14px;padding:6px 10px;background:#fff;
+    border-bottom:1px solid #e2e8f0;font-size:.74rem;color:#334155;}
+  .lo-toolbar,.lo-formatbar{display:flex;align-items:center;gap:12px;padding:6px 10px;
+    border-bottom:1px solid #e2e8f0;font-size:.72rem;color:#475569;}
+  .lo-toolbar{background:#f8fafc;}
+  .lo-ruler{display:flex;justify-content:space-around;padding:4px 10px;
+    background:#fff;border-bottom:1px solid #e2e8f0;font-size:.65rem;color:#94a3b8;}
+  .lo-canvas{background:#e2e8f0;padding:18px;display:flex;justify-content:center;}
+  .lo-page{width:70%;min-height:190px;background:#fff;border:1px solid #cbd5e1;
+    box-shadow:0 2px 8px rgba(15,23,42,.10);padding:22px;}
+  .caret{display:inline-block;width:2px;height:16px;background:#2563eb;vertical-align:-3px;
+    animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{opacity:0;}}
+  .lo-status{display:flex;gap:18px;padding:6px 10px;background:#f8fafc;
+    border-top:1px solid #e2e8f0;font-size:.68rem;color:#64748b;}
+
+  /* Карточки объектов документа */
+  .objects{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0;}
+  .object-card{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:14px;}
+  .object-card .big{font-size:1.5rem;line-height:1;}
+  .object-card h4{margin:6px 0 4px;font-size:.95rem;color:#1e40af;}
+  .object-card p{margin:0;font-size:.85rem;color:#475569;line-height:1.5;}
+  .object-card.blue{background:#eff6ff;border-color:#bfdbfe;}
+  .object-card.green{background:#f0fdf4;border-color:#bbf7d0;}
+  .object-card.amber{background:#fffbeb;border-color:#fde68a;}
+  .object-card.pink{background:#fdf2f8;border-color:#fbcfe8;}
+
+  .goals{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:14px 0;}
+  .goal-card{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:14px;}
+  .goal-card .big{font-size:1.7rem;line-height:1;}
+  .goal-card h4{margin:6px 0 4px;font-size:.9rem;color:#1e293b;}
+  .goal-card p{margin:0;font-size:.8rem;color:#64748b;line-height:1.45;}
+  .goal-card.blue{border-color:#93c5fd;background:#eff6ff;}
+  .goal-card.green{border-color:#86efac;background:#f0fdf4;}
+  .goal-card.amber{border-color:#fcd34d;background:#fffbeb;}
+  .goal-card.pink{border-color:#f9a8d4;background:#fdf2f8;}
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px;}
+  table.tbl th,table.tbl td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top;}
+  table.tbl th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  table.tbl tr:nth-child(even) td{background:#f8fafc;}
+
+  .checklist{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:18px;margin:8px 0 0;}
+  .checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .checklist-head h3{margin:0;color:#15803d;font-size:1.05rem;}
+  .check-progress{font-weight:800;color:#15803d;background:#dcfce7;padding:4px 11px;border-radius:20px;font-size:.82rem;}
+  .check-bar{height:10px;background:#dcfce7;border-radius:6px;overflow:hidden;margin:10px 0 10px;}
+  .check-bar > div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s;}
+  .checklist label{display:block;position:relative;padding:8px 0 8px 30px;font-size:.93rem;
+    color:#166534;cursor:pointer;border-bottom:1px dashed #bbf7d0;line-height:1.45;}
+  .checklist label:last-of-type{border-bottom:none;}
+
+  @media (max-width:640px){
+    .practice-wrap{padding:20px 12px 40px;}
+    .step{padding:18px;}
+    .desktop-mock{min-height:280px;}
+    .start-menu{width:210px;}
+    .sm-sub{left:218px;width:190px;}
+  }
+  /* Макет текстового документа */
+  .doc-sheet{
+    background:#fff;border:1px solid #cbd5e1;border-radius:8px;
+    box-shadow:0 6px 20px rgba(15,23,42,.08);
+    padding:22px 26px;max-width:720px;margin:0 auto;
+    font-family:'Times New Roman',serif;font-size:1.02rem;line-height:1.7;color:#1e293b;
+  }
+  .doc-sheet .doc-title{
+    text-align:center;font-weight:700;font-size:1.15rem;margin:0 0 14px;
+    font-family:'Segoe UI',sans-serif;
+  }
+  .doc-sheet p{margin:0 0 12px;text-indent:1.6em;}
+  .doc-sheet p:last-child{margin-bottom:0;}
+
+  .edit-bad{color:#b91c1c;text-decoration:underline wavy #ef4444;text-underline-offset:3px;
+    font-family:'Segoe UI',sans-serif;font-size:.92rem;}
+  .edit-good{color:#15803d;background:#dcfce7;border-radius:6px;padding:0 5px;
+    font-family:'Segoe UI',sans-serif;font-size:.9rem;font-weight:700;}
+
+  /* Макет окна «Найти и заменить» */
+  .find-mock{background:#fff;border:1px solid #cbd5e1;border-radius:10px;
+    box-shadow:0 8px 24px rgba(15,23,42,.14);max-width:460px;margin:0 auto;
+    font-family:'Segoe UI',sans-serif;overflow:hidden;}
+  .find-head{background:#eef4fa;padding:8px 12px;font-weight:700;font-size:.85rem;
+    color:#1e293b;border-bottom:1px solid #cbd5e1;}
+  .find-body{padding:12px;display:grid;gap:8px;font-size:.85rem;color:#334155;}
+  .find-row{display:flex;gap:8px;align-items:center;}
+  .find-row label{width:110px;flex:none;color:#64748b;}
+  .find-field{flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px;
+    background:#f8fafc;font-family:Consolas,monospace;font-size:.82rem;color:#0f172a;}
+  .find-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 12px;
+    background:#f8fafc;border-top:1px solid #e2e8f0;font-size:.8rem;}
+  .find-btn{background:#2563eb;color:#fff;border-radius:6px;padding:5px 10px;font-weight:600;}
+  .find-btn.ghost{background:#fff;color:#334155;border:1px solid #cbd5e1;}
+
+  @media (max-width:640px){
+    .doc-sheet{padding:16px 16px;font-size:.98rem;}
+    .find-row{flex-wrap:wrap;}
+    .find-row label{width:auto;}
+  }
+  @media print{
+    .step,.fig,.checklist{break-inside:avoid;box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="practice-wrap">
+
+  <div class="practice-header">
+    <h1>✏️ Практическая работа № 6</h1>
+    <div class="task-title">Редактируем текст</div>
+    <div class="lead">
+      Учимся проверять и исправлять готовый текст: вставлять и удалять символы и слова,
+      заменять неудачные выражения, отменять действия, искать и сохранять результат.
+    </div>
+    <div class="chips">
+      <span class="chip blue">🏫 5 класс</span>
+      <span class="chip green">📄 LibreOffice Текст</span>
+      <span class="chip pink">🐧 Astra Linux 1.8</span>
+      <span class="chip">⏱ 40–45 минут</span>
+    </div>
+  </div>
+
+  <div class="toc">
+    <a href="#stage-a"><span class="toc-letter">А</span> Что получится</a>
+    <a href="#stage-b"><span class="toc-letter">Б</span> Как редактировать</a>
+    <a href="#stage-c"><span class="toc-letter">В</span> Открываем документ</a>
+    <a href="#stage-d"><span class="toc-letter">Г</span> Исправляем ошибки</a>
+    <a href="#stage-e"><span class="toc-letter">Д</span> Ищем и заменяем</a>
+    <a href="#stage-f"><span class="toc-letter">Е</span> Сохраняем</a>
+  </div>
+
+  <!-- ================== ЭТАП А ================== -->
+  <div class="stage" id="stage-a">
+    <span class="stage-letter">А</span>
+    <div>Что должно получиться<small>посмотрите на образец до начала работы</small></div>
+  </div>
+
+  <div class="step">
+    <h2 style="display:block;margin-bottom:8px;">🎯 Цель работы</h2>
+    <p>В конце урока у вас будет отредактированный текстовый документ. Вы найдёте и исправите
+      ошибки, добавите заголовок, замените слово во всём тексте и сохраните файл под новым именем
+      в своей личной папке.</p>
+
+    <div class="fig">
+      <div class="doc-sheet" role="img" aria-label="Образец готового отредактированного текста">
+        <div class="doc-title">Редактирование текста</div>
+        <p>Текст — это любое словесное высказывание, напечатанное, написанное или существующее
+          в устной форме.</p>
+        <p>Редактирование документа — это проверка и исправление документа. При редактировании
+          мы исправляем ошибки, вставляем и удаляем слова, заменяем неудачные выражения.</p>
+        <p>Работать нужно аккуратно: важно не потерять смысл и не исказить содержание документа.
+          Если вы заметили ошибку, поставьте курсор сразу после неё и нажмите клавишу Backspace.
+          Лишний символ справа от курсора удаляется клавишей Delete.</p>
+        <p>Главное — сделать текст понятным и грамотным.</p>
+      </div>
+      <p class="fig-cap">Так должен выглядеть ваш документ <b>после редактирования</b>.
+        Исходный текст с ошибками вы получите на шаге В.</p>
+    </div>
+
+    <div class="goals">
+      <div class="goal-card blue"><div class="big">🔎</div><h4>Найти ошибку</h4><p>Прочитать текст и заметить неверно написанные слова.</p></div>
+      <div class="goal-card green"><div class="big">⌫</div><h4>Исправить</h4><p>Удалить и вставить символы клавишами Backspace и Delete.</p></div>
+      <div class="goal-card amber"><div class="big">🔄</div><h4>Заменить</h4><p>Поменять слово во всём тексте через «Найти и заменить».</p></div>
+      <div class="goal-card pink"><div class="big">💾</div><h4>Сохранить</h4><p>Записать файл под новым именем в свою папку.</p></div>
+    </div>
+
+    <div class="callout warn">
+      ⚠️ <b>Не перепечатывайте весь текст заново.</b> Редактирование — это исправление
+      готового текста. Мы меняем только нужные места и следим, чтобы смысл не потерялся.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Б ================== -->
+  <div class="stage" id="stage-b">
+    <span class="stage-letter">Б</span>
+    <div>Как редактировать текст<small>клавиши и приёмы, которые понадобятся</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">1</span><h2>Запоминаем клавиши редактирования</h2>
+
+    <p><b>Редактировать текст</b> — значит изменять его: исправлять ошибки, вставлять
+      и удалять буквы и слова, заменять неудачные выражения. Почти все действия делаются
+      с клавиатуры. Вот главные клавиши:</p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Клавиши</th><th>Что делают</th></tr></thead>
+        <tbody>
+          <tr><td><span class="kbd">←</span> <span class="kbd">→</span> <span class="kbd">↑</span> <span class="kbd">↓</span></td><td>Двигают курсор по тексту.</td></tr>
+          <tr><td><span class="kbd">Home</span> / <span class="kbd">End</span></td><td>Переводят курсор в начало или в конец строки.</td></tr>
+          <tr><td><span class="kbd">Backspace</span></td><td>Удаляет символ <b>слева</b> от курсора.</td></tr>
+          <tr><td><span class="kbd">Delete</span></td><td>Удаляет символ <b>справа</b> от курсора.</td></tr>
+          <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">Z</span></td><td>Отменяет последнее действие.</td></tr>
+          <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">Y</span></td><td>Возвращает отменённое действие.</td></tr>
+          <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">F</span></td><td>Открывает поиск слова в тексте.</td></tr>
+          <tr><td><span class="kbd">Ctrl</span>+<span class="kbd">H</span></td><td>Открывает окно «Найти и заменить».</td></tr>
+          <tr><td><span class="kbd">F7</span></td><td>Запускает проверку орфографии.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout tip">
+      💡 <b>Полезный приём:</b> двойной щелчок по слову выделяет его целиком. После этого
+      можно сразу набрать правильное слово — старое заменится. Так удобно исправлять
+      целые слова, а не каждую букву отдельно.
+    </div>
+
+    <div class="callout ok">
+      ✅ <b>Ошиблись?</b> Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">Z</span> —
+      последнее действие отменится. Это безопасно: текст вернётся в прежнее состояние.
+      Отменить можно несколько действий подряд.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП В ================== -->
+  <div class="stage" id="stage-c">
+    <span class="stage-letter">В</span>
+    <div>Открываем документ<small>файл с прошлой работы или исходный текст</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">2</span><h2>Открываем файл прошлой работы</h2>
+
+    <p>На прошлом уроке вы сохранили файл <code class="inline">Пр5_Вводим_текст.odt</code>.
+      Сегодня мы отредактируем его.</p>
+
+    <ol>
+      <li>Запустите <b>LibreOffice Текст</b> через меню <b>«Пуск → Офис»</b>.</li>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">O</span> или выберите
+        <b>Файл → Открыть</b>.</li>
+      <li>Перейдите в свою папку:
+        <b>Рабочий стол → 5 класс → 5А / 5Б / 5В → Фамилия Имя</b>.</li>
+      <li>Выберите файл <code class="inline">Пр5_Вводим_текст.odt</code> и нажмите <b>«Открыть»</b>.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ <b>Если файла с прошлой работы нет</b> — не страшно. Наберите текст ниже
+      (он короткий), а дальше выполняйте те же задания. Текст специально содержит ошибки:
+      исправлять их вы будете на следующем шаге.
+    </div>
+
+    <div class="fig">
+      <div class="doc-sheet" role="img" aria-label="Исходный текст с ошибками">
+        <p>Текст — это любое словесное высказывание, напечатанное, написанное или существующее
+          в устной форме. Редактирование текста — это проверка и исправление текста. При
+          редактировании мы исправляем ошыбки, вставляем и удаляем слова, заменяем неудчные
+          выражения. Работать нужно аккуратно: важно не потерять смысл и не исказить содержанее
+          текста. Если вы заметили ошибку, поставьте курсор сразу после неё и нажмите клавишу
+          Backspace. Лишний символ справа от курсора удаляется клавишей Delete. Главное — сделать
+          текст понятным и грамотным. грамотным.</p>
+      </div>
+      <p class="fig-cap">Исходный текст. В нём спрятаны <b>ошибки</b> и <b>лишнее слово</b>.
+        Не исправляйте их на этом шаге — сначала дочитайте задание.</p>
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Г ================== -->
+  <div class="stage" id="stage-d">
+    <span class="stage-letter">Г</span>
+    <div>Исправляем ошибки<small>заголовок, буквы и лишнее слово</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">3</span><h2>Добавляем заголовок</h2>
+
+    <p>Заголовок — это название текста. Он ставится в самом начале, отдельной строкой.</p>
+
+    <ol>
+      <li>Щёлкните мышью в самое начало первой строки — курсор встанет перед первой буквой.</li>
+      <li>Наберите <b>Редактирование текста</b>.</li>
+      <li>Нажмите <span class="kbd">Enter</span>, чтобы заголовок отделился от основного текста.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Если заголовок получился не в начале, нажмите <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>
+      и повторите: сначала щёлкните точно перед первой буквой текста.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">4</span><h2>Исправляем ошибки в словах</h2>
+
+    <p>В тексте три слова написаны с ошибками. Найдите их и исправьте. Удобнее всего
+      действовать так: <b>двойной щелчок по слову</b> → набрать правильное слово.</p>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>№</th><th>Найдите слово</th><th>Исправьте на</th><th>Что не так</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><span class="edit-bad">ошыбки</span></td><td><span class="edit-good">ошибки</span></td><td>Неверная гласная после шипящей.</td></tr>
+          <tr><td>2</td><td><span class="edit-bad">неудчные</span></td><td><span class="edit-good">неудачные</span></td><td>Пропущена буква <b>а</b>.</td></tr>
+          <tr><td>3</td><td><span class="edit-bad">содержанее</span></td><td><span class="edit-good">содержание</span></td><td>Лишняя буква <b>е</b>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ol>
+      <li>Дважды щёлкните по слову <b>ошыбки</b> — оно выделится.</li>
+      <li>Наберите <b>ошибки</b> — выделенное слово заменится.</li>
+      <li>Так же исправьте <b>неудчные</b> → <b>неудачные</b> и <b>содержанее</b> → <b>содержание</b>.</li>
+      <li>Если слово не выделилось целиком, поставьте курсор после лишней буквы
+        и нажмите <span class="kbd">Backspace</span>.</li>
+    </ol>
+
+    <div class="callout ok">
+      ✅ Проверьте себя: после исправлений в тексте должны остаться только слова
+      <b>ошибки</b>, <b>неудачные</b> и <b>содержание</b>.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">5</span><h2>Удаляем лишнее слово</h2>
+
+    <p>В самом конце текста слово <b>грамотным.</b> повторяется два раза. Один раз его
+      нужно удалить — вместе с точкой и пробелом перед ним.</p>
+
+    <ol>
+      <li>Поставьте курсор сразу после <b>первой</b> точки в конце текста — между словом
+        <b>грамотным.</b> и пробелом.</li>
+      <li>Зажмите <span class="kbd">Shift</span> и щёлкните в самый конец текста
+        (или нажмите <span class="kbd">Shift</span>+<span class="kbd">End</span>).
+        Выделится лишняя часть «грамотным.» вместе с пробелом.</li>
+      <li>Нажмите <span class="kbd">Delete</span> — лишнее удалится.</li>
+      <li>Проверьте: текст должен заканчиваться словами
+        <b>понятным и грамотным.</b> — один раз.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ <b>Не удалите нужную точку.</b> После удаления лишнего слова в конце предложения
+      должна остаться одна точка.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Д ================== -->
+  <div class="stage" id="stage-e">
+    <span class="stage-letter">Д</span>
+    <div>Ищем и заменяем<small>замена сразу во всём тексте</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">6</span><h2>Заменяем слово во всём тексте</h2>
+
+    <p>Слово <b>текста</b> встречается в тексте три раза. Заменим все три сразу на
+      <b>документа</b> — вручную искать каждое не нужно.</p>
+
+    <div class="fig">
+      <div class="find-mock" role="img" aria-label="Окно Найти и заменить с полями Найти и Заменить на">
+        <div class="find-head">🔎 Найти и заменить</div>
+        <div class="find-body">
+          <div class="find-row"><label>Найти:</label><span class="find-field">текста</span></div>
+          <div class="find-row"><label>Заменить на:</label><span class="find-field">документа</span></div>
+          <div class="find-row"><label></label><span style="color:#64748b;">☑ Учитывать регистр</span></div>
+        </div>
+        <div class="find-foot">
+          <span class="find-btn ghost">Найти далее</span>
+          <span class="find-btn ghost">Заменить</span>
+          <span class="find-btn">Заменить все</span>
+        </div>
+      </div>
+      <p class="fig-cap">Окно «Найти и заменить». Слева — что ищем, справа — на что меняем.</p>
+    </div>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">H</span> — откроется окно
+        <b>«Найти и заменить»</b>.</li>
+      <li>В поле <b>«Найти»</b> наберите <code class="inline">текста</code>.</li>
+      <li>В поле <b>«Заменить на»</b> наберите <code class="inline">документа</code>.</li>
+      <li>Нажмите <b>«Заменить все»</b>.</li>
+      <li>Программа сообщит, сколько замен сделала. Должно быть <b>3</b>. Нажмите <b>«ОК»</b>
+        и закройте окно.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Если появилось «Заменено: 0» — проверьте, что слово введено без ошибок и что
+      вы находитесь в нужном документе. Затем повторите замену.
+    </div>
+
+    <div class="callout ok">
+      ✅ Теперь в тексте должны стоять слова <b>Редактирование документа</b>,
+      <b>исправление документа</b> и <b>содержание документа</b>.
+      А слово <b>текст</b> в других местах осталось без изменений.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">7</span><h2>Проверяем орфографию</h2>
+
+    <ol>
+      <li>Нажмите <span class="kbd">F7</span> или выберите <b>Сервис → Орфография</b>.</li>
+      <li>Программа будет показывать слова по очереди. Если слово написано верно,
+        нажмите <b>«Пропустить»</b>.</li>
+      <li>Если слово подчёркнуто как ошибочное — исправьте его или выберите правильный
+        вариант из списка.</li>
+      <li>В нашем тексте после исправлений ошибок быть не должно.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ Проверка орфографии не заменяет чтение. Программа не всегда понимает смысл,
+      поэтому после проверки прочитайте текст сами.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Е ================== -->
+  <div class="stage" id="stage-f">
+    <span class="stage-letter">Е</span>
+    <div>Сохраняем и проверяем<small>новое имя файла и чек-лист</small></div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">8</span><h2>Сохраняем под новым именем</h2>
+
+    <p>Файл с прошлой работы трогать не будем. Сохраним отредактированный текст
+      как новый файл.</p>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span>
+        или выберите <b>Файл → Сохранить как</b>.</li>
+      <li>В поле имени введите <code class="inline">Пр6_Редактируем_текст</code>.</li>
+      <li>Тип файла оставьте <b>ODF Text Document (.odt)</b>.</li>
+      <li>Проверьте путь:
+        <b>Рабочий стол → 5 класс → 5А / 5Б / 5В → Фамилия Имя</b>.</li>
+      <li>Нажмите <b>«Сохранить»</b>.</li>
+      <li>Посмотрите на заголовок окна: там должно быть
+        <b>Пр6_Редактируем_текст.odt — LibreOffice Текст</b>.</li>
+    </ol>
+
+    <div class="callout ok">
+      ✅ Работаем только в LibreOffice и сохраняем в формате <b>OpenDocument (ODF)</b> —
+      <b>ODF Text Document (.odt)</b>. Если появится вопрос про формат, выберите
+      <b>«Использовать формат ODF»</b>.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">9</span><h2>Проверяем сохранённый файл</h2>
+
+    <ol>
+      <li>Закройте документ кнопкой <b>×</b> в правом верхнем углу.</li>
+      <li>Если появится вопрос «Сохранить изменения?» — нажмите <b>«Сохранить»</b>.</li>
+      <li>Откройте Рабочий стол → 5 класс → свою букву → свою папку.</li>
+      <li>Дважды щёлкните по файлу <b>Пр6_Редактируем_текст</b>.</li>
+      <li>Сверьте текст с образцом в начале работы.</li>
+    </ol>
+
+    <div class="checklist">
+      <div class="checklist-head">
+        <h3>✅ Чек-лист готовности</h3>
+        <span class="check-progress" id="checkProgress">Выполнено 0 из 10</span>
+      </div>
+      <div class="check-bar"><div id="checkBar"></div></div>
+
+      <label><input type="checkbox" class="pcheck"> Я открыл(а) файл прошлой работы (или набрал(а) исходный текст).</label>
+      <label><input type="checkbox" class="pcheck"> Я добавил(а) заголовок «Редактирование текста» в начало.</label>
+      <label><input type="checkbox" class="pcheck"> Слово «ошыбки» исправлено на «ошибки».</label>
+      <label><input type="checkbox" class="pcheck"> Слово «неудчные» исправлено на «неудачные».</label>
+      <label><input type="checkbox" class="pcheck"> Слово «содержанее» исправлено на «содержание».</label>
+      <label><input type="checkbox" class="pcheck"> Лишнее слово «грамотным.» в конце удалено.</label>
+      <label><input type="checkbox" class="pcheck"> Все 3 слова «текста» заменены на «документа».</label>
+      <label><input type="checkbox" class="pcheck"> Я проверил(а) орфографию (F7), ошибок не осталось.</label>
+      <label><input type="checkbox" class="pcheck"> Файл сохранён как Пр6_Редактируем_текст.odt в своей папке.</label>
+      <label><input type="checkbox" class="pcheck"> Я закрыл(а) и снова открыл(а) файл — текст сохранился.</label>
+    </div>
+
+    <div class="callout tip">
+      💡 Если какой-то пункт не выполняется, вернитесь к нужному шагу. Заголовок — шаг 3,
+      ошибки — шаг 4, лишнее слово — шаг 5, замена — шаг 6, сохранение — шаг 8.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">10</span><h2>Как оценивается работа</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Что проверяем</th><th>Баллы</th></tr></thead>
+        <tbody>
+          <tr><td>Заголовок добавлен, текст начинается с него</td><td>1</td></tr>
+          <tr><td>Три ошибки в словах исправлены</td><td>1</td></tr>
+          <tr><td>Лишнее слово «грамотным.» удалено</td><td>1</td></tr>
+          <tr><td>Все 3 слова «текста» заменены на «документа»</td><td>1</td></tr>
+          <tr><td>Файл сохранён с правильным именем и открывается</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-weight:700;color:#166534;">Всего можно набрать 5 баллов.</p>
+  </div>
+
+  <section class="practice-submit" data-practice-submit
+           data-lesson="Практическая работа № 6 «Редактируем текст»"
+           data-work-type="practice-06-edit-text"
+           data-max-score="5"
+           data-labels="Отчёт,Другое"></section>
+
+  <div class="step" style="text-align:center;background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);">
+    <h2 style="display:block;">🏆 Отличная работа!</h2>
+    <p>Теперь вы умеете находить и исправлять ошибки, вставлять и удалять слова,
+      заменять слово во всём тексте и сохранять документ под новым именем.</p>
+    <p style="font-weight:700;color:#166534;">Рабочий стол → 5 класс → 5А/5Б/5В → Фамилия Имя → Пр6_Редактируем_текст</p>
+    <p style="font-size:.9rem;color:#64748b;">Практическая работа № 6 · 5 класс · LibreOffice Текст · Astra Linux 1.8</p>
+  </div>
+
+</div>
+
+<script src="../shared/no-copy.js"></script>
+<script src="../shared/account.js"></script>
+<script src="../shared/practice-submit.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function () {
+  var boxes = Array.from(document.querySelectorAll('.pcheck'));
+  var label = document.getElementById('checkProgress');
+  var bar = document.getElementById('checkBar');
+  if (!boxes.length || !label || !bar) return;
+
+  function update() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var total = boxes.length;
+    bar.style.width = (done / total * 100) + '%';
+    if (done === total) {
+      label.textContent = 'Всё готово! 🎉';
+    } else {
+      label.textContent = 'Выполнено ' + done + ' из ' + total;
+    }
+  }
+
+  boxes.forEach(function (b) { b.addEventListener('change', update); });
+  update();
+}());
+</script>
+
+</body>
+</html>
