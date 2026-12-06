@@ -17,7 +17,7 @@
     <div class="dash-actions">
       <a class="dash-btn ghost" href="lessons.html">📚 Уроки</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
-      <a class="dash-btn ghost" href="5-class/control-5-graphic-editor-key.html">🔑 Ключ: граф. редактор 5 кл.</a>
+      <a class="dash-btn ghost" href="6-class/control-6-graphic-editor-key.html">🔑 Ключ: граф. редактор 6 кл.</a>
       <a class="dash-btn ghost" href="teacher.html">📊 Все результаты</a>
       <button class="dash-btn danger" id="logoutBtn" type="button">🚪 Выйти</button>
     </div>
@@ -33,9 +33,9 @@
       <a class="dash-btn ghost" href="lessons.html">📘 Уроки и контрольные</a>
       <a class="dash-btn ghost" href="trainer/index.html">🎯 ВПР · ОГЭ · ЕГЭ</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration.html">📝 Контрольная: системы счисления</a>
-      <a class="dash-btn ghost" href="5-class/control-5-graphic-editor.html">🎨 Контрольная: граф. редактор 5 кл.</a>
+      <a class="dash-btn ghost" href="6-class/control-6-graphic-editor.html">🎨 Контрольная: граф. редактор 6 кл.</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
-      <a class="dash-btn ghost" href="5-class/control-5-graphic-editor-key.html">🔑 Ключ: граф. редактор 5 кл.</a>
+      <a class="dash-btn ghost" href="6-class/control-6-graphic-editor-key.html">🔑 Ключ: граф. редактор 6 кл.</a>
     </div>
   </div>
 
@@ -116,7 +116,7 @@
       <label for="controlClassFilter">Фильтр по классу</label>
       <select id="controlClassFilter">
         <option value="">Все классы</option>
-        <option value="5 класс">5 класс</option>
+        <option value="6 класс">6 класс</option>
         <option value="10 класс">10 класс</option>
       </select>
     </div>
@@ -144,9 +144,9 @@
       </div>
     </div>
 
-    <div class="control-section" data-control-class="5 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
-      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">🎨 Графический редактор (5 класс)</h3>
-      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5г.</p>
+    <div class="control-section" data-control-class="6 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">🎨 Графический редактор (6 класс)</h3>
+      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 6а–6г.</p>
       <div style="overflow-x:auto;">
         <table class="dash-table" style="min-width:760px;">
           <thead>
@@ -162,7 +162,7 @@
         </table>
       </div>
       <div class="btn-row" style="margin-top:12px;">
-        <button class="dash-btn" type="button" id="graphicControlSaveBtn">💾 Сохранить расписание 5 классов</button>
+        <button class="dash-btn" type="button" id="graphicControlSaveBtn">💾 Сохранить расписание 6 классов</button>
         <span class="dash-muted" id="graphicControlStatus"></span>
       </div>
     </div>
@@ -1065,9 +1065,9 @@
     });
   }
 
-  /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 5 КЛАСС: ГРАФИЧЕСКИЙ РЕДАКТОР ---------- */
+  /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 6 КЛАСС: ГРАФИЧЕСКИЙ РЕДАКТОР ---------- */
 
-  var GRAPHIC_CONTROL_CLASSES = ['5а', '5б', '5в', '5г'];
+  var GRAPHIC_CONTROL_CLASSES = ['6а', '6б', '6в', '6г'];
 
   function graphicKey_(cls) {
     return 'control_graphic_editor:' + cls;
@@ -1163,7 +1163,7 @@
     });
 
     chain.then(function () {
-      graphicStatus_('✅ Расписание для 5а, 5б, 5в, 5г сохранено.');
+      graphicStatus_('✅ Расписание для 6а, 6б, 6в, 6г сохранено.');
     }).catch(function (err) {
       graphicStatus_('Ошибка: ' + (err && err.message ? err.message : err));
     }).then(function () {

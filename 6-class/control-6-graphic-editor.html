@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Контрольная работа. Графический редактор — 5 класс</title>
+<title>Контрольная работа. Графический редактор — 6 класс</title>
 <link rel="stylesheet" href="../shared/style.css">
 <style>
   .control-toolbar {
@@ -71,7 +71,7 @@
   <header>
     <div class="hero-emoji">🎨</div>
     <h1>Контрольная работа. Графический редактор</h1>
-    <div class="sub" id="headerSub">5 класс · 10 заданий · проверяем настройки доступа…</div>
+    <div class="sub" id="headerSub">6 класс · 10 заданий · проверяем настройки доступа…</div>
     <div class="variant-badge" id="variantBadge"></div>
   </header>
 
@@ -118,13 +118,13 @@
     <button class="btn ghost" style="margin-top:20px" id="restartBtn">🔄 Получить другой вариант</button>
   </div>
 
-  <footer>Информатика · Контрольная работа (5 класс)</footer>
+  <footer>Информатика · Контрольная работа (6 класс)</footer>
 </div>
 
 <script>
 const CONTROL_DATA = {
   "title": "Контрольная работа. Графический редактор",
-  "className": "5 класс",
+  "className": "6 класс",
   "maxScore": 10,
   "variants": {
     "1": [
@@ -1279,19 +1279,19 @@ const CONTROL_DATA = {
   const sub = (window.Account && Account.subclassOf)
     ? Account.subclassOf(normClass)
     : '';
-  const allowedClasses = ['5а', '5б', '5в', '5г'];
+  const allowedClasses = ['6а', '6б', '6в', '6г'];
   function normalizeScheduleClass_(value) {
     const raw = (window.Account && Account.normalizeClassName)
       ? Account.normalizeClassName(value)
       : String(value || '').trim().toLowerCase();
-    const m = /^5([абвг])$/i.exec(raw) || /^5\s*([абвг])$/i.exec(String(value||'').trim());
+    const m = /^6([абвг])$/i.exec(raw) || /^6\s*([абвг])$/i.exec(String(value||'').trim());
     const letter = m ? m[1].toLowerCase() : '';
-    const cls = letter ? ('5' + letter) : raw;
+    const cls = letter ? ('6' + letter) : raw;
     return allowedClasses.indexOf(cls) !== -1 ? cls : '';
   }
   const ownScheduleClass = (baseClass === CONTROL_DATA.className) ? normalizeScheduleClass_(normClass) : '';
   const queryClass = normalizeScheduleClass_(new URLSearchParams(location.search).get('class') || '');
-  const settingsClass = ownScheduleClass || queryClass || '5а';
+  const settingsClass = ownScheduleClass || queryClass || '6а';
   const SETTINGS_KEY = 'control_graphic_editor:' + settingsClass;
 
   const MAX_SCORE = CONTROL_DATA.maxScore;
@@ -1724,13 +1724,13 @@ const CONTROL_DATA = {
 
   loadSettings().then(function (s) {
     settings = s;
-    headerSub.textContent = '5 класс · 10 заданий · ' + settings.durationMinutes +
+    headerSub.textContent = '6 класс · 10 заданий · ' + settings.durationMinutes +
       ' минут · максимум ' + MAX_SCORE + ' баллов';
     const classLabel = settingsClass;
     var previewLinks = '';
     if (privileged) {
       previewLinks = ' <span style="margin-left:8px;">Просмотр расписания: ' +
-        ['5а','5б','5в','5г'].map(function (c) {
+        ['6а','6б','6в','6г'].map(function (c) {
           return '<a href="?class=' + encodeURIComponent(c) + '" style="color:#1d4ed8;font-weight:700;margin-right:6px;">' + c + '</a>';
         }).join('') + '</span>';
     }

@@ -773,20 +773,20 @@ const run = async () => {
     eq('строка не дублируется', db.controlSettings.length, 1);
     eq('новое значение', updated.settings.durationMinutes, 50);
 
-    // Отдельные ключи для подклассов одной параллели (5а/5б/5в/5г).
-    const s5a = await post({ action: 'saveControlSettings', token: teacherToken,
-      settings: { key: 'control_graphic_editor:5а', start: '2026-12-10T08:00:00+03:00',
+    // Отдельные ключи для подклассов одной параллели (6а/6б/6в/6г).
+    const s6a = await post({ action: 'saveControlSettings', token: teacherToken,
+      settings: { key: 'control_graphic_editor:6а', start: '2026-12-10T08:00:00+03:00',
         end: '2026-12-10T08:40:00+03:00', durationMinutes: 20 } }, db);
-    const s5b = await post({ action: 'saveControlSettings', token: teacherToken,
-      settings: { key: 'control_graphic_editor:5б', start: '2026-12-10T09:00:00+03:00',
+    const s6b = await post({ action: 'saveControlSettings', token: teacherToken,
+      settings: { key: 'control_graphic_editor:6б', start: '2026-12-10T09:00:00+03:00',
         end: '2026-12-10T09:40:00+03:00', durationMinutes: 25 } }, db);
-    check('настройки 5а сохранены', s5a.ok === true && s5a.settings.key === 'control_graphic_editor:5а', JSON.stringify(s5a));
-    check('настройки 5б сохранены', s5b.ok === true && s5b.settings.key === 'control_graphic_editor:5б', JSON.stringify(s5b));
-    const r5a = await post({ action: 'getControlSettings', token: studentToken, key: 'control_graphic_editor:5а' }, db);
-    const r5b = await post({ action: 'getControlSettings', token: studentToken, key: 'control_graphic_editor:5б' }, db);
-    eq('5а duration отдельно', r5a.settings.durationMinutes, 20);
-    eq('5б duration отдельно', r5b.settings.durationMinutes, 25);
-    check('5а/5б start отличаются', r5a.settings.start !== r5b.settings.start, r5a.settings.start + ' vs ' + r5b.settings.start);
+    check('настройки 6а сохранены', s6a.ok === true && s6a.settings.key === 'control_graphic_editor:6а', JSON.stringify(s6a));
+    check('настройки 6б сохранены', s6b.ok === true && s6b.settings.key === 'control_graphic_editor:6б', JSON.stringify(s6b));
+    const r6a = await post({ action: 'getControlSettings', token: studentToken, key: 'control_graphic_editor:6а' }, db);
+    const r6b = await post({ action: 'getControlSettings', token: studentToken, key: 'control_graphic_editor:6б' }, db);
+    eq('6а duration отдельно', r6a.settings.durationMinutes, 20);
+    eq('6б duration отдельно', r6b.settings.durationMinutes, 25);
+    check('6а/6б start отличаются', r6a.settings.start !== r6b.settings.start, r6a.settings.start + ' vs ' + r6b.settings.start);
     eq('старый ключ не затронут', (await post({ action: 'getControlSettings', token: studentToken, key: 'control_numeration' }, db)).settings.durationMinutes, 50);
   }
 

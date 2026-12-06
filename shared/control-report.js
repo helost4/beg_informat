@@ -15,9 +15,9 @@
     },
     {
       lesson: 'Контрольная работа. Графический редактор',
-      label: 'Графический редактор (5 класс)',
-      className: '5 класс',
-      classes: ['5а', '5б', '5в', '5г']
+      label: 'Графический редактор (6 класс)',
+      className: '6 класс',
+      classes: ['6а', '6б', '6в', '6г']
     }
   ];
 
@@ -551,7 +551,7 @@
 
     function fileNameFor(control, classFilter) {
       var base = control.lesson.indexOf('Графический') !== -1
-        ? 'graphic-editor-5'
+        ? 'graphic-editor-6'
         : (control.lesson.indexOf('Системы счисления') !== -1 ? 'numeration-10' : 'control');
       var cls = classFilter ? '-' + classFilter.replace(/\s+/g, '-') : '-all';
       return 'otchet-' + base + cls + '.odt';

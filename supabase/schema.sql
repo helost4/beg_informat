@@ -135,10 +135,10 @@ insert into public.control_settings (key, duration_minutes)
          ('control_numeration:10б', 40),
          ('control_numeration:10в', 40),
          ('control_numeration:10г', 40),
-         ('control_graphic_editor:5а', 40),
-         ('control_graphic_editor:5б', 40),
-         ('control_graphic_editor:5в', 40),
-         ('control_graphic_editor:5г', 40)
+         ('control_graphic_editor:6а', 40),
+         ('control_graphic_editor:6б', 40),
+         ('control_graphic_editor:6в', 40),
+         ('control_graphic_editor:6г', 40)
   on conflict (key) do nothing;
 
 comment on table public.control_settings is
