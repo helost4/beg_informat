@@ -8,7 +8,7 @@
   'use strict';
 
   var DEFAULT_API_URL =
-    'https://script.google.com/macros/s/AKfycbydyCpASxZ026Vxr4aRhR1zgsxMWq9JUnwaVEvxpB0jeWD8Ww5mu53oY2CaHjfuck0e/exec';
+    'https://leyurlwgigtvjzbnhymk.supabase.co/functions/v1/api';
 
   var TOKEN_KEY = 'accountToken';
   var STUDENT_KEY = 'student';
