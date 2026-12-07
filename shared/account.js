@@ -96,12 +96,18 @@
       Number(meta.version) === SESSION_VERSION;
   }
 
-  function noteSessionExpired() {
+  function setSessionNotice(message) {
     try {
-      sessionStorage.setItem(SESSION_NOTICE_KEY, 'Сессия устарела. Войдите заново.');
+      var text = String(message || '');
+      if (text) sessionStorage.setItem(SESSION_NOTICE_KEY, text);
+      else sessionStorage.removeItem(SESSION_NOTICE_KEY);
     } catch (e) {
       // ignore
     }
+  }
+
+  function noteSessionExpired() {
+    setSessionNotice('Сессия устарела. Войдите заново.');
   }
 
   /** Забирает одноразовое сообщение для страницы входа. */
@@ -796,6 +802,7 @@
     login: login,
     logout: logout,
     consumeSessionNotice: consumeSessionNotice,
+    setSessionNotice: setSessionNotice,
     lastAccount: lastAccount,
     saveResult: saveResult,
     getMyResults: getMyResults,

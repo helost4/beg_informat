@@ -309,7 +309,7 @@
   </div>
 </div>
 
-<script src="shared/account.js?v=20261207"></script>
+<script src="shared/account.js?v=20261207b"></script>
 <script src="shared/control-report.js"></script>
 <script>
 (function () {
@@ -664,8 +664,9 @@
 
     if (code === 'FORBIDDEN') {
       setStatus('У этого аккаунта нет прав администратора. Войдите заново под аккаунтом администратора.', 'error');
+      Account.setSessionNotice('У этого аккаунта нет прав администратора. Войдите под аккаунтом администратора.');
       Account.logout();
-      setTimeout(function () { window.location.replace('login.html?expired=1'); }, 1200);
+      setTimeout(function () { window.location.replace('login.html'); }, 1200);
       return;
     }
 
