@@ -235,6 +235,7 @@
       </div>
       <div class="btn-row" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
         <button class="dash-btn ghost small" type="button" id="resetAccountFilters">Сбросить фильтры</button>
+        <button class="dash-btn ghost small" type="button" id="accountsReloadBtn">🔄 Обновить</button>
         <span class="dash-muted" id="accountsFound"></span>
       </div>
     </div>
@@ -308,7 +309,7 @@
   </div>
 </div>
 
-<script src="shared/account.js"></script>
+<script src="shared/account.js?v=20261207"></script>
 <script src="shared/control-report.js"></script>
 <script>
 (function () {
@@ -649,6 +650,41 @@
       renderAll();
     });
   }
+
+  function accountLoadError_(err) {
+    var code = err && err.code ? err.code : 'ERROR';
+    var message = err && err.message ? err.message : String(err);
+
+    if (code === 'AUTH_REQUIRED' || code === 'TOKEN_EXPIRED') {
+      setStatus('Сессия устарела. Войдите заново.', 'error');
+      Account.logout();
+      setTimeout(function () { window.location.replace('login.html?expired=1'); }, 900);
+      return;
+    }
+
+    if (code === 'FORBIDDEN') {
+      setStatus('У этого аккаунта нет прав администратора. Войдите заново под аккаунтом администратора.', 'error');
+      Account.logout();
+      setTimeout(function () { window.location.replace('login.html?expired=1'); }, 1200);
+      return;
+    }
+
+    setStatus('Не удалось загрузить аккаунты (' + code + '): ' + message, 'error');
+  }
+
+  function loadAccounts_() {
+    var btn = document.getElementById('accountsReloadBtn');
+    if (btn) btn.disabled = true;
+    setStatus('Загружаем аккаунты…');
+    return reload().then(function () {
+      setStatus('');
+    }).catch(accountLoadError_).then(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  var accountsReloadBtn = document.getElementById('accountsReloadBtn');
+  if (accountsReloadBtn) accountsReloadBtn.addEventListener('click', loadAccounts_);
 
   function syncCreatePasswordMode() {
     var role = document.getElementById('newRole').value;
@@ -1192,16 +1228,21 @@
     apply();
   })();
 
-  loadControlSettings_();
-  loadGraphicControlSettings_();
+  // Сначала загружаем аккаунты: ошибка в расписании контрольных
+  // не должна мешать главному списку.
+  loadAccounts_();
 
-  reload().catch(function (err) {
-    setStatus('Не удалось загрузить аккаунты: ' + (err && err.message ? err.message : err), 'error');
-    if (err && (err.code === 'AUTH_REQUIRED' || err.code === 'TOKEN_EXPIRED')) {
-      Account.logout();
-      setTimeout(function () { window.location.href = 'login.html'; }, 1500);
-    }
-  });
+  try {
+    loadControlSettings_();
+  } catch (e) {
+    controlStatus_('Не удалось загрузить расписание.');
+  }
+
+  try {
+    loadGraphicControlSettings_();
+  } catch (e) {
+    graphicStatus_('Не удалось загрузить расписание.');
+  }
 })();
 </script>
 </body>

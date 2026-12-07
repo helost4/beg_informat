@@ -90,7 +90,7 @@
   </div>
 </div>
 
-<script src="shared/account.js"></script>
+<script src="shared/account.js?v=20261207"></script>
 <script>
 (function () {
   'use strict';
@@ -137,6 +137,29 @@
     noteEl.classList.add('show');
     document.getElementById('loginName').value = legacy.name;
     fillLegacyClass_(legacy.class);
+  }
+
+  var last = null;
+  try { last = Account.lastAccount(); } catch (e) { last = null; }
+  if (last && last.name) {
+    document.getElementById('loginName').value = last.name;
+    var serviceClass = { admin: 'Администратор', teacher: 'Учитель', parent: 'Родитель' }[last.role];
+    if (serviceClass) {
+      document.getElementById('loginClass').value = serviceClass;
+      document.getElementById('loginLetter').value = '';
+    } else {
+      fillLegacyClass_(last.className);
+    }
+  }
+
+  var sessionNotice = '';
+  try { sessionNotice = Account.consumeSessionNotice(); } catch (e) { sessionNotice = ''; }
+  if (!sessionNotice && /[?&]expired=1(?:&|$)/.test(window.location.search)) {
+    sessionNotice = 'Сессия устарела. Войдите заново.';
+  }
+  if (sessionNotice) {
+    noteEl.textContent = sessionNotice;
+    noteEl.classList.add('show');
   }
 
   document.querySelectorAll('[data-toggle-password]').forEach(function (btn) {

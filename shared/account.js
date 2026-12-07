@@ -2,7 +2,7 @@
    АККАУНТ УЧЕНИКА: ВХОД, РЕГИСТРАЦИЯ, СОХРАНЕНИЕ РЕЗУЛЬТАТОВ
    ============================================================
    Подключать перед shared/app.js и shared/nav-auth.js.
-   Все запросы идут в один Apps Script (тот же, что у тренажёра).
+   Все запросы идут в один Supabase Edge Function (functions/v1/api).
    ============================================================ */
 (function (global) {
   'use strict';
@@ -12,6 +12,10 @@
 
   var TOKEN_KEY = 'accountToken';
   var STUDENT_KEY = 'student';
+  var SESSION_META_KEY = 'accountSessionMeta';
+  var SESSION_NOTICE_KEY = 'accountSessionNotice';
+  var LAST_ACCOUNT_KEY = 'lastAccount';
+  var SESSION_VERSION = 1;
   var QUEUE_PREFIX = 'accountResultQueue:';
   var LEGACY_QUEUE_KEY = 'trainerResultQueue';
 
@@ -76,6 +80,64 @@
     }
   }
 
+  function readSessionMeta() {
+    try {
+      var raw = localStorage.getItem(SESSION_META_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /** Сессия действительна только для того API, который её выдал. */
+  function sessionMatchesApi(meta) {
+    return !!meta &&
+      meta.api === apiUrl() &&
+      Number(meta.version) === SESSION_VERSION;
+  }
+
+  function noteSessionExpired() {
+    try {
+      sessionStorage.setItem(SESSION_NOTICE_KEY, 'Сессия устарела. Войдите заново.');
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  /** Забирает одноразовое сообщение для страницы входа. */
+  function consumeSessionNotice() {
+    try {
+      var message = sessionStorage.getItem(SESSION_NOTICE_KEY) || '';
+      if (message) sessionStorage.removeItem(SESSION_NOTICE_KEY);
+      return message;
+    } catch (e) {
+      return '';
+    }
+  }
+
+  /** Последний вход: нужен, чтобы после сброса сессии подставить имя и класс. */
+  function lastAccount() {
+    try {
+      var raw = localStorage.getItem(LAST_ACCOUNT_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function rememberAccount(student) {
+    if (!student || !student.name) return;
+    try {
+      localStorage.setItem(LAST_ACCOUNT_KEY, JSON.stringify({
+        name: student.name,
+        className: student['class'],
+        role: student.role
+      }));
+    } catch (e) {
+      // не мешаем входу, если хранилище переполнено
+    }
+  }
+
   function writeSession(newToken, account) {
     var student = {
       id: account.id,
@@ -92,6 +154,12 @@
 
     localStorage.setItem(TOKEN_KEY, newToken);
     localStorage.setItem(STUDENT_KEY, JSON.stringify(student));
+    localStorage.setItem(SESSION_META_KEY, JSON.stringify({
+      api: apiUrl(),
+      version: SESSION_VERSION,
+      savedAt: new Date().toISOString()
+    }));
+    rememberAccount(student);
     return student;
   }
 
@@ -99,6 +167,7 @@
     try {
       localStorage.removeItem(TOKEN_KEY);
       localStorage.removeItem(STUDENT_KEY);
+      localStorage.removeItem(SESSION_META_KEY);
     } catch (e) {
       // ignore
     }
@@ -107,6 +176,16 @@
   function currentStudent() {
     var student = readStudent();
     if (!token() || !student || !student.name) return null;
+
+    // Старые сессии (Apps Script и прежние версии API) не подходят
+    // к текущему серверу — просим войти заново.
+    if (!sessionMatchesApi(readSessionMeta())) {
+      noteSessionExpired();
+      rememberAccount(student);
+      clearSession();
+      return null;
+    }
+
     return student;
   }
 
@@ -716,6 +795,8 @@
     register: register,
     login: login,
     logout: logout,
+    consumeSessionNotice: consumeSessionNotice,
+    lastAccount: lastAccount,
     saveResult: saveResult,
     getMyResults: getMyResults,
     getControlSettings: getControlSettings,
