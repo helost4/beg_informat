@@ -19,6 +19,7 @@
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
       <a class="dash-btn ghost" href="6-class/control-6-graphic-editor-key.html">🔑 Ключ: граф. редактор 6 кл.</a>
       <a class="dash-btn ghost" href="teacher.html">📊 Все результаты</a>
+      <button class="dash-btn" id="openExportBtn" type="button">⬇ Скачать таблицу</button>
       <button class="dash-btn danger" id="logoutBtn" type="button">🚪 Выйти</button>
     </div>
   </div>
@@ -311,6 +312,8 @@
 
 <script src="shared/account.js?v=20261207b"></script>
 <script src="shared/control-report.js"></script>
+<script src="shared/results-export.js?v=20261207c"></script>
+<script src="shared/results-export-dialog.js?v=20261208a"></script>
 <script>
 (function () {
   'use strict';
@@ -1228,6 +1231,21 @@
     filter.addEventListener('change', apply);
     apply();
   })();
+
+  /* ---------- ВЫГРУЗКА РЕЗУЛЬТАТОВ ---------- */
+  var exportResults = null;
+  ResultsExportDialog.init({
+    getResults: function () { return exportResults || []; },
+    loadResults: function () {
+      if (exportResults) return Promise.resolve(exportResults);
+      return Account.viewResults().then(function (data) {
+        exportResults = data.results || [];
+        return exportResults;
+      });
+    },
+    setStatus: setStatus,
+    esc: esc
+  });
 
   // Сначала загружаем аккаунты: ошибка в расписании контрольных
   // не должна мешать главному списку.
