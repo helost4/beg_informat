@@ -13,6 +13,25 @@
   var params = new URLSearchParams(window.location.search);
   var page = document.body.dataset.page;
 
+  function isTeacher() {
+    try {
+      if (localStorage.getItem('trainer_teacher') === '1') return true;
+      var p = new URLSearchParams(location.search);
+      var t = p.get('teacher');
+      if (t === '1' || t === 'beginfo') {
+        localStorage.setItem('trainer_teacher', '1');
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+  function isEgeLesson() {
+    return !!(state && state.data && state.data.exam === 'ege');
+  }
+  function showAnswers() {
+    return !isEgeLesson() || isTeacher();
+  }
+
   /* ---------------- Утилиты ---------------- */
   function $(id) { return document.getElementById(id); }
 
@@ -359,6 +378,32 @@
     $('lessonLoading').classList.add('hidden');
     $('lessonContent').classList.remove('hidden');
 
+    // Ключи учителя для ЕГЭ
+    var teacherBtn = $('teacherKeyBtn');
+    if (teacherBtn) {
+      if (isEgeLesson()) {
+        teacherBtn.style.display = '';
+        teacherBtn.textContent = isTeacher() ? '🔓 Режим учителя включён' : '🔑 Ключи учителя';
+        teacherBtn.onclick = function () {
+          if (isTeacher()) {
+            localStorage.removeItem('trainer_teacher');
+            location.reload();
+            return;
+          }
+          var code = prompt('Введите ключ учителя:');
+          if (code === null) return;
+          if (String(code).trim() === 'beginfo') {
+            localStorage.setItem('trainer_teacher', '1');
+            location.reload();
+          } else {
+            alert('Неверный ключ.');
+          }
+        };
+      } else {
+        teacherBtn.style.display = 'none';
+      }
+    }
+
     var totalTasks = data.blocks.reduce(function (sum, b) {
       return sum + (b.tasks ? b.tasks.length : 0);
     }, 0);
@@ -574,8 +619,9 @@
 
     var hint = document.createElement('p');
     hint.className = 'block-hint';
-    hint.textContent = 'Задачи идут от простой к сложной. Введите ответ и нажмите «Проверить». ' +
-      'Если не получается — откройте подсказку или разбор.';
+    hint.textContent = showAnswers()
+      ? 'Задачи идут от простой к сложной. Введите ответ и нажмите «Проверить». Если не получается — откройте подсказку или разбор.'
+      : 'Задачи идут от простой к сложной. Введите ответ и нажмите «Проверить». После проверки будет показано, верно или нет.';
     panel.appendChild(hint);
 
     blockTasks(block).forEach(function (task, index) {
@@ -659,9 +705,9 @@
       actions.appendChild(hintBtn);
     }
 
-    /* Разбор */
+    /* Разбор (для ЕГЭ скрыт от учеников, доступен учителю по ключу) */
     var solution = task.solution || '';
-    if (solution) {
+    if (solution && showAnswers()) {
       var solBtn = document.createElement('button');
       solBtn.type = 'button';
       solBtn.className = 'btn-soft';
@@ -672,6 +718,9 @@
         solBtn.textContent = solutionEl.classList.contains('hidden') ? '📖 Показать разбор' : '🙈 Скрыть разбор';
       });
       actions.appendChild(solBtn);
+    } else if (solution && !showAnswers()) {
+      // ответ/разбор доступен только учителю
+      solutionEl.innerHTML = '';
     }
 
     /* Восстановление состояния */
@@ -681,7 +730,7 @@
         input.disabled = true;
         button.disabled = true;
         renderFeedback(card, feedback, saved, task);
-        if (!saved.correct) solutionEl.classList.remove('hidden');
+        if (!saved.correct && showAnswers()) solutionEl.classList.remove('hidden');
       }
     }
 
@@ -719,7 +768,7 @@
       }
 
       renderFeedback(card, feedback, ts, task);
-      if (ts.locked && !ts.correct) solutionEl.classList.remove('hidden');
+      if (ts.locked && !ts.correct && showAnswers()) solutionEl.classList.remove('hidden');
       if (!ts.locked && !ts.correct && task.hint) hintEl.classList.remove('hidden');
 
       updateBlockProgress();
@@ -746,19 +795,30 @@
       el.innerHTML = '✅ Верно!' + (ts.firstWrong ? ' <span class="expected">(со второй попытки)</span>' : '');
     } else if (ts.locked) {
       el.classList.add('bad');
-      el.innerHTML = '❌ Неверно. <span class="expected">Правильный ответ: <b>' +
-        esc(task.answer) + '</b></span>';
+      if (showAnswers()) {
+        el.innerHTML = '❌ Неверно. <span class="expected">Правильный ответ: <b>' +
+          esc(task.answer) + '</b></span>';
+      } else {
+        el.innerHTML = '❌ Неверно.';
+      }
     } else {
       el.classList.add('bad');
-      el.innerHTML = '❌ Пока неверно. Попробуйте ещё раз — или откройте подсказку и разбор.';
+      if (showAnswers()) {
+        el.innerHTML = '❌ Пока неверно. Попробуйте ещё раз — или откройте подсказку и разбор.';
+      } else {
+        el.innerHTML = '❌ Пока неверно. Попробуйте ещё раз.' + (task.hint ? ' Можно открыть подсказку.' : '');
+      }
     }
   }
 
   function videoSlot(taskId) {
     var url = VIDEOS[taskId];
     if (!url) {
-      return '<div class="task-video">🎬 <b>Видеоразбор</b> этой задачи скоро появится. ' +
-        'Пока можно посмотреть пошаговое решение кнопкой «Показать разбор».</div>';
+      if (showAnswers()) {
+        return '<div class="task-video">🎬 <b>Видеоразбор</b> этой задачи скоро появится. ' +
+          'Пока можно посмотреть пошаговое решение кнопкой «Показать разбор».</div>';
+      }
+      return '<div class="task-video">🎬 <b>Видеоразбор</b> этой задачи скоро появится.</div>';
     }
     return '<div class="task-video ready">' +
       '<div class="video-title"><span>🎬 Видеоразбор</span>' +
