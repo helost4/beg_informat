@@ -96,8 +96,8 @@ catalog.order.forEach(function (examId) {
         err(where + ': tasks не массив');
         return;
       }
-      if (block.tasks.length !== 10) {
-        err(where + ': задач ' + block.tasks.length + ', должно быть 10');
+      if (block.tasks.length !== 10 && block.tasks.length !== 3) {
+        err(where + ': задач ' + block.tasks.length + ', должно быть 10 (или 3 для комбинированного блока 19–21)');
       }
 
       block.tasks.forEach(function (task, ti) {
