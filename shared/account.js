@@ -2,13 +2,13 @@
    АККАУНТ УЧЕНИКА: ВХОД, РЕГИСТРАЦИЯ, СОХРАНЕНИЕ РЕЗУЛЬТАТОВ
    ============================================================
    Подключать перед shared/app.js и shared/nav-auth.js.
-   Все запросы идут в один Supabase Edge Function (functions/v1/api).
+   Все запросы идут в один бэкенд Google Apps Script + Google Таблица.
    ============================================================ */
 (function (global) {
   'use strict';
 
   var DEFAULT_API_URL =
-    'https://leyurlwgigtvjzbnhymk.supabase.co/functions/v1/api';
+    'https://script.google.com/macros/s/AKfycbydyCpASxZ026Vxr4aRhR1zgsxMWq9JUnwaVEvxpB0jeWD8Ww5mu53oY2CaHjfuck0e/exec';
 
   var TOKEN_KEY = 'accountToken';
   var STUDENT_KEY = 'student';
@@ -341,7 +341,7 @@
   function queueResult(result) {
     var payload = Object.assign({}, result);
     payload._id = resultId(payload);
-    // Сервер использует clientId как ключ идемпотентности (Supabase attempts.client_id).
+    // clientId помогает различать попытки в очереди при повторной отправке.
     payload.clientId = payload._id;
 
     var queue = readQueue();
