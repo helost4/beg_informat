@@ -12,7 +12,7 @@
   var student = window.__student || (window.Account && Account.currentStudent()) || null;
   var params = new URLSearchParams(window.location.search);
   var page = document.body.dataset.page;
-  var DATA_VERSION = '20261210a';
+  var DATA_VERSION = '20261210b';
 
   function isTeacher() {
     try {
@@ -364,6 +364,27 @@
     writeState();
   }
 
+  /* ---------------- Отправка результата учителю ----------------
+     Результат блока отправляется вручную кнопкой «Завершить и отправить».
+     В sessionStorage запоминаем, что уже отправлено, чтобы не дублировать. */
+  function readSent() {
+    try {
+      var raw = sessionStorage.getItem(storeKey + '_sent');
+      var parsed = raw ? JSON.parse(raw) : {};
+      // Если страницу перезагрузили посреди отправки, не оставляем «вечную» отправку.
+      Object.keys(parsed).forEach(function (key) {
+        if (parsed[key] && parsed[key].pending) delete parsed[key];
+      });
+      return parsed;
+    } catch (e) { return {}; }
+  }
+
+  function writeSent() {
+    try {
+      sessionStorage.setItem(storeKey + '_sent', JSON.stringify(state.sent || {}));
+    } catch (e) { /* ignore */ }
+  }
+
   /* ---------------- Рендер урока ---------------- */
   function renderLesson(exam, num, data) {
     storeKey = 'trainer_' + exam.id + '_' + num;
@@ -373,7 +394,7 @@
       data: data,
       blockIndex: 0,
       answers: readState(),
-      saved: {},
+      sent: readSent(),
       best: {}
     };
 
@@ -625,7 +646,7 @@
     if (/базов/i.test(block.title)) lead = 'Базовый уровень. ';
     else if (/средн/i.test(block.title)) lead = 'Средний уровень. ';
     else if (/сложн/i.test(block.title)) lead = 'Сложный уровень. ';
-    hint.textContent = lead + (showAnswers()
+    hint.textContent = lead + 'За каждое задание — 1 балл. ' + (showAnswers()
       ? 'Введите ответ и нажмите «Проверить». Если не получается — откройте подсказку или разбор.'
       : 'Введите ответ и нажмите «Проверить». После проверки будет показано, верно или нет.');
     panel.appendChild(hint);
@@ -639,9 +660,15 @@
     summary.id = 'blockSummary';
     panel.appendChild(summary);
 
+    var sendBox = document.createElement('div');
+    sendBox.className = 'block-send';
+    sendBox.id = 'blockSend';
+    panel.appendChild(sendBox);
+
     host.appendChild(panel);
     updateBlockProgress();
     updateSummary(blockIndex);
+    updateSendBox(blockIndex);
   }
 
   function difficulty(index, block) {
@@ -680,6 +707,7 @@
         '<div class="task-num">' + (index + 1) + '</div>' +
         '<div class="diff">' + dots + '</div>' +
         '<span class="diff-label">' + diff.label + '</span>' +
+        '<span class="task-points">1 балл</span>' +
       '</div>' +
       '<div class="task-q">' + (task.q || '') + '</div>' +
       '<div class="answer-row">' +
@@ -786,7 +814,7 @@
       updateBlockProgress();
       updateBlockChips();
       updateSummary(blockIndex);
-      if (ts.locked) maybeSave(blockIndex);
+      updateSendBox(blockIndex);
     }
 
     button.addEventListener('click', check);
@@ -851,21 +879,98 @@
     summary.classList.remove('hidden');
     var pct = Math.round(stats.correct / stats.total * 100);
     var grade = Account.gradeFor ? Account.gradeFor(pct) : '';
+    var alreadySent = isSentCurrent(blockIndex);
     summary.innerHTML =
       '<h3>Блок пройден!</h3>' +
-      '<div>Верных ответов: <b>' + stats.correct + ' из ' + stats.total + '</b> (' + pct + '%)' +
-      (grade ? ' · оценка <b>' + grade + '</b>' : '') + '.</div>' +
-      '<div style="margin-top:6px;">Можно перейти к другому блоку или вернуться к списку заданий.</div>';
+      '<div>Верных ответов: <b>' + stats.correct + ' из ' + stats.total + '</b> — это <b>' +
+        stats.correct + ' ' + plural(stats.correct, 'балл', 'балла', 'баллов') +
+        '</b> (1 балл за задание, ' + pct + '%)' +
+        (grade ? ' · оценка <b>' + grade + '</b>' : '') + '.</div>' +
+      '<div style="margin-top:6px;">' +
+        (alreadySent
+          ? '✅ Результат уже отправлен учителю.'
+          : 'Нажмите «Завершить и отправить учителю», чтобы результат появился в журнале.') +
+      '</div>';
   }
 
-  /* ---------------- Сохранение результата ---------------- */
-  function maybeSave(blockIndex) {
-    if (state.saved[blockIndex]) return;
-    var stats = blockStats(blockIndex);
-    if (!stats.total || stats.done < stats.total) return;
-    state.saved[blockIndex] = true;
+  /* ---------------- Отправка результата блока ---------------- */
+  function sentRecord(blockIndex) {
+    return state.sent && state.sent[blockIndex] ? state.sent[blockIndex] : null;
+  }
 
-    if (!window.Account || !Account.isLoggedIn()) return;
+  function isSentCurrent(blockIndex) {
+    var sent = sentRecord(blockIndex);
+    if (!sent || sent.pending) return false;
+    var stats = blockStats(blockIndex);
+    return sent.score === stats.correct &&
+      sent.done === stats.done &&
+      sent.total === stats.total;
+  }
+
+  function updateSendBox(blockIndex) {
+    var box = $('blockSend');
+    if (!box) return;
+    var stats = blockStats(blockIndex);
+    var sent = sentRecord(blockIndex);
+    var current = isSentCurrent(blockIndex);
+    var pending = !!(sent && sent.pending);
+    var queued = !!(sent && sent.queued);
+
+    var points = stats.correct + ' ' + plural(stats.correct, 'балл', 'балла', 'баллов');
+    var status = '';
+    if (pending) {
+      status = '<span class="send-state sending">⏳ Отправляем результат…</span>';
+    } else if (current && queued) {
+      status = '<span class="send-state queued">💾 Результат сохранён и отправится учителю при подключении.</span>';
+    } else if (current) {
+      status = '<span class="send-state sent">✅ Результат отправлен учителю.</span>';
+    }
+
+    var button;
+    if (pending) {
+      button = '<button type="button" class="btn-send" disabled>⏳ Отправка…</button>';
+    } else if (current) {
+      button = '<button type="button" class="btn-send done" disabled>✅ Отправлено учителю</button>';
+    } else {
+      var complete = stats.total > 0 && stats.done === stats.total;
+      var label = sent ? '📤 Отправить обновлённый результат'
+        : (complete ? '📤 Завершить и отправить учителю' : '📤 Отправить результат учителю');
+      button = '<button type="button" class="btn-send"' +
+        (stats.done ? '' : ' disabled') + '>' + label + '</button>';
+    }
+
+    box.innerHTML =
+      '<div class="send-line">За каждое задание — 1 балл. Верных ответов: <b>' +
+        stats.correct + '</b> из ' + stats.total + ' — <b>' + points + '</b>.</div>' +
+      (status ? '<div class="send-status-line">' + status + '</div>' : '') +
+      (stats.done ? '' :
+        '<div class="send-hint">Сначала ответьте хотя бы на одно задание — тогда результат можно будет отправить.</div>') +
+      '<div class="send-actions">' + button + '</div>';
+
+    var btn = box.querySelector('.btn-send');
+    if (btn && !btn.disabled) {
+      btn.addEventListener('click', function () { sendBlockResult(blockIndex); });
+    }
+  }
+
+  function sendBlockResult(blockIndex) {
+    var stats = blockStats(blockIndex);
+    if (!stats.done) return;
+
+    if (!window.Account || !Account.isLoggedIn()) {
+      alert('Чтобы отправить результат учителю, войдите в аккаунт.');
+      return;
+    }
+
+    var all = stats.done === stats.total;
+    var points = stats.correct + ' ' + plural(stats.correct, 'балл', 'балла', 'баллов');
+    var question = all
+      ? 'Отправить результат учителю?\n\nРешено ' + stats.done + ' из ' + stats.total +
+        ', верно ' + stats.correct + ' (' + points + ').'
+      : 'Решено ' + stats.done + ' из ' + stats.total +
+        '. Отправить частичный результат учителю?\n\nВерно ' + stats.correct +
+        ' (' + points + '). Можно продолжить и отправить результат позже.';
+    if (!window.confirm(question)) return;
 
     var block = state.data.blocks[blockIndex];
     var pct = Math.round(stats.correct / stats.total * 100);
@@ -878,11 +983,53 @@
       score: stats.correct,
       maxScore: stats.total,
       grade: Account.gradeFor ? Account.gradeFor(pct) : pct,
-      workType: 'exam-task'
+      workType: 'exam-task',
+      details: JSON.stringify({ done: stats.done, total: stats.total })
     };
 
-    Account.saveResult(payload).catch(function () {
-      /* результат останется в очереди аккаунта и отправится позже */
+    state.sent[blockIndex] = {
+      score: stats.correct,
+      done: stats.done,
+      total: stats.total,
+      pending: true
+    };
+    writeSent();
+    updateSendBox(blockIndex);
+
+    Account.saveResult(payload).then(function () {
+      state.sent[blockIndex] = {
+        score: stats.correct,
+        done: stats.done,
+        total: stats.total,
+        pending: false,
+        sentAt: new Date().toISOString()
+      };
+      writeSent();
+      if (state.blockIndex === blockIndex) {
+        updateSendBox(blockIndex);
+        updateSummary(blockIndex);
+      }
+    }).catch(function (err) {
+      if (err && (err.code === 'AUTH_REQUIRED' || err.code === 'TOKEN_EXPIRED')) {
+        delete state.sent[blockIndex];
+        writeSent();
+        if (state.blockIndex === blockIndex) updateSendBox(blockIndex);
+        alert('Сессия истекла. Войдите заново, чтобы отправить результат.');
+        return;
+      }
+      // saveResult уже положил результат в очередь — он уйдёт при подключении.
+      state.sent[blockIndex] = {
+        score: stats.correct,
+        done: stats.done,
+        total: stats.total,
+        pending: false,
+        queued: true
+      };
+      writeSent();
+      if (state.blockIndex === blockIndex) {
+        updateSendBox(blockIndex);
+        updateSummary(blockIndex);
+      }
     });
   }
 
