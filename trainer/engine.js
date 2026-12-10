@@ -12,6 +12,7 @@
   var student = window.__student || (window.Account && Account.currentStudent()) || null;
   var params = new URLSearchParams(window.location.search);
   var page = document.body.dataset.page;
+  var DATA_VERSION = '20261210a';
 
   function isTeacher() {
     try {
@@ -89,7 +90,8 @@
   function lessonFile(examId, num) {
     var n = String(num);
     if (n.length < 2) n = '0' + n;
-    return 'data/' + examId + '/' + n + '.js';
+    // Версия данных: сбрасывает старый кэш браузера после обновления уроков.
+    return 'data/' + examId + '/' + n + '.js?v=' + DATA_VERSION;
   }
 
   function setTitle(text) {
@@ -619,9 +621,13 @@
 
     var hint = document.createElement('p');
     hint.className = 'block-hint';
-    hint.textContent = showAnswers()
-      ? 'Задачи идут от простой к сложной. Введите ответ и нажмите «Проверить». Если не получается — откройте подсказку или разбор.'
-      : 'Задачи идут от простой к сложной. Введите ответ и нажмите «Проверить». После проверки будет показано, верно или нет.';
+    var lead = 'Задачи идут от простой к сложной. ';
+    if (/базов/i.test(block.title)) lead = 'Базовый уровень. ';
+    else if (/средн/i.test(block.title)) lead = 'Средний уровень. ';
+    else if (/сложн/i.test(block.title)) lead = 'Сложный уровень. ';
+    hint.textContent = lead + (showAnswers()
+      ? 'Введите ответ и нажмите «Проверить». Если не получается — откройте подсказку или разбор.'
+      : 'Введите ответ и нажмите «Проверить». После проверки будет показано, верно или нет.');
     panel.appendChild(hint);
 
     blockTasks(block).forEach(function (task, index) {
@@ -638,7 +644,13 @@
     updateSummary(blockIndex);
   }
 
-  function difficulty(index) {
+  function difficulty(index, block) {
+    // Блоки ЕГЭ собраны по уровням — показываем уровень блока,
+    // а не порядковый номер задачи внутри блока.
+    var title = String(block && block.title || '').toLowerCase();
+    if (title.indexOf('базов') !== -1) return { level: 1, label: 'базовый уровень' };
+    if (title.indexOf('средн') !== -1) return { level: 2, label: 'средний уровень' };
+    if (title.indexOf('сложн') !== -1) return { level: 3, label: 'сложный уровень' };
     if (index < 3) return { level: 1, label: 'разминка' };
     if (index < 7) return { level: 2, label: 'средний уровень' };
     return { level: 3, label: 'сложный уровень' };
@@ -646,7 +658,7 @@
 
   function buildTaskCard(blockIndex, block, task, index) {
     var taskId = task.id || ('t' + (index + 1));
-    var diff = difficulty(index);
+    var diff = difficulty(index, block);
     var saved = getTaskState(blockIndex, taskId);
 
     var card = document.createElement('div');

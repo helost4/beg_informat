@@ -132,8 +132,12 @@ catalog.order.forEach(function (examId) {
         let m;
         while ((m = imgRe.exec(task.q)) !== null) {
           const src = m[1];
+          // data: — встроенная картинка из условия КЕГЭ;
+          // kompege.ru и kpolyakov.spb.ru — штатные источники условий.
+          if (src.startsWith('data:') ||
+              /^https:\/\/(kompege\.ru|kpolyakov\.spb\.ru)\//.test(src)) continue;
           if (!/^img\//.test(src)) {
-            warn(at + ': внешняя или нестандартная картинка ' + src);
+            warn(at + ': внешняя или нестандартная картинка ' + src.slice(0, 120));
             continue;
           }
           if (!fs.existsSync(path.join(ROOT, 'trainer', src))) {
