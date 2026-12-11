@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Логические функции и логические уравнения — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .logic-table {
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: .9rem;
+    width: auto;
+    max-width: 100%;
+  }
+  .logic-table th, .logic-table td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    text-align: center;
+    min-width: 34px;
+  }
+  .logic-table th { background: #f1f5f9; color: #1e293b; font-weight: 700; }
+  .logic-table tr:nth-child(even) td { background: #f8fafc; }
+  .q { overflow-x: auto; }
+  .q .logic-table { font-weight: 400; }
+
+  /* В тесте все задания равнозначны: по 1 баллу, без деления на сложность */
+  #tasks .task .badge { display: none; }
+
+  .logic-callout {
+    background: #eff6ff;
+    border-left: 4px solid #3b82f6;
+    padding: 12px 14px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    color: #1e3a8a;
+    line-height: 1.5;
+  }
+  .logic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .logic-card {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .logic-card h4 { margin: 0 0 8px; color: #1e293b; font-size: .98rem; }
+  .logic-card p { margin: 6px 0; font-size: .9rem; line-height: 1.45; }
+
+  .formula-line {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.08rem;
+    text-align: center;
+    background: #f8fafc;
+    padding: 8px 10px;
+    border-radius: 8px;
+    overflow-x: auto;
+    margin: 10px 0;
+  }
+  .formula {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.03rem;
+  }
+
+  .table-laws {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+    font-size: .9rem;
+  }
+  .table-laws th, .table-laws td {
+    border: 1px solid #cbd5e1;
+    padding: 8px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  .table-laws th { background: #f1f5f9; }
+  .table-laws td:first-child { white-space: nowrap; font-weight: 600; color: #334155; }
+  .table-laws code, .formula-line code { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1rem; }
+
+  .step-list { margin: 8px 0 0; padding-left: 22px; line-height: 1.7; color: #334155; }
+  .step-list code { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1rem; }
+
+  .simplify-lab { display: grid; gap: 12px; margin-top: 12px; }
+  .simplify-row {
+    background: #fff;
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .simplify-row .expr {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-size: 1.08rem;
+    color: #1e293b;
+    margin-bottom: 8px;
+  }
+  .simplify-row select {
+    width: 100%;
+    max-width: 320px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #93c5fd;
+    font-size: .95rem;
+  }
+  .simplify-row .lab-res { margin-top: 8px; font-weight: 600; min-height: 1.4em; }
+  .simplify-row .lab-res.ok { color: #16a34a; }
+  .simplify-row .lab-res.bad { color: #dc2626; }
+
+  @media (max-width: 640px) {
+    .logic-table { font-size: .8rem; }
+    .logic-table th, .logic-table td { padding: 5px 6px; min-width: 28px; }
+    .table-laws td:first-child { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bubble-field" aria-hidden="true">
+  <span class="bubble" style="top:10%; left:5%;  animation-delay:0s;">≡</span>
+  <span class="bubble" style="top:24%; left:90%; animation-delay:1s;">→</span>
+  <span class="bubble" style="top:58%; left:8%;  animation-delay:2s;">∧</span>
+  <span class="bubble" style="top:78%; left:85%; animation-delay:1.5s;">∨</span>
+  <span class="bubble" style="top:42%; left:48%; animation-delay:.5s;">x₁…xₙ</span>
+  <span class="bubble" style="top:90%; left:45%; animation-delay:2.5s;">🧩</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🧩</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Решатель</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер уравнений</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+
+    <div class="card" style="margin-top:20px; background:#eff6ff;">
+      <h3>🧪 Мини-тренажёр: сколько решений у уравнения?</h3>
+      <p class="muted">Выберите число наборов переменных, при которых равенство истинно. Проверка происходит сразу.</p>
+      <div class="simplify-lab" id="equationLab"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта</h2>
+    <p class="muted" style="margin:-8px 0 14px">Кликните по узлу, чтобы раскрыть/свернуть ветвь</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО подставлено из вашего входа и будет отправлено в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения · за каждое задание — 1 балл</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Задания для отработки навыков решения логических уравнений и их систем.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>УМК К.Ю. Полякова · Интерактивный урок (10 класс)</footer>
+</div>
+
+<script>
+/* ============================================================
+   ДАННЫЕ УРОКА
+   ============================================================ */
+const LESSON_DATA = {
+  "title": "Логические функции и логические уравнения",
+  "subtitle": "10 класс · УМК Полякова К.Ю. · Логика · уравнения и системы",
+  "className": "10 класс",
+  "gameLevels": [
+    { "name": "🥉 Новичок", "threshold": 0, "badge": "badgeBronze" },
+    { "name": "🥈 Решатель", "threshold": 40, "badge": "badgeSilver" },
+    { "name": "🥇 Мастер уравнений", "threshold": 75, "badge": "badgeGold" }
+  ],
+  "goal": "Понять, что такое логическая функция и логическое уравнение, и научиться находить решения и считать их количество для уравнений и систем — в том числе в задачах формата ЕГЭ №23.",
+  "tasks": [
+    "Вспомнить, как задаётся логическая функция: формулой и таблицей истинности.",
+    "Понять, что решение логического уравнения — это набор значений переменных.",
+    "Освоить основные методы: подстановку, перебор, битовые цепочки и дерево решений.",
+    "Научиться решать системы логических уравнений и считать число их решений.",
+    "Разобрать типовые приёмы задач Полякова: импликации, эквивалентности и независимые группы переменных."
+  ],
+  "theory": [
+    {
+      "title": "🧩 Что такое логическая функция",
+      "image": "🧩 x₁…xₙ → F",
+      "body": "<p><b>Логическая функция</b> — это правило, которое каждому набору значений логических переменных <span class=\"formula\">x₁, x₂, …, xₙ</span> ставит в соответствие значение <b>0</b> или <b>1</b>.</p>\n        <p class=\"formula-line\">F(x₁, x₂, …, xₙ) ∈ {0, 1}</p>\n        <p>Переменные могут принимать только два значения, поэтому число различных наборов равно <b>2ⁿ</b>:</p>\n        <div class=\"logic-grid\">\n          <div class=\"logic-card\"><h4>2 переменные</h4><p class=\"formula-line\">2² = 4 набора</p></div>\n          <div class=\"logic-card\"><h4>3 переменные</h4><p class=\"formula-line\">2³ = 8 наборов</p></div>\n          <div class=\"logic-card\"><h4>4 переменные</h4><p class=\"formula-line\">2⁴ = 16 наборов</p></div>\n        </div>\n        <div class=\"logic-callout\">💡 Функцию можно задать по-разному, но у одной и той же функции таблица истинности всегда одна. Именно таблица — «паспорт» функции.</div>"
+    },
+    {
+      "title": "🗺️ Способы задания функции",
+      "image": "📋 🔣 🧾",
+      "body": "<p>Одну и ту же логическую функцию записывают несколькими способами.</p>\n        <table class=\"table-laws\">\n          <tr><th>Способ</th><th>Как выглядит</th><th>Когда удобен</th></tr>\n          <tr><td>Формула</td><td><code>F = (A ∧ B) ∨ ¬C</code></td><td>компактно, удобно преобразовывать</td></tr>\n          <tr><td>Таблица истинности</td><td>столбцы A, B, C и столбец F</td><td>наглядно, легко проверить</td></tr>\n          <tr><td>Совершенная ДНФ</td><td>дизъюнкция конъюнкций для строк с F = 1</td><td>когда функция задана таблицей</td></tr>\n        </table>\n        <p>Пример таблицы для функции <span class=\"formula\">F = A → B</span>:</p>\n        <table class=\"logic-table\">\n          <tr><th>A</th><th>B</th><th>A → B</th></tr>\n          <tr><td>0</td><td>0</td><td>1</td></tr>\n          <tr><td>0</td><td>1</td><td>1</td></tr>\n          <tr><td>1</td><td>0</td><td>0</td></tr>\n          <tr><td>1</td><td>1</td><td>1</td></tr>\n        </table>\n        <div class=\"logic-callout\">🎯 Если в формуле есть только ∧, ∨, ¬, → и ≡, её значение на конкретном наборе всегда можно вычислить по приоритетам операций.</div>"
+    },
+    {
+      "title": "⚖️ Логическое уравнение и его решения",
+      "image": "⚖️ F = 1",
+      "body": "<p><b>Логическое уравнение</b> — это равенство двух логических выражений, в котором нужно найти значения переменных, обращающие его в истину.</p>\n        <p class=\"formula-line\">F(x₁, …, xₙ) = 1 &nbsp;или&nbsp; F(x₁, …, xₙ) = 0</p>\n        <p><b>Решением</b> называют набор значений переменных, при котором равенство выполняется. Например, у уравнения <span class=\"formula\">A → B = 1</span> три решения:</p>\n        <p class=\"formula-line\">(A, B) = (0, 0), (0, 1), (1, 1)</p>\n        <p>Набор <span class=\"formula\">(1, 0)</span> не подходит: <span class=\"formula\">1 → 0 = 0</span>.</p>\n        <div class=\"logic-grid\">\n          <div class=\"logic-card\"><h4>Уравнение F = 1</h4><p>Ищем наборы, где функция равна единице.</p></div>\n          <div class=\"logic-card\"><h4>Уравнение F = 0</h4><p>Ищем наборы, где функция равна нулю.</p></div>\n        </div>\n        <div class=\"logic-callout\">⚠️ «Решить уравнение» — значит найти <b>все</b> подходящие наборы. Если в задаче просят «сколько решений», считаем именно количество различных наборов.</div>"
+    },
+    {
+      "title": "🔗 Системы логических уравнений",
+      "image": "🔗 ∧ ∧",
+      "body": "<p><b>Система логических уравнений</b> — это несколько уравнений, которые должны выполняться <b>одновременно</b>. Её можно записать одной формулой через конъюнкцию:</p>\n        <p class=\"formula-line\">(F₁ = 1) ∧ (F₂ = 1) ∧ … ∧ (Fₖ = 1)</p>\n        <p>Решение системы — набор переменных, который подходит <b>каждому</b> уравнению.</p>\n        <p>Пример. Система</p>\n        <p class=\"formula-line\">A → B = 1, &nbsp; B → C = 1</p>\n        <p>имеет четыре решения:</p>\n        <table class=\"logic-table\">\n          <tr><th>A</th><th>B</th><th>C</th></tr>\n          <tr><td>0</td><td>0</td><td>0</td></tr>\n          <tr><td>0</td><td>0</td><td>1</td></tr>\n          <tr><td>0</td><td>1</td><td>1</td></tr>\n          <tr><td>1</td><td>1</td><td>1</td></tr>\n        </table>\n        <div class=\"logic-callout\">💡 Если уравнения системы связывают разные переменные, удобно решать их по цепочке: из первого уравнения находим допустимые пары, из второго — продолжаем цепочку.</div>"
+    },
+    {
+      "title": "🪜 Методы решения уравнений и систем",
+      "image": "🪜 🔁 🌳",
+      "body": "<p>В задачах Полякова и ЕГЭ чаще всего работают четыре подхода.</p>\n        <div class=\"logic-grid\">\n          <div class=\"logic-card\">\n            <h4>1. Подстановка</h4>\n            <p>Из простого уравнения выражаем переменную и подставляем в остальные. Хорошо работает в коротких системах.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>2. Перебор / таблица</h4>\n            <p>Если переменных мало (2–4), просто перебираем все <span class=\"formula\">2ⁿ</span> наборов и отмечаем подходящие.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>3. Битовые цепочки</h4>\n            <p>Для цепочек импликаций <span class=\"formula\">x₁ → x₂, x₂ → x₃, …</span> решение — неубывающая последовательность нулей и единиц.</p>\n          </div>\n          <div class=\"logic-card\">\n            <h4>4. Дерево решений</h4>\n            <p>Рисуем варианты значений переменных по уровням. Ветви, где уравнение нарушено, отсекаем, а листья считаем.</p>\n          </div>\n        </div>\n        <p>Часто помогает <b>упростить уравнения</b>: заменить импликацию <span class=\"formula\">A → B = ¬A ∨ B</span>, применить де Моргана и законы поглощения.</p>\n        <div class=\"logic-callout\">🎯 Главная идея: сложную систему почти всегда можно свести к нескольким независимым «кускам», а затем перемножить число их решений.</div>"
+    },
+    {
+      "title": "🔢 Как считать число решений",
+      "image": "🔢 × +",
+      "body": "<p>Когда не нужно выписывать сами решения, а нужно только их количество, работают короткие правила.</p>\n        <ul class=\"step-list\">\n          <li><b>Независимые группы переменных.</b> Если система распадается на части, не связанные общими переменными, число решений перемножается: <span class=\"formula\">N = N₁ · N₂ · …</span></li>\n          <li><b>Цепочка импликаций.</b> Для <span class=\"formula\">x₁ → x₂ → … → xₙ</span> (все равны 1) решений <span class=\"formula\">n + 1</span>: последовательность нулей, затем единиц.</li>\n          <li><b>Эквивалентности.</b> Условия <span class=\"formula\">x₁ ≡ x₂ ≡ … ≡ xₙ</span> дают ровно <b>2</b> решения: все нули или все единицы.</li>\n          <li><b>Свободная переменная.</b> Если переменная не входит в уравнение, она удваивает число решений: <span class=\"formula\">N · 2</span>.</li>\n          <li><b>Полный перебор.</b> Для 2–4 переменных число наборов мало — таблица или дерево надёжнее любой эвристики.</li>\n        </ul>\n        <div class=\"logic-callout\">💡 Проверка на маленьком примере: уравнение <span class=\"formula\">A ∨ B ∨ C = 1</span> не выполняется только на наборе (0, 0, 0). Значит, решений <span class=\"formula\">8 − 1 = 7</span>.</div>"
+    },
+    {
+      "title": "🎯 Задачи Полякова и ЕГЭ №23",
+      "image": "🎯 📝 ✅",
+      "body": "<p>В задачах этого типа обычно дана система уравнений с переменными <span class=\"formula\">x₁, x₂, …, xₙ</span> и спрашивают: <b>«Сколько существует различных наборов, при которых система истинна?»</b></p>\n        <ol class=\"step-list\">\n          <li><b>Прочитайте структуру.</b> Найдите повторяющийся шаблон: пары переменных, цепочки импликаций, блоки эквивалентностей.</li>\n          <li><b>Решите первый блок.</b> Посчитайте, сколько вариантов даёт первая связка переменных.</li>\n          <li><b>Найдите переход.</b> Определите, сколько вариантов продолжения допускает следующий блок при каждом варианте предыдущего.</li>\n          <li><b>Сложите или перемножьте.</b> Ветви, идущие от одного состояния, складываются; независимые группы — перемножаются.</li>\n          <li><b>Проверьте на малом n.</b> Решите систему для 2–3 переменных перебором и сравните с общей формулой.</li>\n        </ol>\n        <div class=\"logic-callout\">🧠 Для цепочки <span class=\"formula\">(x₁ → x₂) ∧ (x₂ → x₃) ∧ (x₃ → x₄) = 1</span> ответ равен 5: подходят наборы 0000, 0001, 0011, 0111, 1111.</div>"
+    }
+  ],
+  "mindmap": {
+    "center": "Логические функции и уравнения",
+    "branches": [
+      {
+        "text": "Функция",
+        "color": "#3b82f6",
+        "children": [
+          "F(x₁…xₙ) ∈ {0,1}",
+          "2ⁿ наборов",
+          "Таблица истинности",
+          "Формула",
+          "СДНФ"
+        ]
+      },
+      {
+        "text": "Уравнение",
+        "color": "#ec4899",
+        "children": [
+          "F = 1 или F = 0",
+          "Решение — набор",
+          "Все решения",
+          "Число решений"
+        ]
+      },
+      {
+        "text": "Система",
+        "color": "#22c55e",
+        "children": [
+          "Все уравнения сразу",
+          "Конъюнкция условий",
+          "Общее решение",
+          "Подстановка"
+        ]
+      },
+      {
+        "text": "Методы",
+        "color": "#f59e0b",
+        "children": [
+          "Перебор",
+          "Битовые цепочки",
+          "Дерево решений",
+          "Законы логики"
+        ]
+      },
+      {
+        "text": "Подсчёт",
+        "color": "#8b5cf6",
+        "children": [
+          "Независимые группы ×",
+          "Импликации: n + 1",
+          "Эквивалентность: 2",
+          "Свободная переменная ×2"
+        ]
+      }
+    ]
+  },
+  "solutions": [
+    {
+      "title": "Задача 1. Значение логической функции",
+      "task": "<p>Дана функция <span class=\"formula\">F = (A ∧ B) ∨ ¬C</span>. Найдите <span class=\"formula\">F</span> при <span class=\"formula\">A = 1</span>, <span class=\"formula\">B = 0</span>, <span class=\"formula\">C = 1</span>.</p>",
+      "template": [
+        "1. Подставляем значения: A = 1, B = 0, C = 1.",
+        "2. Считаем конъюнкцию: A ∧ B = 1 ∧ 0 = 0.",
+        "3. Считаем отрицание: ¬C = ¬1 = 0.",
+        "4. Дизъюнкция: F = 0 ∨ 0 = 0."
+      ],
+      "answer": "F = 0",
+      "hint": "Сначала выполняются отрицания и конъюнкции, затем дизъюнкции."
+    },
+    {
+      "title": "Задача 2. Сколько решений у уравнения",
+      "task": "<p>Сколько существует наборов <span class=\"formula\">(A, B)</span>, при которых уравнение <span class=\"formula\">A → B = 1</span> истинно?</p>",
+      "template": [
+        "1. Импликация ложна только в одном случае: 1 → 0.",
+        "2. Значит, набор (1, 0) не подходит.",
+        "3. Остальные наборы: (0, 0), (0, 1), (1, 1) — подходят.",
+        "4. Всего 4 набора, один отбросили: 4 − 1 = 3."
+      ],
+      "answer": "3 решения",
+      "hint": "Импликация ложна ровно тогда, когда посылка истинна, а следствие ложно."
+    },
+    {
+      "title": "Задача 3. Система из двух импликаций",
+      "task": "<p>Сколько решений имеет система <span class=\"formula\">A → B = 1</span>, <span class=\"formula\">B → C = 1</span>?</p>",
+      "template": [
+        "1. Из A → B = 1 следует: если A = 1, то и B = 1. Пара (1, 0) запрещена.",
+        "2. Из B → C = 1 следует: если B = 1, то и C = 1. Пара (1, 0) запрещена.",
+        "3. Перебираем A и B: (0, 0) — C любой (2 варианта); (0, 1) — C = 1; (1, 1) — C = 1.",
+        "4. Итого: 2 + 1 + 1 = 4 решения."
+      ],
+      "answer": "4 решения",
+      "hint": "Идите по цепочке слева направо: каждая единица «тянет» за собой следующую."
+    },
+    {
+      "title": "Задача 4. Цепочка импликаций (метод Полякова)",
+      "task": "<p>Сколько решений имеет система <span class=\"formula\">x₁ → x₂ = 1</span>, <span class=\"formula\">x₂ → x₃ = 1</span>, <span class=\"formula\">x₃ → x₄ = 1</span>?</p>",
+      "template": [
+        "1. Условие xᵢ → xᵢ₊₁ = 1 запрещает переход «1 → 0».",
+        "2. Значит, в последовательности x₁x₂x₃x₄ не может быть единицы, после которой стоит ноль.",
+        "3. Подходят только последовательности вида 00…011…1: сначала нули, потом единицы.",
+        "4. Таких последовательностей для 4 переменных ровно 5: 0000, 0001, 0011, 0111, 1111."
+      ],
+      "answer": "5 решений",
+      "hint": "Для цепочки из n импликаций ответ равен n + 1."
+    },
+    {
+      "title": "Задача 5. Эквивалентности и свободная переменная",
+      "task": "<p>Сколько решений имеет система <span class=\"formula\">x₁ ≡ x₂ = 1</span>, <span class=\"formula\">x₂ ≡ x₃ = 1</span>, <span class=\"formula\">x₄ = 0</span>?</p>",
+      "template": [
+        "1. Эквивалентность истинна, когда значения совпадают.",
+        "2. Из x₁ ≡ x₂ и x₂ ≡ x₃ следует x₁ = x₂ = x₃.",
+        "3. Для трёх одинаковых переменных есть 2 варианта: 000 и 111.",
+        "4. Переменная x₄ жёстко равна 0 — один вариант.",
+        "5. Независимые группы перемножаются: 2 · 1 = 2 решения."
+      ],
+      "answer": "2 решения",
+      "hint": "Эквивалентности «склеивают» переменные: они могут быть только все нулями или все единицами."
+    }
+  ],
+  "variants": {
+    "A": [
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Дана логическая функция <span class=\"formula\">F = (A ∧ B) ∨ ¬C</span>. Чему равно <span class=\"formula\">F</span> при <span class=\"formula\">A = 1</span>, <span class=\"formula\">B = 0</span>, <span class=\"formula\">C = 1</span>?</p>",
+        "options": ["0", "1", "C", "¬C"],
+        "answer": 0,
+        "exp": "A ∧ B = 1 ∧ 0 = 0; ¬C = ¬1 = 0; F = 0 ∨ 0 = 0."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько существует наборов <span class=\"formula\">(A, B)</span>, при которых истинно выражение <span class=\"formula\">A → B</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 2,
+        "exp": "Импликация ложна только при A = 1, B = 0. Остальные 3 набора из 4 подходят."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение A ∧ B = 1? (В ответе укажите число.)",
+        "answer": "1",
+        "exp": "Конъюнкция равна 1 только при A = 1 и B = 1, поэтому решение одно."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Какое условие равносильно системе <span class=\"formula\">A ∨ B = 1</span>, <span class=\"formula\">¬A ∨ B = 1</span>?</p>",
+        "options": ["B = 1", "A = 1", "A = 0", "B = 0"],
+        "answer": 0,
+        "exp": "Подходят наборы (0, 1) и (1, 1) — в обоих B = 1. При B = 1 оба уравнения истинны при любом A."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет уравнение <span class=\"formula\">(A → B) ∧ (B → A) = 1</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 1,
+        "exp": "Произведение импликаций истинно только при A = B, то есть на наборах (0, 0) и (1, 1). Всего 2 решения."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет система: A → B = 1, B → C = 1? (В ответе укажите число.)",
+        "answer": "4",
+        "exp": "Подходят наборы (A,B,C): (0,0,0), (0,0,1), (0,1,1), (1,1,1) — всего 4."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Для какого из значений X выражение <span class=\"formula\">(X &gt; 2) → (X &gt; 5)</span> ложно?</p>",
+        "options": ["1", "3", "6", "7"],
+        "answer": 1,
+        "exp": "Импликация ложна, когда X &gt; 2 истинно, а X &gt; 5 ложно: при X = 3. Для X = 6 и X = 7 обе части истинны, для X = 1 посылка ложна."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Какое выражение равносильно <span class=\"formula\">¬(A → B)</span>?</p>",
+        "options": ["A ∧ ¬B", "¬A ∧ B", "A ∨ B", "¬A ∨ ¬B"],
+        "answer": 0,
+        "exp": "¬(A → B) = ¬(¬A ∨ B) = A ∧ ¬B по закону де Моргана."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение A ∨ B ∨ C = 1? (В ответе укажите число.)",
+        "answer": "7",
+        "exp": "Всего 2³ = 8 наборов. Равенство нарушается только на (0, 0, 0), поэтому решений 8 − 1 = 7."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет система <span class=\"formula\">A → B = 1</span>, <span class=\"formula\">B → C = 1</span>, <span class=\"formula\">C → A = 1</span>?</p>",
+        "options": ["0", "1", "2", "3"],
+        "answer": 2,
+        "exp": "Все три импликации вместе требуют A = B = C. Подходят только (0, 0, 0) и (1, 1, 1) — 2 решения."
+      }
+    ],
+    "B": [
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Дана логическая функция <span class=\"formula\">F = (A ∨ B) ∧ ¬C</span>. Чему равно <span class=\"formula\">F</span> при <span class=\"formula\">A = 0</span>, <span class=\"formula\">B = 1</span>, <span class=\"formula\">C = 0</span>?</p>",
+        "options": ["0", "1", "C", "¬C"],
+        "answer": 1,
+        "exp": "A ∨ B = 0 ∨ 1 = 1; ¬C = ¬0 = 1; F = 1 ∧ 1 = 1."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько существует наборов <span class=\"formula\">(A, B)</span>, при которых выражение <span class=\"formula\">A ∨ B</span> ложно?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 0,
+        "exp": "Дизъюнкция ложна только при A = 0 и B = 0 — это один набор."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение A ≡ B = 1? (В ответе укажите число.)",
+        "answer": "2",
+        "exp": "Эквивалентность истинна при равных значениях: (0, 0) и (1, 1) — 2 решения."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Система уравнений: <span class=\"formula\">A ∧ B = 0</span>, <span class=\"formula\">A ∨ B = 1</span>. Какое условие равносильно этой системе?</p>",
+        "options": ["A ≠ B", "A = B", "A = 1", "B = 1"],
+        "answer": 0,
+        "exp": "Первое уравнение запрещает A = B = 1, второе — A = B = 0. Остаются (0, 1) и (1, 0), то есть A ≠ B."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет уравнение <span class=\"formula\">(A → B) ∨ (B → A) = 1</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 3,
+        "exp": "Если хотя бы одна импликация истинна, дизъюнкция истинна. Обе импликации одновременно ложны быть не могут, поэтому подходят все 4 набора."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение (A ∨ B) ∧ (¬A ∨ B) = 1? (В ответе укажите число.)",
+        "answer": "2",
+        "exp": "Выражение упрощается: (A ∨ B) ∧ (¬A ∨ B) = B. Значит, B = 1, а A может быть любым — 2 решения."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Для какого из значений X выражение <span class=\"formula\">(X &lt; 4) → (X &lt; 2)</span> ложно?</p>",
+        "options": ["1", "2", "4", "5"],
+        "answer": 1,
+        "exp": "Импликация ложна, когда X &lt; 4 истинно, а X &lt; 2 ложно, то есть при 2 ≤ X &lt; 4. Из вариантов подходит только X = 2."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Какое выражение равносильно <span class=\"formula\">¬(A ∨ B)</span>?</p>",
+        "options": ["¬A ∧ ¬B", "¬A ∨ ¬B", "A ∧ B", "A ∨ B"],
+        "answer": 0,
+        "exp": "По закону де Моргана отрицание дизъюнкции равно конъюнкции отрицаний: ¬(A ∨ B) = ¬A ∧ ¬B."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение A ∧ B ∧ C = 0? (В ответе укажите число.)",
+        "answer": "7",
+        "exp": "Всего 8 наборов. Конъюнкция равна 1 только на (1, 1, 1), поэтому решений 8 − 1 = 7."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет система <span class=\"formula\">(A → B) ∧ (B → A) = 1</span>, <span class=\"formula\">C = 0</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 1,
+        "exp": "Первое уравнение означает A = B (2 варианта), а C жёстко равно 0. Итого 2 · 1 = 2 решения."
+      }
+    ],
+    "C": [
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Дана логическая функция <span class=\"formula\">F = ¬(A ∧ B) ∨ C</span>. Чему равно <span class=\"formula\">F</span> при <span class=\"formula\">A = 1</span>, <span class=\"formula\">B = 1</span>, <span class=\"formula\">C = 0</span>?</p>",
+        "options": ["0", "1", "C", "¬C"],
+        "answer": 0,
+        "exp": "A ∧ B = 1 ∧ 1 = 1; ¬(1) = 0; F = 0 ∨ 0 = 0."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько существует наборов <span class=\"formula\">(A, B)</span>, при которых выражение <span class=\"formula\">A → B</span> ложно?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 0,
+        "exp": "Импликация ложна только при A = 1 и B = 0 — это ровно один набор."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение (A ∨ B) → (A ∧ B) = 1? (В ответе укажите число.)",
+        "answer": "2",
+        "exp": "Выражение истинно, когда A и B совпадают: (0, 0) и (1, 1) — 2 решения."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Известно, что <span class=\"formula\">A → B = 1</span> и <span class=\"formula\">A = 1</span>. Чему равно <span class=\"formula\">B</span>?</p>",
+        "options": ["0", "1", "может быть любым", "решений нет"],
+        "answer": 1,
+        "exp": "При A = 1 импликация истинна только если B = 1: набор (1, 0) запрещён."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет уравнение <span class=\"formula\">(A → B) ∨ (¬A → B) = 1</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 3,
+        "exp": "Упростим: (¬A ∨ B) ∨ (A ∨ B) = 1 при любых A и B. Подходят все 4 набора."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет система: A → B = 1, B → C = 1, A = 1? (В ответе укажите число.)",
+        "answer": "1",
+        "exp": "Из A = 1 и A → B следует B = 1; из B = 1 и B → C следует C = 1. Единственное решение (1, 1, 1)."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Для какого из значений X выражение <span class=\"formula\">((X &gt; 3) ∧ (X &lt; 8)) → (X &lt; 5)</span> ложно?</p>",
+        "options": ["4", "5", "8", "9"],
+        "answer": 1,
+        "exp": "При X = 5 посылка 5 &gt; 3 и 5 &lt; 8 истинна, а следствие 5 &lt; 5 ложно. Для X = 4 следствие истинно, для X = 8 и 9 ложна посылка."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Какое выражение равносильно <span class=\"formula\">A → B</span>?</p>",
+        "options": ["¬A ∨ B", "A ∨ ¬B", "¬A ∧ B", "A ∧ B"],
+        "answer": 0,
+        "exp": "Импликация выражается через дизъюнкцию: A → B = ¬A ∨ B."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "text",
+        "q": "Сколько решений имеет уравнение (A ∨ B) ∧ C = 1? (В ответе укажите число.)",
+        "answer": "3",
+        "exp": "Нужно C = 1 и A ∨ B = 1. Пары (A, B): (0, 1), (1, 0), (1, 1) — всего 3 решения."
+      },
+      {
+        "level": "easy",
+        "weight": 1,
+        "type": "choice",
+        "q": "<p>Сколько решений имеет уравнение <span class=\"formula\">(A ≡ B) ∧ (B ≡ C) = 1</span>?</p>",
+        "options": ["1", "2", "3", "4"],
+        "answer": 1,
+        "exp": "Обе эквивалентности вместе требуют A = B = C. Подходят только (0, 0, 0) и (1, 1, 1) — 2 решения."
+      }
+    ]
+  },
+  "homework": [
+    {
+      "type": "text",
+      "q": "Сколько решений имеет уравнение A ∨ B = 1? (В ответе укажите число.)",
+      "answer": "3",
+      "exp": "Дизъюнкция ложна только при (0, 0), поэтому из 4 наборов подходят 3."
+    },
+    {
+      "type": "choice",
+      "q": "Какое выражение равносильно ¬(A ∧ B)?",
+      "options": ["¬A ∨ ¬B", "¬A ∧ ¬B", "A ∨ B", "A ∧ B"],
+      "answer": 0,
+      "exp": "По закону де Моргана ¬(A ∧ B) = ¬A ∨ ¬B."
+    },
+    {
+      "type": "text",
+      "q": "Сколько решений имеет уравнение A → B = 0? (В ответе укажите число.)",
+      "answer": "1",
+      "exp": "Импликация ложна только при A = 1, B = 0 — одно решение."
+    },
+    {
+      "type": "choice",
+      "q": "Какое выражение равносильно A → B?",
+      "options": ["¬A ∨ B", "A ∨ ¬B", "¬A ∧ B", "A ∧ B"],
+      "answer": 0,
+      "exp": "Импликация раскрывается так: A → B = ¬A ∨ B."
+    },
+    {
+      "type": "text",
+      "q": "Сколько решений имеет система: A → B = 1, B → A = 1? (В ответе укажите число.)",
+      "answer": "2",
+      "exp": "Система означает A = B. Подходят (0, 0) и (1, 1) — 2 решения."
+    },
+    {
+      "type": "choice",
+      "q": "Сколько решений имеет уравнение A ∨ B ∨ C = 1?",
+      "options": ["5", "6", "7", "8"],
+      "answer": 2,
+      "exp": "Не подходит только набор (0, 0, 0), значит решений 8 − 1 = 7."
+    }
+  ]
+};
+
+</script>
+
+<script>
+/* ============================================================
+   МИНИ-ТРЕНАЖЁР: ПОДСЧЁТ ЧИСЛА РЕШЕНИЙ (ДЛЯ ЭТОГО УРОКА)
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function () {
+  const box = document.getElementById('equationLab');
+  if (!box) return;
+
+  const items = [
+    {
+      expr: 'A → B = 1',
+      options: ['1', '2', '3', '4'],
+      correct: '3',
+      exp: 'Ложен только набор (1, 0), поэтому решений 3 из 4.'
+    },
+    {
+      expr: 'A ≡ B = 1',
+      options: ['1', '2', '3', '4'],
+      correct: '2',
+      exp: 'Равенство истинно при A = B: (0, 0) и (1, 1).'
+    },
+    {
+      expr: 'A ∧ B = 0',
+      options: ['1', '2', '3', '4'],
+      correct: '3',
+      exp: 'Не подходит только набор (1, 1), значит решений 3.'
+    },
+    {
+      expr: 'A ∨ B ∨ C = 1',
+      options: ['5', '6', '7', '8'],
+      correct: '7',
+      exp: 'Не подходит только (0, 0, 0), значит 8 − 1 = 7.'
+    },
+    {
+      expr: '(A → B) ∧ (B → C) = 1',
+      options: ['3', '4', '5', '6'],
+      correct: '4',
+      exp: 'Подходят (0,0,0), (0,0,1), (0,1,1), (1,1,1) — 4 решения.'
+    }
+  ];
+
+  box.innerHTML = items.map(function (item, i) {
+    const options = item.options.map(function (o) {
+      return '<option value="' + o + '">' + o + '</option>';
+    }).join('');
+    return '<div class="simplify-row">' +
+      '<div class="expr">' + (i + 1) + '. Сколько решений у ' + item.expr + '?</div>' +
+      '<select id="eq' + i + '" aria-label="Выберите число решений">' +
+      '<option value="">— выберите ответ —</option>' + options +
+      '</select><div class="lab-res" id="eqRes' + i + '"></div></div>';
+  }).join('');
+
+  items.forEach(function (item, i) {
+    const sel = document.getElementById('eq' + i);
+    const res = document.getElementById('eqRes' + i);
+    sel.addEventListener('change', function () {
+      if (!sel.value) {
+        res.textContent = '';
+        res.className = 'lab-res';
+        return;
+      }
+      if (sel.value === item.correct) {
+        res.textContent = '✅ Верно. ' + item.exp;
+        res.className = 'lab-res ok';
+      } else {
+        res.textContent = '❌ Пока нет. Подсказка: ' + item.exp;
+        res.className = 'lab-res bad';
+      }
+    });
+  });
+});
+</script>
+
+<script src="../shared/account.js?v=20261209a"></script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+
+</body>
+</html>
