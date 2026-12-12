@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическая работа № 9 «Создаём словесные модели» — 6 класс, работа в паре</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .practice-wrap{max-width:960px;margin:0 auto;padding:44px 20px 64px;}
+
+  .practice-header{
+    background:linear-gradient(135deg,#eff6ff,#f5f3ff,#fdf2f8);
+    border-radius:22px;padding:30px 26px;margin-bottom:18px;
+    border:2px solid #c7d2fe;text-align:center;
+    box-shadow:0 10px 30px rgba(59,130,246,.10);
+  }
+  .practice-header h1{
+    margin:0 0 6px;font-size:1.85rem;line-height:1.25;
+    background:linear-gradient(90deg,#2563eb,#7c3aed,#db2777);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .practice-header .task-title{
+    font-size:1.2rem;font-weight:800;color:#1e293b;
+    margin:6px auto 10px;max-width:680px;line-height:1.4;
+  }
+  .practice-header .lead{
+    margin:12px auto 0;max-width:700px;color:#334155;
+    font-size:.98rem;line-height:1.6;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:20px;
+    padding:6px 12px;font-size:.8rem;font-weight:600;color:#334155;
+  }
+  .chip.blue{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+  .chip.green{background:#f0fdf4;border-color:#86efac;color:#166534;}
+  .chip.pink{background:#fdf2f8;border-color:#f9a8d4;color:#9d174d;}
+  .chip.amber{background:#fffbeb;border-color:#fcd34d;color:#92400e;}
+  .chip.violet{background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6;}
+
+  .no-copy-note{
+    display:flex;gap:12px;align-items:flex-start;
+    background:#fffbeb;border:2px solid #fcd34d;border-radius:16px;
+    padding:14px 18px;margin:0 0 20px;color:#78350f;font-size:.92rem;line-height:1.55;
+  }
+  .no-copy-note .ico{font-size:1.5rem;line-height:1;flex:none;}
+
+  .timer-card{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    border-radius:18px;padding:18px 22px;margin:0 0 24px;color:#fff;
+    box-shadow:0 12px 30px rgba(15,23,42,.22);
+    display:grid;grid-template-columns:auto 1fr;gap:18px 26px;align-items:center;
+  }
+  .timer-clock{
+    font-family:Consolas,'Segoe UI',monospace;font-size:2.8rem;font-weight:900;
+    line-height:1;letter-spacing:2px;font-variant-numeric:tabular-nums;
+    color:#fff;white-space:nowrap;
+  }
+  .timer-clock.low{color:#fca5a5;}
+  .timer-info{min-width:0;}
+  .timer-now{font-size:1rem;font-weight:800;margin:0 0 4px;}
+  .timer-hint{font-size:.82rem;color:#cbd5e1;margin:0 0 9px;line-height:1.4;}
+  .timer-bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;}
+  .timer-bar > div{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);transition:width .3s;}
+  .timer-bar > div.low{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+  .timer-btns{display:flex;gap:8px;flex-wrap:wrap;grid-column:1 / -1;}
+  .timer-btns button{
+    background:#fff;color:#1e3a8a;border:none;border-radius:10px;
+    padding:9px 16px;font-size:.88rem;font-weight:800;cursor:pointer;
+    transition:.15s;font-family:inherit;
+  }
+  .timer-btns button:hover{background:#dbeafe;transform:translateY(-1px);}
+  .timer-btns button.primary{background:#38bdf8;color:#0f172a;}
+  .timer-btns button.primary:hover{background:#7dd3fc;}
+  .timer-btns button.ghost{background:transparent;color:#e2e8f0;border:1px solid rgba(255,255,255,.35);}
+  .timer-btns button.ghost:hover{background:rgba(255,255,255,.12);}
+  .timer-note{grid-column:1 / -1;font-size:.76rem;color:#94a3b8;margin:-4px 0 0;}
+
+  .toc{
+    display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    margin:0 0 24px;
+  }
+  .toc a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 14px;color:#1e293b;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .toc a:hover{border-color:#3b82f6;background:#eff6ff;transform:translateY(-2px);}
+  .toc .toc-letter{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    font-size:.95rem;font-weight:900;
+  }
+  .toc a time{margin-left:auto;font-size:.74rem;font-weight:600;color:#64748b;white-space:nowrap;}
+
+  .stage{
+    display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+    padding:12px 18px;border-radius:14px;
+    background:linear-gradient(90deg,#1e40af,#7c3aed);
+    color:#fff;font-weight:800;font-size:1.05rem;
+    box-shadow:0 6px 18px rgba(59,130,246,.25);
+    scroll-margin-top:16px;
+  }
+  .stage .stage-letter{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;color:#1e40af;font-size:1.05rem;font-weight:900;
+  }
+  .stage small{display:block;font-weight:500;font-size:.78rem;opacity:.9;margin-top:2px;}
+  .stage .stage-time{margin-left:auto;flex:none;font-size:.8rem;font-weight:700;
+    background:rgba(255,255,255,.18);border-radius:20px;padding:5px 11px;white-space:nowrap;}
+
+  .step{
+    background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 6px 20px rgba(59,130,246,.08);border:1px solid #e2e8f0;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;font-weight:900;font-size:1.15rem;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    margin-right:10px;vertical-align:middle;flex:none;
+  }
+  .step h2{
+    display:inline-block;vertical-align:middle;margin:0 0 12px;
+    font-size:1.22rem;color:#1e293b;line-height:1.35;
+  }
+  .step h3{margin:22px 0 8px;font-size:1rem;color:#1e40af;}
+  .step p{margin:10px 0;line-height:1.65;color:#334155;}
+  .step ul,.step ol{margin:10px 0;padding-left:26px;line-height:1.7;color:#334155;}
+  .step li{margin:6px 0;}
+  .step li::marker{color:#3b82f6;font-weight:700;}
+
+  .callout{border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55;}
+  .callout.tip{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b;color:#92400e;}
+  .callout.ok{background:#f0fdf4;border-left:4px solid #22c55e;color:#14532d;}
+  .callout.pink{background:#fdf2f8;border-left:4px solid #ec4899;color:#831843;}
+  .callout.violet{background:#f5f3ff;border-left:4px solid #8b5cf6;color:#4c1d95;}
+  .callout b{font-weight:800;}
+
+  .kbd{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;
+    font-family:Consolas,monospace;font-size:.88rem;color:#1e293b;
+    white-space:nowrap;
+  }
+  code.inline{background:#f1f5f9;padding:1px 6px;border-radius:6px;
+    font-family:Consolas,monospace;font-size:.9em;color:#0f172a;}
+
+  .fig{
+    margin:18px 0;padding:14px;border-radius:16px;
+    background:linear-gradient(135deg,#f8fafc,#eff6ff);
+    border:1px solid #dbeafe;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .fig img{max-width:100%;}
+  .fig-cap{text-align:center;font-size:.82rem;color:#64748b;margin:10px 0 0;line-height:1.45;}
+  .fig-cap b{color:#1e40af;}
+
+  .def-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:16px 0;}
+  .def-card{border-radius:16px;padding:18px;border:2px solid #e2e8f0;background:#f8fafc;}
+  .def-card.blue{background:#eff6ff;border-color:#93c5fd;}
+  .def-card.violet{background:#f5f3ff;border-color:#c4b5fd;}
+  .def-card .def-icon{font-size:1.7rem;line-height:1;display:block;margin-bottom:8px;}
+  .def-card h4{margin:0 0 6px;font-size:1rem;color:#1e293b;}
+  .def-card p{margin:0;font-size:.88rem;color:#475569;line-height:1.55;}
+
+  .roles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:16px 0;}
+  .role-card{border-radius:16px;padding:18px;border:2px solid #e2e8f0;background:#f8fafc;}
+  .role-card.blue{background:#eff6ff;border-color:#93c5fd;}
+  .role-card.violet{background:#f5f3ff;border-color:#c4b5fd;}
+  .role-card h4{margin:0 0 6px;font-size:1rem;color:#1e293b;}
+  .role-card p{margin:0;font-size:.88rem;color:#475569;line-height:1.55;}
+  .role-card .role-icon{font-size:1.6rem;line-height:1;display:block;margin-bottom:8px;}
+  .role-card .role-tag{display:inline-block;margin-top:10px;font-size:.74rem;font-weight:800;
+    border-radius:20px;padding:4px 10px;background:#fff;color:#1e40af;border:1px solid #bfdbfe;}
+
+  .rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0;}
+  .rule{display:flex;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;}
+  .rule .rule-num{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;background:#2563eb;color:#fff;font-size:.78rem;font-weight:900;}
+  .rule p{margin:0;font-size:.86rem;line-height:1.45;color:#334155;}
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:560px;}
+  table.tbl th,table.tbl td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top;}
+  table.tbl th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  table.tbl tr:nth-child(even) td{background:#f8fafc;}
+
+  .checklist{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:18px;margin:8px 0 0;}
+  .checklist.violet{background:#f5f3ff;border-color:#c4b5fd;}
+  .checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .checklist-head h3{margin:0;color:#15803d;font-size:1.05rem;}
+  .checklist.violet .checklist-head h3{color:#5b21b6;}
+  .check-progress{font-weight:800;color:#15803d;background:#dcfce7;padding:4px 11px;border-radius:20px;font-size:.82rem;}
+  .checklist.violet .check-progress{color:#5b21b6;background:#ede9fe;}
+  .check-bar{height:10px;background:#dcfce7;border-radius:6px;overflow:hidden;margin:10px 0 10px;}
+  .checklist.violet .check-bar{background:#ede9fe;}
+  .check-bar > div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s;}
+  .checklist.violet .check-bar > div{background:linear-gradient(90deg,#8b5cf6,#6d28d9);}
+  .checklist label{display:block;position:relative;padding:8px 0 8px 30px;font-size:.93rem;
+    color:#166534;cursor:pointer;border-bottom:1px dashed #bbf7d0;line-height:1.45;}
+  .checklist.violet label{color:#4c1d95;border-bottom-color:#c4b5fd;}
+  .checklist label:last-of-type{border-bottom:none;}
+  .checklist input{margin-right:8px;}
+
+  .plan{
+    background:#f8fafc;border:2px dashed #93c5fd;border-radius:14px;
+    padding:16px 18px;margin:14px 0;
+    font-family:Consolas,'Segoe UI',monospace;font-size:.9rem;line-height:1.8;
+    color:#1e293b;white-space:pre-wrap;
+  }
+  .plan b{color:#1e40af;}
+
+  .style-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin:14px 0;}
+  .style-card{border-radius:16px;padding:16px 18px;border:2px solid #e2e8f0;}
+  .style-card.sci{background:#eff6ff;border-color:#93c5fd;}
+  .style-card.art{background:#fdf2f8;border-color:#f9a8d4;}
+  .style-card h4{margin:0 0 6px;font-size:.98rem;color:#1e293b;}
+  .style-card ul{margin:8px 0 0;padding-left:20px;font-size:.86rem;line-height:1.6;color:#334155;}
+  .style-card li::marker{color:#3b82f6;}
+  .style-card.art li::marker{color:#ec4899;}
+
+  .word-bank{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;}
+  .word-bank span{background:#fff;border:1px solid #cbd5e1;border-radius:20px;padding:4px 10px;
+    font-size:.8rem;color:#334155;}
+
+  .stars{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:14px 0;}
+  .star-card{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:16px;}
+  .star-card.wish{background:#fdf2f8;border-color:#fbcfe8;}
+  .star-card h4{margin:0 0 6px;font-size:.95rem;color:#92400e;}
+  .star-card.wish h4{color:#9d174d;}
+  .star-card p{margin:0 0 8px;font-size:.84rem;color:#78350f;line-height:1.45;}
+  .star-card.wish p{color:#831843;}
+  .star-card textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;
+    border:1px solid #fcd34d;border-radius:10px;padding:9px 10px;font-family:inherit;
+    font-size:.88rem;color:#1e293b;background:#fff;}
+  .star-card.wish textarea{border-color:#f9a8d4;}
+
+  .swap-badge{display:inline-flex;align-items:center;gap:6px;background:#f5f3ff;border:1px solid #c4b5fd;
+    color:#5b21b6;border-radius:20px;padding:4px 11px;font-size:.76rem;font-weight:800;margin:0 0 4px;}
+
+  .stage-list{display:grid;gap:0;margin:14px 0;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;}
+  .stage-list-row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;
+    padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0;font-size:.88rem;}
+  .stage-list-row:last-child{border-bottom:none;}
+  .stage-list-row:nth-child(even){background:#f8fafc;}
+  .stage-list-row .sl-letter{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;background:#eff6ff;color:#1e40af;font-weight:900;font-size:.85rem;}
+  .stage-list-row b{color:#1e293b;}
+  .stage-list-row time{color:#64748b;font-size:.8rem;font-weight:700;white-space:nowrap;}
+
+  @media (max-width:640px){
+    .practice-wrap{padding:20px 12px 40px;}
+    .step{padding:18px;}
+    .timer-card{grid-template-columns:1fr;gap:12px;}
+    .timer-clock{font-size:2.4rem;}
+    .toc a time{display:none;}
+  }
+  @media print{
+    .step,.fig,.checklist,.timer-card{break-inside:avoid;box-shadow:none;}
+    .timer-btns{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="practice-wrap">
+
+  <div class="practice-header">
+    <h1>📚 Практическая работа № 9</h1>
+    <div class="task-title">Создаём словесные модели — работаем в паре</div>
+    <div class="lead">
+      Тема: <b>знаковые информационные модели</b>. Словесные описания бывают
+      <b>научными</b> и <b>художественными</b>. Пара выберет один объект и создаст
+      два разных описания — точное научное и образное художественное.
+    </div>
+    <div class="chips">
+      <span class="chip blue">🏫 6 класс</span>
+      <span class="chip amber">👥 Работа в паре</span>
+      <span class="chip green">📄 LibreOffice Текст</span>
+      <span class="chip pink">🐧 Astra Linux 1.8</span>
+      <span class="chip violet">⏱ 45 минут</span>
+    </div>
+  </div>
+
+  <div class="no-copy-note">
+    <span class="ico">🔒</span>
+    <div><b>Образцы и факты — только на картинках.</b> Скопировать или перетащить текст
+      с них нельзя. Каждый ученик набирает свою часть описания руками. Страница с заданиями
+      остаётся обычным текстом.</div>
+  </div>
+
+  <div class="timer-card">
+    <div class="timer-clock" id="timerClock" aria-live="off">45:00</div>
+    <div class="timer-info">
+      <p class="timer-now" id="timerNow">Сейчас: этап А · Теория и роли</p>
+      <p class="timer-hint" id="timerHint">0–5 мин. Повторите теорию и распределите роли.</p>
+      <div class="timer-bar"><div id="timerBar"></div></div>
+    </div>
+    <div class="timer-btns">
+      <button type="button" class="primary" id="timerStart">▶ Старт</button>
+      <button type="button" class="ghost" id="timerReset">↺ Сброс</button>
+    </div>
+    <p class="timer-note">Таймер запускает учитель или «автор» пары. После каждого описания роли меняются.</p>
+  </div>
+
+  <div class="toc">
+    <a href="#stage-a"><span class="toc-letter">А</span> Теория и роли <time>0–5</time></a>
+    <a href="#stage-b"><span class="toc-letter">Б</span> Анализ образцов <time>5–13</time></a>
+    <a href="#stage-c"><span class="toc-letter">В</span> Объект и план <time>13–21</time></a>
+    <a href="#stage-d"><span class="toc-letter">Г</span> Две модели <time>21–34</time></a>
+    <a href="#stage-e"><span class="toc-letter">Д</span> Взаимопроверка <time>34–41</time></a>
+    <a href="#stage-f"><span class="toc-letter">Е</span> Сохраняем и сдаём <time>41–45</time></a>
+  </div>
+
+  <!-- ================== ЭТАП А ================== -->
+  <div class="stage" id="stage-a">
+    <span class="stage-letter">А</span>
+    <div>Теория и роли<small>знаковая модель, словесное описание, правила пары</small></div>
+    <span class="stage-time">0–5 мин</span>
+  </div>
+
+  <div class="step">
+    <h2 style="display:block;margin-bottom:8px;">🎯 Что мы создаём</h2>
+    <p>В конце урока у пары будет один текстовый документ с <b>двумя словесными моделями
+      одного объекта</b>: научным и художественным описанием. Оба текста составят сами ученики.</p>
+
+    <div class="def-grid">
+      <div class="def-card blue">
+        <span class="def-icon">🔣</span>
+        <h4>Знаковая информационная модель</h4>
+        <p>Модель, в которой информация записана с помощью знаков: букв, цифр, символов.
+          Текст, формула, таблица и схема — примеры знаковых моделей.</p>
+      </div>
+      <div class="def-card violet">
+        <span class="def-icon">💬</span>
+        <h4>Словесная модель</h4>
+        <p>Описание объекта на естественном языке. Один объект можно описать по-разному:
+          точно, для передачи знаний, или образно, для передачи впечатления.</p>
+      </div>
+    </div>
+
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Вопрос</th><th>🔬 Научное описание</th><th>🎨 Художественное описание</th></tr></thead>
+        <tbody>
+          <tr><td><b>Зачем?</b></td><td>Сообщить точные сведения об объекте.</td><td>Создать образ и передать впечатление.</td></tr>
+          <tr><td><b>Какие слова?</b></td><td>Термины, точные признаки, числа.</td><td>Эпитеты, сравнения, метафоры, олицетворения.</td></tr>
+          <tr><td><b>Есть ли эмоции?</b></td><td>Нет. Только факты.</td><td>Да. Важны чувства и настроение.</td></tr>
+          <tr><td><b>Кому адресовано?</b></td><td>Тому, кто хочет узнать факты.</td><td>Тому, кто хочет представить образ.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="roles">
+      <div class="role-card blue">
+        <span class="role-icon">✍️</span>
+        <h4>Автор</h4>
+        <p>Набирает текст на клавиатуре, следит за объёмом и структурой. Читает задание вслух
+          перед началом шага.</p>
+        <span class="role-tag">Пишет свою часть</span>
+      </div>
+      <div class="role-card violet">
+        <span class="role-icon">🔎</span>
+        <h4>Редактор</h4>
+        <p>Проверяет точность фактов, стиль и грамотность. Подсказывает, но не переписывает
+          текст партнёра без его согласия.</p>
+        <span class="role-tag">Проверяет и советует</span>
+      </div>
+    </div>
+
+    <div class="callout violet">
+      🔁 <b>Смена ролей:</b> первый ученик пишет научное описание, второй — художественное.
+      Затем меняются местами и редактируют текст партнёра.
+    </div>
+
+    <h3>Пять правил пары</h3>
+    <div class="rules">
+      <div class="rule"><span class="rule-num">1</span><p>Один компьютер — две роли. Договоритесь, кто автор, а кто редактор.</p></div>
+      <div class="rule"><span class="rule-num">2</span><p>Каждый набирает свою часть текста сам. Не копируйте образцы с картинок.</p></div>
+      <div class="rule"><span class="rule-num">3</span><p>Говорите тихо. Спорные вопросы решайте по таблице стилей.</p></div>
+      <div class="rule"><span class="rule-num">4</span><p>Не переписывайте текст партнёра. Предложите правку — он решит сам.</p></div>
+      <div class="rule"><span class="rule-num">5</span><p>Ошиблись — <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>. Сохраняйте файл после каждого этапа.</p></div>
+    </div>
+
+    <h3>План на 45 минут</h3>
+    <div class="stage-list">
+      <div class="stage-list-row"><span class="sl-letter">А</span><span><b>Теория и роли</b> — два стиля описания, правила пары</span><time>0–5 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Б</span><span><b>Анализ образцов</b> — сравнить научное и художественное описание</span><time>5–13 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">В</span><span><b>Объект и план</b> — выбрать объект, выписать признаки, факты и образы</span><time>13–21 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Г</span><span><b>Две модели</b> — написать научное и художественное описание</span><time>21–34 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Д</span><span><b>Взаимопроверка</b> — чек-лист, две звезды и пожелание</span><time>34–41 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Е</span><span><b>Сохраняем и сдаём</b> — файл и отправка учителю</span><time>41–45 мин</time></div>
+    </div>
+
+    <div class="callout ok">
+      ✅ <b>За работу можно получить 5 баллов.</b> Критерии — в конце страницы, на этапе Е.
+      Файл сдаётся через форму внизу.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Б ================== -->
+  <div class="stage" id="stage-b">
+    <span class="stage-letter">Б</span>
+    <div>Анализ образцов<small>чем научное описание отличается от художественного</small></div>
+    <span class="stage-time">5–13 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">1</span><h2>Создаём документ пары</h2>
+
+    <ol>
+      <li>Запустите <b>LibreOffice Текст</b>: <b>«Пуск → Офис → LibreOffice Текст»</b>.</li>
+      <li>Создайте новый документ: <span class="kbd">Ctrl</span>+<span class="kbd">N</span>.</li>
+      <li>Сразу сохраните: <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span>.</li>
+      <li>Имя файла: <code class="inline">Пр9_Словесные_модели_Фамилия1_Фамилия2</code>.</li>
+      <li>Тип файла: <b>ODF Text Document (.odt)</b>. Папка:
+        <b>Рабочий стол → 6 класс → 6А / 6Б / 6В / 6Г → папка первого ученика</b>.</li>
+      <li>В первой строке наберите: <b>Работали: Фамилия Имя и Фамилия Имя</b>.</li>
+      <li>Ниже наберите заголовок: <b>Словесные модели</b>.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Сохраняйте файл после каждого этапа: <span class="kbd">Ctrl</span>+<span class="kbd">S</span>.
+      Так работа не пропадёт при сбое.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">2</span><h2>Сравниваем два описания ромашки</h2>
+
+    <p>Прочитайте оба описания на картинке. Обсудите в паре:</p>
+    <ul>
+      <li>Что сообщает каждое описание?</li>
+      <li>Какие слова помогают понять стиль?</li>
+      <li>Есть ли в тексте эмоции и образы?</li>
+    </ul>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-9-pair-samples.png"
+           draggable="false" alt="Два описания ромашки: научное и художественное">
+      <p class="fig-cap">Один объект — два описания. Сверху научное, снизу художественное.
+        Текст на картинке скопировать нельзя: это образец для анализа.</p>
+    </div>
+
+    <p>Запишите в документ под заголовком <b>Сравнение описаний</b> три коротких вывода.
+      Формулировки придумайте сами:</p>
+    <div class="plan"><b>Сравнение описаний</b>
+1. Научное описание нужно для …
+2. Художественное описание отличается тем, что …
+3. Мне ближе … , потому что …</div>
+
+    <div class="callout warn">
+      ⚠️ <b>Не перепечатывайте образец.</b> Он про ромашку и нужен только для сравнения.
+      Ваша пара будет описывать другой объект.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП В ================== -->
+  <div class="stage" id="stage-c">
+    <span class="stage-letter">В</span>
+    <div>Выбор объекта и план<small>признаки, факты и образы для будущих описаний</small></div>
+    <span class="stage-time">13–21 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">3</span><h2>Выбираем объект и составляем план</h2>
+
+    <p>Выберите <b>один объект</b> для вашей пары. Обсудите выбор и не меняйте
+      его до конца работы. Оба описания будут про этот объект.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-9-pair-objects.png"
+           draggable="false" alt="Четыре объекта для описания: подсолнух, снежинка, велосипед, робот">
+      <p class="fig-cap">Четыре объекта и краткие факты о них. Факты можно использовать
+        в научном описании, а образы для художественного придумайте сами.</p>
+    </div>
+
+    <p>В документе под заголовком <b>План описания</b> напишите:</p>
+    <div class="plan"><b>План описания</b>
+Объект: …
+Существенные признаки:
+1) …
+2) …
+3) …
+Факты и термины:
+1) …
+2) …
+Образы и сравнения:
+1) …
+2) …
+3) …
+Для кого пишем: …</div>
+
+    <div class="callout tip">
+      💡 <b>Как заполнять план:</b> признаки и факты берите с карточки объекта,
+        но формулируйте своими словами. Образы и сравнения придумайте сами:
+        на что похож объект, что он напоминает, какое настроение создаёт.
+    </div>
+
+    <div class="callout violet">
+      🔁 <b>Роли на этом этапе:</b> автор набирает план, редактор проверяет, что признаки
+      действительно важны для объекта, а образы подходят для художественного описания.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Г ================== -->
+  <div class="stage" id="stage-d">
+    <span class="stage-letter">Г</span>
+    <div>Создаём две модели<small>научное и художественное описание одного объекта</small></div>
+    <span class="stage-time">21–34 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">4</span><h2>Пишем научное описание</h2>
+
+    <p><b>Первый ученик</b> набирает научное описание. <b>Второй ученик</b> проверяет точность
+      и стиль. Заголовок: <b>Научное описание</b>.</p>
+
+    <div class="style-grid">
+      <div class="style-card sci">
+        <h4>🔬 Требования к научному описанию</h4>
+        <ul>
+          <li>3–4 предложения, 35–50 слов.</li>
+          <li>Только точные факты и существенные признаки.</li>
+          <li>Термины, числа, названия частей объекта.</li>
+          <li>Нет эпитетов, сравнений, восклицаний и оценки.</li>
+          <li>Один и тот же объект, без вымысла.</li>
+        </ul>
+        <div class="word-bank">
+          <span>является</span><span>относится к</span><span>состоит из</span>
+          <span>имеет</span><span>достигает</span><span>образуется</span>
+        </div>
+      </div>
+      <div class="style-card art">
+        <h4>🎨 Требования к художественному описанию</h4>
+        <ul>
+          <li>4–5 предложений, 40–60 слов.</li>
+          <li>Создаёт образ, а не перечисляет факты.</li>
+          <li>Не меньше двух сравнений, эпитетов или олицетворений.</li>
+          <li>Можно передать настроение и впечатление.</li>
+          <li>Тот же объект, что и в научном описании.</li>
+        </ul>
+        <div class="word-bank">
+          <span>будто</span><span>словно</span><span>как</span>
+          <span>похож на</span><span>кажется</span><span>напоминает</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout warn">
+      ⚠️ <b>Не смешивайте стили.</b> В научном тексте не должно быть слов «красивый»,
+      «чудесный», «ласковый». В художественном нельзя ограничиться сухим перечислением фактов.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">5</span><h2>Пишем художественное описание</h2>
+
+    <p>Теперь <b>поменяйтесь ролями</b>. Второй ученик набирает художественное описание,
+      первый становится редактором. Заголовок: <b>Художественное описание</b>.</p>
+
+    <ol>
+      <li>Посмотрите на план: выберите 2–3 образа и сравнения.</li>
+      <li>Напишите 4–5 предложений, чтобы читатель <b>представил</b> объект.</li>
+      <li>Используйте сравнения, эпитеты, олицетворения.</li>
+      <li>Прочитайте текст вслух: звучит ли он образно?</li>
+      <li>Проверьте, что речь идёт о том же объекте, что и в научном описании.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 <b>Примеры приёмов:</b> «снежинка кружится, как маленькая балерина»,
+        «робот смотрит на мир круглыми глазами-датчиками», «велосипед мчится,
+        словно ветер». Придумайте свои образы, не копируйте эти.
+    </div>
+
+    <div class="callout pink">
+      ✍️ <b>После написания:</b> обменяйтесь текстами. Каждый редактор предлагает
+      <b>две правки</b>: одну по смыслу, одну по грамотности. Автор решает, что исправить.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Д ================== -->
+  <div class="stage" id="stage-e">
+    <span class="stage-letter">Д</span>
+    <div>Взаимопроверка<small>чек-лист, две звезды и пожелание</small></div>
+    <span class="stage-time">34–41 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">6</span><h2>Проверяем работу по чек-листу</h2>
+
+    <p>Если рядом есть другая пара — обменяйтесь местами и проверьте их документ.
+      Если нет — проверьте свою работу по тому же списку. Отмечайте выполненные пункты.</p>
+
+    <div class="checklist violet" id="reviewChecklist">
+      <div class="checklist-head">
+        <h3>🔎 Чек-лист проверки</h3>
+        <span class="check-progress" id="revProgress">Выполнено 0 из 7</span>
+      </div>
+      <div class="check-bar"><div id="revBar"></div></div>
+      <label><input type="checkbox" class="rcheck"> Оба описания — об одном и том же объекте.</label>
+      <label><input type="checkbox" class="rcheck"> В научном описании есть 3 существенных признака.</label>
+      <label><input type="checkbox" class="rcheck"> В научном описании нет эпитетов, сравнений и эмоций.</label>
+      <label><input type="checkbox" class="rcheck"> В художественном описании есть не меньше двух сравнений или эпитетов.</label>
+      <label><input type="checkbox" class="rcheck"> Художественный текст создаёт образ, а не перечисляет факты.</label>
+      <label><input type="checkbox" class="rcheck"> Нет фактических ошибок и повторов.</label>
+      <label><input type="checkbox" class="rcheck"> Оба текста грамотные, объём соблюдён.</label>
+    </div>
+
+    <h3>Две звезды и одно пожелание</h3>
+    <p>Скажите или запишите, что получилось хорошо, и что можно улучшить. Говорите о тексте,
+      а не о человеке.</p>
+
+    <div class="stars">
+      <div class="star-card">
+        <h4>⭐ Звезда 1</h4>
+        <p>Что получилось особенно хорошо? Например: «Научное описание точное и понятное».</p>
+        <textarea placeholder="Что получилось хорошо…" aria-label="Первая звезда"></textarea>
+      </div>
+      <div class="star-card">
+        <h4>⭐ Звезда 2</h4>
+        <p>Второй удачный момент. Например: «Есть яркое сравнение, которое помогает представить объект».</p>
+        <textarea placeholder="Что ещё получилось хорошо…" aria-label="Вторая звезда"></textarea>
+      </div>
+      <div class="star-card wish">
+        <h4>💡 Пожелание</h4>
+        <p>Что можно улучшить в следующий раз? Совет должен быть конкретным и добрым.</p>
+        <textarea placeholder="Что можно улучшить…" aria-label="Пожелание"></textarea>
+      </div>
+    </div>
+
+    <div class="callout ok">
+      ✅ В конце документа добавьте заголовок <b>Наша рефлексия</b> и перенесите туда
+      две звезды и пожелание. Это часть работы.
+    </div>
+
+    <div class="callout pink">
+      💗 <b>Правило доброго пожелания:</b> «В следующий раз стоит…», «Было бы здорово…».
+      Нельзя: «Ты плохо пишешь». Можно: «Давай добавим ещё одно сравнение».
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Е ================== -->
+  <div class="stage" id="stage-f">
+    <span class="stage-letter">Е</span>
+    <div>Сохраняем и сдаём<small>проверка файла и отправка учителю</small></div>
+    <span class="stage-time">41–45 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">7</span><h2>Сохраняем и проверяем файл</h2>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">S</span>.</li>
+      <li>Посмотрите на заголовок окна: там должно быть
+        <b>Пр9_Словесные_модели_Фамилия1_Фамилия2.odt — LibreOffice Текст</b>.</li>
+      <li>Закройте документ и откройте его снова из своей папки.</li>
+      <li>Убедитесь, что в документе есть все части: имена, сравнение описаний, план,
+        научное описание, художественное описание и рефлексия.</li>
+    </ol>
+
+    <div class="checklist" id="finalChecklist">
+      <div class="checklist-head">
+        <h3>✅ Чек-лист пары</h3>
+        <span class="check-progress" id="checkProgress">Выполнено 0 из 9</span>
+      </div>
+      <div class="check-bar"><div id="checkBar"></div></div>
+
+      <label><input type="checkbox" class="pcheck"> В начале документа есть строка «Работали: …» с двумя фамилиями.</label>
+      <label><input type="checkbox" class="pcheck"> Есть заголовок «Словесные модели» и название объекта.</label>
+      <label><input type="checkbox" class="pcheck"> Есть «Сравнение описаний» с тремя выводами.</label>
+      <label><input type="checkbox" class="pcheck"> Есть «План описания»: объект, 3 признака, 2 факта, 3 образа.</label>
+      <label><input type="checkbox" class="pcheck"> Научное описание: 3–4 предложения, точные факты, без эмоций.</label>
+      <label><input type="checkbox" class="pcheck"> Художественное описание: 4–5 предложений, есть сравнения и эпитеты.</label>
+      <label><input type="checkbox" class="pcheck"> Оба текста об одном объекте, без фактических ошибок и повторов.</label>
+      <label><input type="checkbox" class="pcheck"> Есть «Наша рефлексия»: две звезды и пожелание.</label>
+      <label><input type="checkbox" class="pcheck"> Файл сохранён, открывается и сдан учителю.</label>
+    </div>
+
+    <div class="callout tip">
+      💡 Если какой-то пункт не выполняется, вернитесь к нужному этапу: сравнение — Б,
+      план — В, описания — Г, рефлексия — Д.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">8</span><h2>Как оценивается работа</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Что проверяет учитель</th><th>Баллы</th></tr></thead>
+        <tbody>
+          <tr><td>План: объект, 3 существенных признака, 2 факта, 3 образа или сравнения</td><td>1</td></tr>
+          <tr><td>Научное описание: точность, термины, 3–4 предложения, без эмоций</td><td>1</td></tr>
+          <tr><td>Художественное описание: образность, сравнения и эпитеты, 4–5 предложений</td><td>1</td></tr>
+          <tr><td>Оба текста об одном объекте, без фактических ошибок и повторов</td><td>1</td></tr>
+          <tr><td>Файл сохранён, указаны оба имени, работа сдана учителю</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-weight:700;color:#166534;">Всего можно набрать 5 баллов.</p>
+
+    <div class="callout warn">
+      ⚠️ <b>Оба ученика указывают свои имена в документе.</b> Файл сдаёт один ученик
+      с общего аккаунта; если учитель попросит — второй прикрепляет тот же файл со своего аккаунта.
+    </div>
+  </div>
+
+  <section class="practice-submit" data-practice-submit
+           data-lesson="Практическая работа № 9 «Создаём словесные модели». Работа в паре"
+           data-work-type="practice-09-verbal-models-pair"
+           data-max-score="5"
+           data-labels="Отчёт,Другое"></section>
+
+  <div class="step" style="text-align:center;background:linear-gradient(135deg,#eff6ff,#f5f3ff,#fdf2f8);">
+    <h2 style="display:block;">🏆 Пара создала две модели!</h2>
+    <p>Теперь вы умеете описывать один объект по-разному: точно и научно — чтобы сообщить
+      факты, и образно — чтобы читатель представил объект.</p>
+    <p style="font-weight:700;color:#166534;">Рабочий стол → 6 класс → 6А/6Б/6В/6Г → папка ученика → Пр9_Словесные_модели</p>
+    <p style="font-size:.9rem;color:#64748b;">Практическая работа № 9 · 6 класс ·
+      LibreOffice Текст · Astra Linux 1.8</p>
+  </div>
+
+</div>
+
+<script src="../shared/no-copy.js"></script>
+<script src="../shared/account.js?v=20261209a"></script>
+<script src="../shared/practice-submit.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Таймер на 45 минут ---------- */
+  var TOTAL = 45 * 60;
+  var clock = document.getElementById('timerClock');
+  var now = document.getElementById('timerNow');
+  var hint = document.getElementById('timerHint');
+  var bar = document.getElementById('timerBar');
+  var startBtn = document.getElementById('timerStart');
+  var resetBtn = document.getElementById('timerReset');
+
+  var schedule = [
+    { until: 5,  letter: 'А', name: 'Теория и роли',       hint: 'Повторите два стиля описания и распределите роли.' },
+    { until: 13, letter: 'Б', name: 'Анализ образцов',     hint: 'Сравните научное и художественное описание ромашки.' },
+    { until: 21, letter: 'В', name: 'Объект и план',       hint: 'Выберите объект, выпишите признаки, факты и образы.' },
+    { until: 34, letter: 'Г', name: 'Две модели',          hint: 'Первый пишет научное описание, второй — художественное.' },
+    { until: 41, letter: 'Д', name: 'Взаимопроверка',      hint: 'Проверьте работу по чек-листу и запишите две звезды и пожелание.' },
+    { until: 45, letter: 'Е', name: 'Сохраняем и сдаём',   hint: 'Сохраните файл, проверьте чек-лист и сдайте работу.' }
+  ];
+
+  var remaining = TOTAL;
+  var running = false;
+  var endAt = 0;
+  var timerId = null;
+
+  function format(seconds) {
+    var m = Math.floor(seconds / 60);
+    var s = seconds % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function render() {
+    var elapsed = TOTAL - remaining;
+    var minutes = elapsed / 60;
+    var stage = schedule[schedule.length - 1];
+    for (var i = 0; i < schedule.length; i++) {
+      if (minutes < schedule[i].until) { stage = schedule[i]; break; }
+    }
+
+    clock.textContent = format(remaining);
+    now.textContent = 'Сейчас: этап ' + stage.letter + ' · ' + stage.name;
+    hint.textContent = stage.hint;
+    var percent = remaining / TOTAL * 100;
+    bar.style.width = percent + '%';
+    var low = remaining <= 5 * 60;
+    clock.classList.toggle('low', low);
+    bar.classList.toggle('low', low);
+    if (remaining === 0) {
+      now.textContent = '⏰ Время вышло';
+      hint.textContent = 'Завершайте работу: сохраните файл и сдайте его учителю.';
+      startBtn.textContent = '▶ Старт';
+    }
+  }
+
+  function stop() {
+    running = false;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    startBtn.textContent = '▶ Старт';
+  }
+
+  function tick() {
+    if (!running) return;
+    remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    render();
+    if (remaining === 0) stop();
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (running) {
+      remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      stop();
+      render();
+      return;
+    }
+    endAt = Date.now() + remaining * 1000;
+    running = true;
+    startBtn.textContent = '⏸ Пауза';
+    timerId = setInterval(tick, 250);
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    stop();
+    remaining = TOTAL;
+    render();
+  });
+
+  render();
+
+  /* ---------- Чек-листы ---------- */
+  function setupChecklist(selector, labelId, barId, doneText) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(selector));
+    var label = document.getElementById(labelId);
+    var progress = document.getElementById(barId);
+    if (!boxes.length || !label || !progress) return;
+
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      progress.style.width = (done / boxes.length * 100) + '%';
+      if (done === boxes.length && doneText) {
+        label.textContent = doneText;
+      } else {
+        label.textContent = 'Выполнено ' + done + ' из ' + boxes.length;
+      }
+    }
+
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    update();
+  }
+
+  setupChecklist('.rcheck', 'revProgress', 'revBar');
+  setupChecklist('.pcheck', 'checkProgress', 'checkBar', 'Всё готово! 🎉');
+}());
+</script>
+
+</body>
+</html>
