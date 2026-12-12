@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Практическая работа № 6 «Редактируем текст». Часть 2 — работа в паре (5 класс)</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .practice-wrap{max-width:960px;margin:0 auto;padding:44px 20px 64px;}
+
+  .practice-header{
+    background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);
+    border-radius:22px;padding:30px 26px;margin-bottom:20px;
+    border:2px solid #c7d2fe;text-align:center;
+    box-shadow:0 10px 30px rgba(59,130,246,.10);
+  }
+  .practice-header h1{
+    margin:0 0 6px;font-size:1.85rem;line-height:1.25;
+    background:linear-gradient(90deg,#3b82f6,#8b5cf6,#ec4899);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .practice-header .task-title{
+    font-size:1.2rem;font-weight:800;color:#1e293b;
+    margin:6px auto 10px;max-width:660px;line-height:1.4;
+  }
+  .practice-header .lead{
+    margin:12px auto 0;max-width:680px;color:#334155;
+    font-size:.98rem;line-height:1.6;
+  }
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px;}
+  .chip{
+    display:inline-flex;align-items:center;gap:5px;
+    background:#fff;border:1px solid #cbd5e1;border-radius:20px;
+    padding:6px 12px;font-size:.8rem;font-weight:600;color:#334155;
+  }
+  .chip.blue{background:#eff6ff;border-color:#93c5fd;color:#1e40af;}
+  .chip.green{background:#f0fdf4;border-color:#86efac;color:#166534;}
+  .chip.pink{background:#fdf2f8;border-color:#f9a8d4;color:#9d174d;}
+  .chip.amber{background:#fffbeb;border-color:#fcd34d;color:#92400e;}
+  .chip.violet{background:#f5f3ff;border-color:#c4b5fd;color:#5b21b6;}
+
+  .part-link{
+    display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    background:#fdf2f8;border:2px solid #f9a8d4;border-radius:16px;
+    padding:16px 20px;margin:0 0 22px;
+  }
+  .part-link p{margin:0;color:#831843;font-size:.94rem;line-height:1.55;max-width:600px;}
+  .part-link a{
+    display:inline-flex;align-items:center;gap:6px;flex:none;
+    background:#fff;border:2px solid #ec4899;border-radius:12px;
+    padding:9px 15px;color:#9d174d;font-weight:800;font-size:.9rem;text-decoration:none;
+    transition:.2s;
+  }
+  .part-link a:hover{background:#fce7f3;transform:translateY(-2px);}
+
+  .timer-card{
+    background:linear-gradient(135deg,#0f172a,#1e3a8a);
+    border-radius:18px;padding:18px 22px;margin:0 0 24px;color:#fff;
+    box-shadow:0 12px 30px rgba(15,23,42,.22);
+    display:grid;grid-template-columns:auto 1fr;gap:18px 26px;align-items:center;
+  }
+  .timer-clock{
+    font-family:Consolas,'Segoe UI',monospace;font-size:2.8rem;font-weight:900;
+    line-height:1;letter-spacing:2px;font-variant-numeric:tabular-nums;
+    color:#fff;white-space:nowrap;
+  }
+  .timer-clock.low{color:#fca5a5;}
+  .timer-info{min-width:0;}
+  .timer-now{font-size:1rem;font-weight:800;margin:0 0 4px;}
+  .timer-hint{font-size:.82rem;color:#cbd5e1;margin:0 0 9px;line-height:1.4;}
+  .timer-bar{height:10px;background:rgba(255,255,255,.18);border-radius:6px;overflow:hidden;}
+  .timer-bar > div{height:100%;width:0;background:linear-gradient(90deg,#38bdf8,#818cf8,#c084fc);transition:width .3s;}
+  .timer-bar > div.low{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+  .timer-btns{display:flex;gap:8px;flex-wrap:wrap;grid-column:1 / -1;}
+  .timer-btns button{
+    background:#fff;color:#1e3a8a;border:none;border-radius:10px;
+    padding:9px 16px;font-size:.88rem;font-weight:800;cursor:pointer;
+    transition:.15s;font-family:inherit;
+  }
+  .timer-btns button:hover{background:#dbeafe;transform:translateY(-1px);}
+  .timer-btns button.primary{background:#38bdf8;color:#0f172a;}
+  .timer-btns button.primary:hover{background:#7dd3fc;}
+  .timer-btns button.ghost{background:transparent;color:#e2e8f0;border:1px solid rgba(255,255,255,.35);}
+  .timer-btns button.ghost:hover{background:rgba(255,255,255,.12);}
+  .timer-note{grid-column:1 / -1;font-size:.76rem;color:#94a3b8;margin:-4px 0 0;}
+
+  .toc{
+    display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    margin:0 0 24px;
+  }
+  .toc a{
+    display:flex;align-items:center;gap:10px;text-decoration:none;
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;
+    padding:12px 14px;color:#1e293b;font-weight:700;font-size:.9rem;
+    transition:.2s;
+  }
+  .toc a:hover{border-color:#3b82f6;background:#eff6ff;transform:translateY(-2px);}
+  .toc .toc-letter{
+    width:32px;height:32px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    font-size:.95rem;font-weight:900;
+  }
+  .toc a time{margin-left:auto;font-size:.74rem;font-weight:600;color:#64748b;white-space:nowrap;}
+
+  .stage{
+    display:flex;align-items:center;gap:12px;margin:30px 0 16px;
+    padding:12px 18px;border-radius:14px;
+    background:linear-gradient(90deg,#1e40af,#3b82f6);
+    color:#fff;font-weight:800;font-size:1.05rem;
+    box-shadow:0 6px 18px rgba(59,130,246,.25);
+    scroll-margin-top:16px;
+  }
+  .stage .stage-letter{
+    width:34px;height:34px;border-radius:50%;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;color:#1e40af;font-size:1.05rem;font-weight:900;
+  }
+  .stage small{display:block;font-weight:500;font-size:.78rem;opacity:.9;margin-top:2px;}
+  .stage .stage-time{margin-left:auto;flex:none;font-size:.8rem;font-weight:700;
+    background:rgba(255,255,255,.18);border-radius:20px;padding:5px 11px;white-space:nowrap;}
+
+  .step{
+    background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;
+    box-shadow:0 6px 20px rgba(59,130,246,.08);border:1px solid #e2e8f0;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:42px;height:42px;border-radius:50%;font-weight:900;font-size:1.15rem;
+    background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;
+    margin-right:10px;vertical-align:middle;flex:none;
+  }
+  .step h2{
+    display:inline-block;vertical-align:middle;margin:0 0 12px;
+    font-size:1.22rem;color:#1e293b;line-height:1.35;
+  }
+  .step h3{margin:22px 0 8px;font-size:1rem;color:#1e40af;}
+  .step p{margin:10px 0;line-height:1.65;color:#334155;}
+  .step ul,.step ol{margin:10px 0;padding-left:26px;line-height:1.7;color:#334155;}
+  .step li{margin:6px 0;}
+  .step li::marker{color:#3b82f6;font-weight:700;}
+
+  .callout{border-radius:12px;padding:14px 18px;margin:14px 0;font-size:.95rem;line-height:1.55;}
+  .callout.tip{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e40af;}
+  .callout.warn{background:#fffbeb;border-left:4px solid #f59e0b;color:#92400e;}
+  .callout.ok{background:#f0fdf4;border-left:4px solid #22c55e;color:#14532d;}
+  .callout.pink{background:#fdf2f8;border-left:4px solid #ec4899;color:#831843;}
+  .callout.violet{background:#f5f3ff;border-left:4px solid #8b5cf6;color:#4c1d95;}
+  .callout b{font-weight:800;}
+
+  .kbd{
+    display:inline-block;padding:2px 8px;border-radius:6px;
+    background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;
+    font-family:Consolas,monospace;font-size:.88rem;color:#1e293b;
+    white-space:nowrap;
+  }
+  code.inline{background:#f1f5f9;padding:1px 6px;border-radius:6px;
+    font-family:Consolas,monospace;font-size:.9em;color:#0f172a;}
+
+  .fig{
+    margin:18px 0;padding:14px;border-radius:16px;
+    background:linear-gradient(135deg,#f8fafc,#eff6ff);
+    border:1px solid #dbeafe;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  }
+  .fig img{max-width:100%;}
+  .fig-cap{text-align:center;font-size:.82rem;color:#64748b;margin:10px 0 0;line-height:1.45;}
+  .fig-cap b{color:#1e40af;}
+
+  .roles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin:16px 0;}
+  .role-card{border-radius:16px;padding:18px;border:2px solid #e2e8f0;background:#f8fafc;}
+  .role-card.blue{background:#eff6ff;border-color:#93c5fd;}
+  .role-card.violet{background:#f5f3ff;border-color:#c4b5fd;}
+  .role-card h4{margin:0 0 6px;font-size:1rem;color:#1e293b;}
+  .role-card p{margin:0;font-size:.88rem;color:#475569;line-height:1.55;}
+  .role-card .role-icon{font-size:1.6rem;line-height:1;display:block;margin-bottom:8px;}
+  .role-card .role-tag{display:inline-block;margin-top:10px;font-size:.74rem;font-weight:800;
+    border-radius:20px;padding:4px 10px;background:#fff;color:#1e40af;border:1px solid #bfdbfe;}
+
+  .rules{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:14px 0;}
+  .rule{display:flex;gap:10px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;}
+  .rule .rule-num{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;
+    justify-content:center;background:#2563eb;color:#fff;font-size:.78rem;font-weight:900;}
+  .rule p{margin:0;font-size:.86rem;line-height:1.45;color:#334155;}
+
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:14px 0;}
+  table.tbl{width:100%;border-collapse:collapse;font-size:.88rem;min-width:480px;}
+  table.tbl th,table.tbl td{border:1px solid #e2e8f0;padding:8px 10px;text-align:left;vertical-align:top;}
+  table.tbl th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  table.tbl tr:nth-child(even) td{background:#f8fafc;}
+
+  .checklist{background:#f0fdf4;border:2px solid #bbf7d0;border-radius:14px;padding:18px;margin:8px 0 0;}
+  .checklist.blue{background:#eff6ff;border-color:#bfdbfe;}
+  .checklist-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;}
+  .checklist-head h3{margin:0;color:#15803d;font-size:1.05rem;}
+  .checklist.blue .checklist-head h3{color:#1e40af;}
+  .check-progress{font-weight:800;color:#15803d;background:#dcfce7;padding:4px 11px;border-radius:20px;font-size:.82rem;}
+  .checklist.blue .check-progress{color:#1e40af;background:#dbeafe;}
+  .check-bar{height:10px;background:#dcfce7;border-radius:6px;overflow:hidden;margin:10px 0 10px;}
+  .checklist.blue .check-bar{background:#dbeafe;}
+  .check-bar > div{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#16a34a);transition:width .25s;}
+  .checklist.blue .check-bar > div{background:linear-gradient(90deg,#3b82f6,#2563eb);}
+  .checklist label{display:block;position:relative;padding:8px 0 8px 30px;font-size:.93rem;
+    color:#166534;cursor:pointer;border-bottom:1px dashed #bbf7d0;line-height:1.45;}
+  .checklist.blue label{color:#1e3a8a;border-bottom-color:#bfdbfe;}
+  .checklist label:last-of-type{border-bottom:none;}
+  .checklist input{margin-right:8px;}
+
+  .find-card{background:#fff;border:1px solid #cbd5e1;border-radius:12px;
+    box-shadow:0 8px 24px rgba(15,23,42,.10);max-width:520px;margin:0 auto;overflow:hidden;}
+  .find-head{background:#eef4fa;padding:9px 13px;font-weight:800;font-size:.88rem;color:#1e293b;
+    border-bottom:1px solid #cbd5e1;}
+  .find-body{padding:13px;display:grid;gap:9px;font-size:.86rem;color:#334155;}
+  .find-row{display:flex;gap:9px;align-items:center;}
+  .find-row label{width:112px;flex:none;color:#64748b;}
+  .find-field{flex:1;border:1px solid #cbd5e1;border-radius:6px;padding:6px 9px;
+    background:#f8fafc;font-family:Consolas,monospace;font-size:.84rem;color:#0f172a;}
+  .find-check{display:flex;align-items:center;gap:7px;font-weight:700;color:#166534;font-size:.82rem;}
+  .find-check .box{width:17px;height:17px;border-radius:4px;border:1px solid #16a34a;background:#dcfce7;
+    display:inline-flex;align-items:center;justify-content:center;color:#15803d;font-size:.72rem;font-weight:900;}
+  .find-foot{display:flex;gap:8px;justify-content:flex-end;padding:10px 13px;
+    background:#f8fafc;border-top:1px solid #e2e8f0;font-size:.8rem;}
+  .find-btn{background:#2563eb;color:#fff;border-radius:6px;padding:5px 11px;font-weight:700;}
+  .find-btn.ghost{background:#fff;color:#334155;border:1px solid #cbd5e1;}
+  .find-result{font-size:.78rem;color:#166534;font-weight:700;}
+
+  .stars{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:14px 0;}
+  .star-card{background:#fffbeb;border:2px solid #fde68a;border-radius:16px;padding:16px;}
+  .star-card.wish{background:#fdf2f8;border-color:#fbcfe8;}
+  .star-card h4{margin:0 0 6px;font-size:.95rem;color:#92400e;}
+  .star-card.wish h4{color:#9d174d;}
+  .star-card p{margin:0 0 8px;font-size:.84rem;color:#78350f;line-height:1.45;}
+  .star-card.wish p{color:#831843;}
+  .star-card textarea{width:100%;box-sizing:border-box;min-height:64px;resize:vertical;
+    border:1px solid #fcd34d;border-radius:10px;padding:9px 10px;font-family:inherit;
+    font-size:.88rem;color:#1e293b;background:#fff;}
+  .star-card.wish textarea{border-color:#f9a8d4;}
+
+  .swap-badge{display:inline-flex;align-items:center;gap:6px;background:#f5f3ff;border:1px solid #c4b5fd;
+    color:#5b21b6;border-radius:20px;padding:4px 11px;font-size:.76rem;font-weight:800;margin:0 0 4px;}
+
+  .stage-list{display:grid;gap:0;margin:14px 0;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;}
+  .stage-list-row{display:grid;grid-template-columns:64px 1fr auto;gap:12px;align-items:center;
+    padding:10px 14px;background:#fff;border-bottom:1px solid #e2e8f0;font-size:.88rem;}
+  .stage-list-row:last-child{border-bottom:none;}
+  .stage-list-row:nth-child(even){background:#f8fafc;}
+  .stage-list-row .sl-letter{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;background:#eff6ff;color:#1e40af;font-weight:900;font-size:.85rem;}
+  .stage-list-row b{color:#1e293b;}
+  .stage-list-row time{color:#64748b;font-size:.8rem;font-weight:700;white-space:nowrap;}
+
+  @media (max-width:640px){
+    .practice-wrap{padding:20px 12px 40px;}
+    .step{padding:18px;}
+    .timer-card{grid-template-columns:1fr;gap:12px;}
+    .timer-clock{font-size:2.4rem;}
+    .toc a time{display:none;}
+    .find-row{flex-wrap:wrap;}
+    .find-row label{width:auto;}
+  }
+  @media print{
+    .step,.fig,.checklist,.timer-card{break-inside:avoid;box-shadow:none;}
+    .timer-btns{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="practice-wrap">
+
+  <div class="practice-header">
+    <h1>✏️ Практическая работа № 6 · Часть 2</h1>
+    <div class="task-title">Редактируем текст — работаем в паре</div>
+    <div class="lead">
+      Второй час практической работы. Два ученика за одним компьютером создают общий документ,
+      набирают тексты с картинок, исправляют ошибки, осваивают «Найти и заменить» с ловушкой
+      и сдают работу учителю.
+    </div>
+    <div class="chips">
+      <span class="chip blue">🏫 5 класс</span>
+      <span class="chip green">📄 LibreOffice Текст</span>
+      <span class="chip pink">🐧 Astra Linux 1.8</span>
+      <span class="chip amber">👥 Работа в паре</span>
+      <span class="chip violet">⏱ 45 минут</span>
+    </div>
+  </div>
+
+  <div class="part-link">
+    <p><b>Это часть 2.</b> Сначала выполните часть 1 — индивидуальную работу «Редактируем текст».
+      Здесь задания сложнее: их выполняют два ученика вместе, за одним компьютером.</p>
+    <a href="practice-06-edit-text.html">← Часть 1. Индивидуальная работа</a>
+  </div>
+
+  <div class="timer-card">
+    <div class="timer-clock" id="timerClock" aria-live="off">45:00</div>
+    <div class="timer-info">
+      <p class="timer-now" id="timerNow">Сейчас: этап А · Правила пары</p>
+      <p class="timer-hint" id="timerHint">0–5 мин. Распределите роли и запустите таймер.</p>
+      <div class="timer-bar"><div id="timerBar"></div></div>
+    </div>
+    <div class="timer-btns">
+      <button type="button" class="primary" id="timerStart">▶ Старт</button>
+      <button type="button" class="ghost" id="timerReset">↺ Сброс</button>
+    </div>
+    <p class="timer-note">Таймер запускает учитель или «редактор» пары. На один этап — одна пара ролей.</p>
+  </div>
+
+  <div class="toc">
+    <a href="#stage-a"><span class="toc-letter">А</span> Правила пары <time>0–5</time></a>
+    <a href="#stage-b"><span class="toc-letter">Б</span> Диктант в паре <time>5–15</time></a>
+    <a href="#stage-c"><span class="toc-letter">В</span> Охота за ошибками <time>15–27</time></a>
+    <a href="#stage-d"><span class="toc-letter">Г</span> Найти и заменить <time>27–34</time></a>
+    <a href="#stage-e"><span class="toc-letter">Д</span> Взаимопроверка <time>34–41</time></a>
+    <a href="#stage-f"><span class="toc-letter">Е</span> Сохраняем и сдаём <time>41–45</time></a>
+  </div>
+
+  <!-- ================== ЭТАП А ================== -->
+  <div class="stage" id="stage-a">
+    <span class="stage-letter">А</span>
+    <div>Правила пары<small>как работать вдвоём за одним компьютером</small></div>
+    <span class="stage-time">0–5 мин</span>
+  </div>
+
+  <div class="step">
+    <h2 style="display:block;margin-bottom:8px;">🎯 Цель второго часа</h2>
+    <p>Создать <b>один общий документ</b> на двоих: набрать два текста с картинок,
+      найти в одном из них <b>10 ошибок</b>, освоить замену с <b>учётом регистра</b>,
+      проверить работу по ключу и сдать файл учителю.</p>
+
+    <div class="roles">
+      <div class="role-card blue">
+        <span class="role-icon">✍️</span>
+        <h4>Редактор</h4>
+        <p>Держит руки на клавиатуре и мыши. Выполняет действия: набирает текст, ставит курсор,
+          открывает окна. Читает задание вслух перед каждым шагом.</p>
+        <span class="role-tag">Работает с компьютером</span>
+      </div>
+      <div class="role-card violet">
+        <span class="role-icon">👀</span>
+        <h4>Советник</h4>
+        <p>Следит за образцом и временем. Подсказывает, где ошибка, проверяет пробелы и знаки,
+          читает текст вслух. Не трогает клавиатуру без договорённости.</p>
+        <span class="role-tag">Проверяет и подсказывает</span>
+      </div>
+    </div>
+
+    <div class="callout violet">
+      🔁 <b>Меняемся ролями после каждого этапа.</b> На этапе Б редактор набирает первые два
+      предложения, потом пара меняется местами. Так каждый попробует обе роли.
+    </div>
+
+    <h3>Пять правил пары</h3>
+    <div class="rules">
+      <div class="rule"><span class="rule-num">1</span><p>Один компьютер — две роли. Договоритесь, кто редактор, а кто советник.</p></div>
+      <div class="rule"><span class="rule-num">2</span><p>Говорите тихо, чтобы не мешать другим парам. Спорьте по образцу, а не «кто громче».</p></div>
+      <div class="rule"><span class="rule-num">3</span><p>Текст с картинки <b>не копируем</b> — набираем руками. Так мы учимся печатать.</p></div>
+      <div class="rule"><span class="rule-num">4</span><p>Не перепечатывайте весь текст заново. Исправляйте только нужные места.</p></div>
+      <div class="rule"><span class="rule-num">5</span><p>Ошиблись — <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>. Это безопасно: действие отменится.</p></div>
+    </div>
+
+    <h3>План на 45 минут</h3>
+    <div class="stage-list">
+      <div class="stage-list-row"><span class="sl-letter">А</span><span><b>Правила пары</b> — роли, документ, таймер</span><time>0–5 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Б</span><span><b>Диктант в паре</b> — 4 предложения с картинки</span><time>5–15 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">В</span><span><b>Охота за ошибками</b> — текст с 10 ошибками</span><time>15–27 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Г</span><span><b>Найти и заменить</b> — повтор и ловушка с регистром</span><time>27–34 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Д</span><span><b>Взаимопроверка</b> — ключ, две звезды и пожелание</span><time>34–41 мин</time></div>
+      <div class="stage-list-row"><span class="sl-letter">Е</span><span><b>Сохраняем и сдаём</b> — файл учителю</span><time>41–45 мин</time></div>
+    </div>
+
+    <div class="callout ok">
+      ✅ <b>За эту работу можно получить 6 баллов.</b> Подробная таблица оценивания —
+      в конце страницы, на этапе Е. Файл сдаётся через форму внизу.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Б ================== -->
+  <div class="stage" id="stage-b">
+    <span class="stage-letter">Б</span>
+    <div>Диктант в паре<small>один читает — другой печатает, затем меняются</small></div>
+    <span class="stage-time">5–15 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">1</span><h2>Создаём общий документ</h2>
+
+    <ol>
+      <li>Запустите <b>LibreOffice Текст</b>: меню <b>«Пуск → Офис → LibreOffice Текст»</b>.</li>
+      <li>Создайте новый документ: <span class="kbd">Ctrl</span>+<span class="kbd">N</span>
+        или <b>Файл → Создать → Текстовый документ</b>.</li>
+      <li>Сразу сохраните файл: <span class="kbd">Ctrl</span>+<span class="kbd">Shift</span>+<span class="kbd">S</span>.</li>
+      <li>Имя файла: <code class="inline">Пр6_Пара_Редактируем</code>.</li>
+      <li>Тип файла: <b>ODF Text Document (.odt)</b>. Папка:
+        <b>Рабочий стол → 5 класс → 5А / 5Б / 5В → папка первого ученика</b>.</li>
+      <li>В самой первой строке наберите:
+        <b>Работали: Фамилия Имя и Фамилия Имя</b>.</li>
+      <li>Нажмите <span class="kbd">Enter</span> и оставьте пустую строку.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 <b>Зачем сохранять сразу?</b> Если компьютер зависнет или отключится электричество,
+      работа останется в файле. Нажимайте <span class="kbd">Ctrl</span>+<span class="kbd">S</span>
+      после каждого этапа.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">2</span><h2>Пишем диктант под диктовку партнёра</h2>
+
+    <p><b>Советник</b> читает предложения с картинки вслух — по одному, медленно и с паузами.
+      <b>Редактор</b> печатает услышанное и не смотрит на экран соседа.
+      После первых двух предложений поменяйтесь ролями.</p>
+
+    <p>Перед диктантом наберите заголовок <b>Диктант</b> и нажмите <span class="kbd">Enter</span>.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-6-pair-dictation.png"
+           draggable="false" alt="Четыре предложения для диктанта в паре">
+      <p class="fig-cap">Текст для диктанта. Читайте по одному предложению.
+        Скопировать текст с картинки нельзя — его набирают руками.</p>
+    </div>
+
+    <ol>
+      <li>Советник читает предложение <b>1</b> — редактор печатает его.</li>
+      <li>Затем предложение <b>2</b>. После него <b>поменяйтесь ролями</b>.</li>
+      <li>Новый редактор печатает предложения <b>3</b> и <b>4</b>.</li>
+      <li>Проверьте текст по картинке: заглавные буквы, запятые, тире, точки.</li>
+      <li>Исправьте опечатки точечно: <span class="kbd">Backspace</span> удаляет слева,
+        <span class="kbd">Delete</span> — справа. Не перепечатывайте предложение целиком.</li>
+    </ol>
+
+    <div class="callout warn">
+      ⚠️ <b>Диктант — это не соревнование по скорости.</b> Лучше четыре аккуратных предложения,
+      чем десять с опечатками. Если не успели — допишите на этапе Д.
+    </div>
+
+    <div class="swap-badge">🔁 Роли уже поменялись внутри диктанта</div>
+    <p style="font-size:.88rem;color:#64748b;margin-top:4px;">Сейчас редактор — тот, кто печатал
+      предложения 3 и 4. Следующая смена ролей — после этапа В.</p>
+  </div>
+
+  <!-- ================== ЭТАП В ================== -->
+  <div class="stage" id="stage-c">
+    <span class="stage-letter">В</span>
+    <div>Охота за ошибками<small>набираем текст с ошибками и исправляем 10 ловушек</small></div>
+    <span class="stage-time">15–27 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">3</span><h2>Набираем текст с ошибками</h2>
+
+    <p>Ниже диктанта наберите заголовок <b>Текст с ошибками</b> и с новой строки —
+      текст с картинки. <b>Набирайте вместе с ошибками</b>: исправлять будем на следующем шаге.
+      Советник читает по одному предложению, редактор печатает.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-6-pair-errors.png"
+           draggable="false" alt="Текст с десятью ошибками для поиска и исправления">
+      <p class="fig-cap">Текст с ошибками. В нём спрятаны <b>10 ошибок</b>.
+        На этом шаге ошибки <b>не исправляйте</b> — только наберите текст.</p>
+    </div>
+
+    <div class="callout tip">
+      💡 Набирайте текст по предложению и сразу сверяйте с картинкой. Так проще заметить,
+      что пропущена буква или лишний пробел.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">4</span><h2>Ищем и исправляем 10 ошибок</h2>
+
+    <p>Теперь прочитайте набранный текст вместе. Ошибки бывают разных типов — проверяйте
+      по списку. Отмечайте пункты, которые уже проверили.</p>
+
+    <div class="checklist blue" id="errorChecklist">
+      <div class="checklist-head">
+        <h3>🔎 Что проверяем в тексте</h3>
+        <span class="check-progress" id="errProgress">Проверено 0 из 7</span>
+      </div>
+      <div class="check-bar"><div id="errBar"></div></div>
+      <label><input type="checkbox" class="echeck"> Двойные и лишние пробелы.</label>
+      <label><input type="checkbox" class="echeck"> Повторяющиеся слова подряд.</label>
+      <label><input type="checkbox" class="echeck"> Пропущенные буквы в словах.</label>
+      <label><input type="checkbox" class="echeck"> Лишние буквы в словах.</label>
+      <label><input type="checkbox" class="echeck"> Заглавная буква в начале предложения.</label>
+      <label><input type="checkbox" class="echeck"> Пробел перед запятой или точкой.</label>
+      <label><input type="checkbox" class="echeck"> Повтор в конце текста.</label>
+    </div>
+
+    <h3>Приёмы исправления</h3>
+    <ul>
+      <li><b>Лишняя буква</b> — поставьте курсор после неё и нажмите <span class="kbd">Backspace</span>.</li>
+      <li><b>Пропущенная буква</b> — поставьте курсор на нужное место и наберите её.</li>
+      <li><b>Двойной пробел</b> — поставьте курсор после первого пробела и нажмите
+        <span class="kbd">Delete</span>.</li>
+      <li><b>Лишнее слово</b> — дважды щёлкните по нему и нажмите <span class="kbd">Delete</span>.</li>
+      <li><b>Заглавная буква</b> — выделите букву и наберите её заново с <span class="kbd">Shift</span>.</li>
+      <li><b>Сомневаетесь</b> — <span class="kbd">F7</span> запускает проверку орфографии.</li>
+    </ul>
+
+    <div class="callout warn">
+      ⚠️ <b>Проверка орфографии видит не всё.</b> Она не заметит двойной пробел, лишнее слово,
+      пробел перед запятой и повтор предложения. Эти ошибки ищите глазами.
+    </div>
+
+    <div class="callout pink">
+      🔁 <b>Роли после диктанта:</b> редактор — тот, кто печатал предложения 3 и 4;
+      советник — его партнёр. На этапе Г поменяйтесь местами.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Г ================== -->
+  <div class="stage" id="stage-d">
+    <span class="stage-letter">Г</span>
+    <div>Найти и заменить с ловушкой<small>повтор слова и учёт регистра</small></div>
+    <span class="stage-time">27–34 мин</span>
+  </div>
+
+  <div class="callout violet" style="margin-top:0;">
+    🔁 <b>Поменяйтесь ролями перед этим этапом.</b> Новый редактор выполняет замены,
+    новый советник читает шаги и следит за количеством замен в окне.
+  </div>
+
+  <div class="step">
+    <span class="step-num">5</span><h2>Набираем текст для замены</h2>
+
+    <p>Ниже наберите заголовок <b>Замена</b> и текст с картинки. На этот раз ошибок нет —
+      мы будем тренировать замену слов.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-6-pair-replace.png"
+           draggable="false" alt="Текст для тренировки поиска и замены слов">
+      <p class="fig-cap">Текст для замены. Слово «текст» встречается несколько раз:
+        и с большой, и с маленькой буквы.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">6</span><h2>Убираем повтор «очень очень»</h2>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">H</span> — откроется окно
+        <b>«Найти и заменить»</b>.</li>
+      <li>В поле <b>«Найти»</b> наберите <code class="inline">очень очень</code>.</li>
+      <li>В поле <b>«Заменить на»</b> наберите <code class="inline">очень</code>.</li>
+      <li>Нажмите <b>«Заменить все»</b>. Должно быть <b>1 замена</b>.</li>
+      <li>Закройте окно и проверьте: «заменить очень длинные фразы» — без повтора.</li>
+    </ol>
+
+    <div class="callout tip">
+      💡 Если заменить просто слово «очень», программа найдёт его внутри повтора и может
+      сделать не то, что нужно. Поэтому ищем <b>оба слова вместе</b> — «очень очень».
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">7</span><h2>Ловушка: заменяем «текст» с учётом регистра</h2>
+
+    <p>В тексте есть слово <b>текст</b> с маленькой буквы и слово <b>Текст</b>
+      с большой. Если не включить учёт регистра, программа заменит все четыре слова
+      и в начале предложения получится ошибка: «документ помогает…».</p>
+
+    <div class="fig">
+      <div class="find-card" role="img" aria-label="Окно Найти и заменить с включённым учётом регистра">
+        <div class="find-head">🔎 Найти и заменить</div>
+        <div class="find-body">
+          <div class="find-row"><label>Найти:</label><span class="find-field">текст</span></div>
+          <div class="find-row"><label>Заменить на:</label><span class="find-field">документ</span></div>
+          <div class="find-row"><label></label>
+            <span class="find-check"><span class="box">✓</span> Учитывать регистр</span>
+          </div>
+          <div class="find-row"><label></label>
+            <span class="find-result">Найдено и заменено: 2</span>
+          </div>
+        </div>
+        <div class="find-foot">
+          <span class="find-btn ghost">Найти далее</span>
+          <span class="find-btn ghost">Заменить</span>
+          <span class="find-btn">Заменить все</span>
+        </div>
+      </div>
+      <p class="fig-cap">Так должно выглядеть окно: галочка <b>«Учитывать регистр»</b> включена,
+        заменено <b>2</b> слова.</p>
+    </div>
+
+    <ol>
+      <li>Откройте <b>«Найти и заменить»</b>: <span class="kbd">Ctrl</span>+<span class="kbd">H</span>.</li>
+      <li>В поле <b>«Найти»</b> наберите <code class="inline">текст</code> — с маленькой буквы.</li>
+      <li>В поле <b>«Заменить на»</b> наберите <code class="inline">документ</code>.</li>
+      <li><b>Включите галочку «Учитывать регистр».</b> Без неё замена сработает 4 раза
+        и испортит начало предложения.</li>
+      <li>Нажмите <b>«Заменить все»</b>. Должно быть <b>2 замены</b>.</li>
+      <li>Если появилось <b>4 замены</b> — сразу нажмите <span class="kbd">Ctrl</span>+<span class="kbd">Z</span>,
+        включите учёт регистра и повторите.</li>
+      <li>Теперь замените <code class="inline">Текст</code> на <code class="inline">Документ</code>
+        (обе буквы заглавные) — ещё <b>2 замены</b>.</li>
+      <li>Проверьте: в тексте не осталось слова «текст», а предложения начинаются с заглавной буквы.</li>
+    </ol>
+
+    <div class="callout ok">
+      ✅ <b>Итог этапа:</b> всего 4 замены — 2 строчных и 2 с заглавной буквы.
+      В начале предложений стоят «Документ», внутри текста — «документ».
+    </div>
+
+    <div class="callout warn">
+      ⚠️ <b>Главная ловушка:</b> «Заменить все» без учёта регистра меняет и строчные,
+      и заглавные буквы. Если получилось «документ помогает…» — это ошибка,
+      исправьте её отменой действия.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Д ================== -->
+  <div class="stage" id="stage-e">
+    <span class="stage-letter">Д</span>
+    <div>Взаимопроверка<small>ключ, две звезды и пожелание</small></div>
+    <span class="stage-time">34–41 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">8</span><h2>Сверяем работу с ключом</h2>
+
+    <p>Откройте ключ и сравните с ним текст с ошибками. Считайте только те исправления,
+      которые действительно есть в вашем документе.</p>
+
+    <div class="fig">
+      <img class="sample-image" src="../shared/img/practice/practice-6-pair-errors-key.png"
+           draggable="false" alt="Ключ с десятью исправлениями: было и стало">
+      <p class="fig-cap">Ключ к тексту с ошибками: слева — как было, справа — как должно стать.
+        Это <b>образец для проверки</b>, а не текст для копирования.</p>
+    </div>
+
+    <div class="callout tip">
+      💡 Проверяйте по порядку: пробелы → повторы слов → буквы в словах → заглавные буквы →
+      знаки препинания → конец текста. Так ни одна ошибка не потеряется.
+    </div>
+
+    <h3>Две звезды и одно пожелание</h3>
+    <p>Обсудите работу в паре. Каждый называет <b>два</b> конкретных удачных момента
+      и <b>одно</b> доброжелательное пожелание. Запишите итог в конец документа
+      под заголовком <b>Наша рефлексия</b>.</p>
+
+    <div class="stars">
+      <div class="star-card">
+        <h4>⭐ Звезда 1</h4>
+        <p>Что получилось особенно хорошо? Например: «Мы аккуратно набрали диктант без опечаток».</p>
+        <textarea placeholder="Что получилось хорошо…" aria-label="Первая звезда"></textarea>
+      </div>
+      <div class="star-card">
+        <h4>⭐ Звезда 2</h4>
+        <p>Второй удачный момент. Например: «Мы вместе нашли все десять ошибок».</p>
+        <textarea placeholder="Что ещё получилось хорошо…" aria-label="Вторая звезда"></textarea>
+      </div>
+      <div class="star-card wish">
+        <h4>💡 Пожелание</h4>
+        <p>Что можно улучшить в следующий раз? Говорите о работе, а не о человеке.</p>
+        <textarea placeholder="Что можно улучшить…" aria-label="Пожелание"></textarea>
+      </div>
+    </div>
+
+    <div class="callout pink">
+      💗 <b>Правило доброго пожелания:</b> «В следующий раз стоит…», «Было бы здорово…».
+      Нельзя: «Ты плохо печатаешь». Можно: «Давай будем сверять пробелы после каждого предложения».
+    </div>
+
+    <div class="callout ok">
+      ✅ Перенесите свои формулировки в документ. В конце должна появиться запись:
+      <b>Наша рефлексия</b>, две строки со звёздами и одна строка с пожеланием.
+      Это тоже часть работы.
+    </div>
+  </div>
+
+  <!-- ================== ЭТАП Е ================== -->
+  <div class="stage" id="stage-f">
+    <span class="stage-letter">Е</span>
+    <div>Сохраняем и сдаём<small>проверка файла и отправка учителю</small></div>
+    <span class="stage-time">41–45 мин</span>
+  </div>
+
+  <div class="step">
+    <span class="step-num">9</span><h2>Сохраняем и проверяем файл</h2>
+
+    <ol>
+      <li>Нажмите <span class="kbd">Ctrl</span>+<span class="kbd">S</span>.</li>
+      <li>Посмотрите на заголовок окна: там должно быть
+        <b>Пр6_Пара_Редактируем.odt — LibreOffice Текст</b>.</li>
+      <li>Закройте документ и откройте его снова из своей папки.</li>
+      <li>Убедитесь, что все три части на месте: <b>Диктант</b>, <b>Текст с ошибками</b>,
+        <b>Замена</b> и <b>Наша рефлексия</b>.</li>
+    </ol>
+
+    <div class="checklist" id="finalChecklist">
+      <div class="checklist-head">
+        <h3>✅ Чек-лист пары</h3>
+        <span class="check-progress" id="checkProgress">Выполнено 0 из 9</span>
+      </div>
+      <div class="check-bar"><div id="checkBar"></div></div>
+
+      <label><input type="checkbox" class="pcheck"> В начале документа есть строка «Работали: …» с двумя фамилиями.</label>
+      <label><input type="checkbox" class="pcheck"> Есть заголовок «Диктант», все 4 предложения совпадают с образцом.</label>
+      <label><input type="checkbox" class="pcheck"> Есть заголовок «Текст с ошибками», все 10 ошибок исправлены.</label>
+      <label><input type="checkbox" class="pcheck"> Есть заголовок «Замена», повтор «очень очень» убран.</label>
+      <label><input type="checkbox" class="pcheck"> Все 4 слова «текст/Текст» заменены на «документ/Документ» с учётом регистра.</label>
+      <label><input type="checkbox" class="pcheck"> В конце есть «Наша рефлексия»: две звезды и пожелание.</label>
+      <label><input type="checkbox" class="pcheck"> Файл сохранён как Пр6_Пара_Редактируем.odt в нужной папке.</label>
+      <label><input type="checkbox" class="pcheck"> Я закрыл(а) и снова открыл(а) файл — текст сохранился.</label>
+      <label><input type="checkbox" class="pcheck"> Файл прикреплён в форме ниже и отправлен учителю.</label>
+    </div>
+
+    <div class="callout tip">
+      💡 Если какой-то пункт не выполняется, вернитесь к нужному этапу: диктант — Б,
+      ошибки — В, замены — Г, рефлексия — Д.
+    </div>
+  </div>
+
+  <div class="step">
+    <span class="step-num">10</span><h2>Как оценивается работа</h2>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Что проверяет учитель</th><th>Баллы</th></tr></thead>
+        <tbody>
+          <tr><td>Диктант из 4 предложений набран и совпадает с образцом</td><td>1</td></tr>
+          <tr><td>Все 10 ошибок в тексте найдены и исправлены</td><td>2</td></tr>
+          <tr><td>Повтор «очень очень» заменён на «очень» (1 замена)</td><td>1</td></tr>
+          <tr><td>Слово «текст» заменено с учётом регистра: 2 + 2 замены</td><td>1</td></tr>
+          <tr><td>Файл сохранён, подписан обоими именами и сдан учителю</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="font-weight:700;color:#166534;">Всего можно набрать 6 баллов.</p>
+
+    <div class="callout warn">
+      ⚠️ <b>Оба ученика указывают свои имена в документе.</b> Файл сдаёт один из пары
+      с общего аккаунта; если учитель попросит — второй ученик прикрепляет тот же файл
+      со своего аккаунта.
+    </div>
+  </div>
+
+  <section class="practice-submit" data-practice-submit
+           data-lesson="Практическая работа № 6 «Редактируем текст». Часть 2 — работа в паре"
+           data-work-type="practice-06-pair"
+           data-max-score="6"
+           data-labels="Отчёт,Другое"></section>
+
+  <div class="step" style="text-align:center;background:linear-gradient(135deg,#eff6ff,#fdf4ff,#f0fdf4);">
+    <h2 style="display:block;">🏆 Пара справилась!</h2>
+    <p>Теперь вы умеете работать с текстом вдвоём: читать друг другу диктант, находить
+      ошибки по типам, заменять слова с учётом регистра и проверять работу по ключу.</p>
+    <p style="font-weight:700;color:#166534;">Рабочий стол → 5 класс → 5А/5Б/5В → папка ученика → Пр6_Пара_Редактируем</p>
+    <p style="font-size:.9rem;color:#64748b;">Практическая работа № 6 · Часть 2 · 5 класс ·
+      LibreOffice Текст · Astra Linux 1.8</p>
+    <p style="margin-top:14px;"><a href="practice-06-edit-text.html"
+      style="color:#1d4ed8;font-weight:800;">← Вернуться к части 1</a></p>
+  </div>
+
+</div>
+
+<script src="../shared/no-copy.js"></script>
+<script src="../shared/account.js?v=20261209a"></script>
+<script src="../shared/practice-submit.js"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Таймер на 45 минут ---------- */
+  var TOTAL = 45 * 60;
+  var clock = document.getElementById('timerClock');
+  var now = document.getElementById('timerNow');
+  var hint = document.getElementById('timerHint');
+  var bar = document.getElementById('timerBar');
+  var startBtn = document.getElementById('timerStart');
+  var resetBtn = document.getElementById('timerReset');
+
+  var schedule = [
+    { until: 5,  letter: 'А', name: 'Правила пары',        hint: 'Распределите роли и запустите таймер.' },
+    { until: 15, letter: 'Б', name: 'Диктант в паре',      hint: 'Один читает — другой печатает. Поменяйтесь после 2-го предложения.' },
+    { until: 27, letter: 'В', name: 'Охота за ошибками',   hint: 'Наберите текст с ошибками, затем найдите все 10.' },
+    { until: 34, letter: 'Г', name: 'Найти и заменить',    hint: 'Уберите повтор и включите учёт регистра.' },
+    { until: 41, letter: 'Д', name: 'Взаимопроверка',      hint: 'Сверьтесь с ключом и запишите две звезды и пожелание.' },
+    { until: 45, letter: 'Е', name: 'Сохраняем и сдаём',   hint: 'Сохраните файл, проверьте чек-лист и сдайте работу.' }
+  ];
+
+  var remaining = TOTAL;
+  var running = false;
+  var endAt = 0;
+  var timerId = null;
+
+  function format(seconds) {
+    var m = Math.floor(seconds / 60);
+    var s = seconds % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function render() {
+    var elapsed = TOTAL - remaining;
+    var minutes = elapsed / 60;
+    var stage = schedule[schedule.length - 1];
+    for (var i = 0; i < schedule.length; i++) {
+      if (minutes < schedule[i].until) { stage = schedule[i]; break; }
+    }
+
+    clock.textContent = format(remaining);
+    now.textContent = 'Сейчас: этап ' + stage.letter + ' · ' + stage.name;
+    hint.textContent = stage.hint;
+    var percent = remaining / TOTAL * 100;
+    bar.style.width = percent + '%';
+    var low = remaining <= 5 * 60;
+    clock.classList.toggle('low', low);
+    bar.classList.toggle('low', low);
+    if (remaining === 0) {
+      now.textContent = '⏰ Время вышло';
+      hint.textContent = 'Завершайте работу: сохраните файл и сдайте его учителю.';
+      startBtn.textContent = '▶ Старт';
+    }
+  }
+
+  function stop() {
+    running = false;
+    if (timerId) { clearInterval(timerId); timerId = null; }
+    startBtn.textContent = '▶ Старт';
+  }
+
+  function tick() {
+    if (!running) return;
+    remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+    render();
+    if (remaining === 0) stop();
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (running) {
+      remaining = Math.max(0, Math.round((endAt - Date.now()) / 1000));
+      stop();
+      render();
+      return;
+    }
+    endAt = Date.now() + remaining * 1000;
+    running = true;
+    startBtn.textContent = '⏸ Пауза';
+    timerId = setInterval(tick, 250);
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    stop();
+    remaining = TOTAL;
+    render();
+  });
+
+  render();
+
+  /* ---------- Чек-листы ---------- */
+  function setupChecklist(selector, labelId, barId, doneText) {
+    var boxes = Array.prototype.slice.call(document.querySelectorAll(selector));
+    var label = document.getElementById(labelId);
+    var progress = document.getElementById(barId);
+    if (!boxes.length || !label || !progress) return;
+
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      progress.style.width = (done / boxes.length * 100) + '%';
+      if (done === boxes.length && doneText) {
+        label.textContent = doneText;
+      } else {
+        label.textContent = 'Выполнено ' + done + ' из ' + boxes.length;
+      }
+    }
+
+    boxes.forEach(function (b) { b.addEventListener('change', update); });
+    update();
+  }
+
+  setupChecklist('.echeck', 'errProgress', 'errBar');
+  setupChecklist('.pcheck', 'checkProgress', 'checkBar', 'Всё готово! 🎉');
+}());
+</script>
+
+</body>
+</html>
