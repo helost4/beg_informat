@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Контрольная работа. Текст как форма представления информации — 5 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .control-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: #eff6ff;
+    border: 2px solid #3b82f6;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .timer-box {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #1e40af;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-box.warning { color: #dc2626; }
+  .control-notice {
+    background: #fffbeb;
+    border-left: 4px solid #f59e0b;
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+    color: #78350f;
+    line-height: 1.5;
+  }
+  .task-weight {
+    color: #64748b;
+    font-size: .82rem;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+  .result-line {
+    font-size: 1.4rem;
+    margin: 10px 0;
+    font-weight: 600;
+  }
+  .blocked-icon { font-size: 2.6rem; }
+  .choice-list { margin-top: 10px; display: grid; gap: 8px; }
+  .choice-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+    cursor: pointer;
+  }
+  .choice-label:hover { border-color: #3b82f6; background: #eff6ff; }
+  .choice-label input { margin-top: 3px; }
+  @media (max-width: 640px) {
+    .timer-box { font-size: 1.3rem; }
+    .control-toolbar { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">📝</div>
+    <h1>Контрольная работа. Текст как форма представления информации</h1>
+    <div class="sub" id="headerSub">5 класс · 10 заданий · проверяем настройки доступа…</div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="card hidden" id="blockedCard" style="text-align:center">
+    <div class="blocked-icon">⏳</div>
+    <h2>Контрольная работа сейчас недоступна</h2>
+    <div class="muted" id="blockedReason"></div>
+    <button class="btn ghost" style="margin-top:18px" id="retryBtn" type="button">🔄 Проверить снова</button>
+  </div>
+
+  <div class="card hidden" id="workCard">
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">
+        👤 Ученик: <span id="studentNameDisplay">—</span>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">
+        ФИО и класс подставлены из вашего входа и будут отправлены учителю вместе с результатом.
+      </div>
+    </div>
+
+    <div class="control-toolbar">
+      <div class="timer-box" id="timerBox">⏱ <span id="timer">--:--</span></div>
+      <div class="muted" id="progressText">Отвечено 0 из 10</div>
+    </div>
+
+    <div class="control-notice">
+      ⚠️ Ответы проверяются <b>только после сдачи работы</b>. После нажатия кнопки изменить ответы нельзя.
+      <div id="settingsWindow" style="margin-top:6px;"></div>
+    </div>
+
+    <div id="tasks"></div>
+
+    <div style="text-align:center;margin-top:22px">
+      <button class="btn" id="submitBtn">✅ Завершить и сдать работу</button>
+    </div>
+  </div>
+
+  <div class="card hidden" id="resultCard" style="text-align:center">
+    <div class="muted">Результат контрольной работы</div>
+    <div class="result-line" id="finalScore"></div>
+    <div class="grade" id="finalGrade"></div>
+    <div class="muted" id="finalComment" style="margin-top:10px"></div>
+    <div class="muted" id="sentStatus" style="margin-top:14px;font-size:.85rem;"></div>
+    <button class="btn ghost" style="margin-top:20px" id="restartBtn">🔄 Получить другой вариант</button>
+  </div>
+
+  <footer>Информатика · Контрольная работа (5 класс)</footer>
+</div>
+
+<script>
+const CONTROL_DATA = {
+  "title": "Контрольная работа. Текст как форма представления информации",
+  "className": "5 класс",
+  "maxScore": 10,
+  "variants": {
+    "1": [
+      {
+        "q": "Что такое текст?",
+        "options": [
+          "Таблица с числами",
+          "Рисунок на экране",
+          "Информация, представленная в виде последовательности символов",
+          "Звукозапись"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного НЕ является символом текста?",
+        "options": [
+          "Громкий звук",
+          "Пробел",
+          "Запятая",
+          "Цифра 5"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Где люди хранят тексты?",
+        "options": [
+          "В книгах, тетрадях и файлах",
+          "Только в таблицах",
+          "Только в звукозаписях",
+          "Только в рисунках"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Для чего нужен текстовый редактор?",
+        "options": [
+          "Для рисования",
+          "Для создания и редактирования текстов",
+          "Для просмотра видео",
+          "Для вычислений"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство НЕ используется для ввода текста?",
+        "options": [
+          "Принтер",
+          "Сканер",
+          "Клавиатура",
+          "Мышь"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Что такое редактирование текста?",
+        "options": [
+          "Печать текста",
+          "Изменение шрифта и цвета",
+          "Сохранение файла",
+          "Изменение содержания: исправление, вставка, удаление"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какое действие относится к форматированию?",
+        "options": [
+          "Удаление предложения",
+          "Изменение размера шрифта",
+          "Вставка нового слова",
+          "Исправление ошибки в слове"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какая клавиша переводит курсор на новую строку?",
+        "options": [
+          "Backspace",
+          "Пробел",
+          "Shift",
+          "Enter"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Текст содержит 250 символов. Каждый символ занимает 1 байт. Каков объём текста в байтах?",
+        "options": [
+          "25",
+          "250",
+          "2000",
+          "500"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Что нужно сделать, чтобы текст не пропал при выключении компьютера?",
+        "options": [
+          "Сохранить файл",
+          "Нажать Enter",
+          "Изменить цвет текста",
+          "Закрыть окно без сохранения"
+        ],
+        "answer": 0,
+        "weight": 1
+      }
+    ],
+    "2": [
+      {
+        "q": "Какая информация представлена в текстовой форме?",
+        "options": [
+          "Диаграмма",
+          "Фотография",
+          "Рассказ в книге",
+          "Мелодия"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какие символы могут входить в текст?",
+        "options": [
+          "Только буквы",
+          "Только цифры",
+          "Буквы, цифры, знаки препинания и пробелы",
+          "Только рисунки"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое сообщение можно записать текстом?",
+        "options": [
+          "SMS-сообщение",
+          "Мелодию",
+          "Фотографию",
+          "Видеоролик"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Чем текстовый процессор отличается от простого редактора?",
+        "options": [
+          "Не работает с текстом",
+          "Умеет только печатать",
+          "Предназначен для рисунков",
+          "Имеет больше возможностей оформления текста"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство является основным для ввода текста?",
+        "options": [
+          "Принтер",
+          "Монитор",
+          "Клавиатура",
+          "Колонки"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое действие относится к редактированию?",
+        "options": [
+          "Изменение размера шрифта",
+          "Выравнивание по центру",
+          "Удаление лишнего слова",
+          "Изменение цвета шрифта"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что можно изменить при форматировании?",
+        "options": [
+          "Только количество слов",
+          "Только содержание",
+          "Только имя файла",
+          "Шрифт, цвет и выравнивание"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какой знак ставится в конце вопросительного предложения?",
+        "options": [
+          "!",
+          ".",
+          "?",
+          ","
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Текст из 32 символов занимает 32 байта. Сколько байт приходится на один символ?",
+        "options": [
+          "1",
+          "64",
+          "8",
+          "32"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какое расширение обычно имеет текстовый документ?",
+        "options": [
+          ".docx",
+          ".mp3",
+          ".exe",
+          ".png"
+        ],
+        "answer": 0,
+        "weight": 1
+      }
+    ],
+    "3": [
+      {
+        "q": "Что из перечисленного является текстом?",
+        "options": [
+          "Схема",
+          "Рисунок",
+          "Объявление в газете",
+          "Фотография"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Чем отделяются друг от друга слова в тексте?",
+        "options": [
+          "Точкой",
+          "Тире",
+          "Пробелом",
+          "Запятой"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что общего у рассказа, письма и объявления?",
+        "options": [
+          "Это звуки",
+          "Это таблицы",
+          "Это рисунки",
+          "Это тексты"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какая программа предназначена для работы с текстом?",
+        "options": [
+          "Paint",
+          "Microsoft Word",
+          "Проводник",
+          "Калькулятор"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство позволяет распечатать текст на бумаге?",
+        "options": [
+          "Монитор",
+          "Принтер",
+          "Микрофон",
+          "Сканер"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Как удалить символ справа от курсора?",
+        "options": [
+          "Клавишей Delete",
+          "Клавишей Shift",
+          "Клавишей Enter",
+          "Пробелом"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Как сделать текст полужирным?",
+        "options": [
+          "Нажать Delete",
+          "Сохранить файл",
+          "Выделить текст и нажать кнопку «Ж»",
+          "Нажать Enter"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "С какой буквы начинается новое предложение?",
+        "options": [
+          "С пробела",
+          "Со строчной",
+          "С цифры",
+          "С заглавной"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Текст состоит из 120 символов. Каждый символ кодируется 8 битами. Каков объём текста в байтах?",
+        "options": [
+          "960",
+          "120",
+          "15",
+          "8"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какая комбинация клавиш сохраняет файл?",
+        "options": [
+          "Ctrl + S",
+          "Ctrl + Z",
+          "Ctrl + P",
+          "Ctrl + C"
+        ],
+        "answer": 0,
+        "weight": 1
+      }
+    ],
+    "4": [
+      {
+        "q": "Текст — это информация, записанная с помощью…",
+        "options": [
+          "движений",
+          "красок",
+          "звуков",
+          "символов"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Сколько символов в слове «ТЕКСТ»?",
+        "options": [
+          "4",
+          "6",
+          "5",
+          "3"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какой документ является текстовым?",
+        "options": [
+          "Таблица чисел",
+          "Рисунок",
+          "Рассказ",
+          "Фотография"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного — текстовый процессор?",
+        "options": [
+          "Калькулятор",
+          "LibreOffice Writer",
+          "KolourPaint",
+          "Проигрыватель"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство переводит бумажный текст в электронный?",
+        "options": [
+          "Принтер",
+          "Сканер",
+          "Клавиатура",
+          "Колонки"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Как вставить пропущенное слово?",
+        "options": [
+          "Нажать Print Screen",
+          "Изменить цвет текста",
+          "Нажать Enter",
+          "Поставить курсор и набрать слово"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Что означает выравнивание текста?",
+        "options": [
+          "Печать текста",
+          "Удаление текста",
+          "Изменение слов",
+          "Расположение строк по краям страницы"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Где должен стоять пробел при наборе текста?",
+        "options": [
+          "С двух сторон от точки",
+          "Пробел не нужен",
+          "Перед знаком препинания",
+          "После знака препинания"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Слово «ИНФОРМАТИКА» содержит 11 символов. Сколько байт нужно при кодировке 1 символ = 1 байт?",
+        "options": [
+          "10",
+          "22",
+          "11",
+          "1"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что показывает курсор в тексте?",
+        "options": [
+          "Размер шрифта",
+          "Имя файла",
+          "Место, где появится следующий символ",
+          "Количество страниц"
+        ],
+        "answer": 2,
+        "weight": 1
+      }
+    ],
+    "5": [
+      {
+        "q": "Какое утверждение о тексте верно?",
+        "options": [
+          "Текст состоит только из рисунков",
+          "Текст нельзя сохранить в файл",
+          "Текст передаёт только звук",
+          "Текст можно хранить, редактировать и печатать на компьютере"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Что является символом текста?",
+        "options": [
+          "Мелодия",
+          "Громкий звук",
+          "Буква А",
+          "Рисунок"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного — пример текстового документа?",
+        "options": [
+          "Инструкция",
+          "Картина",
+          "Аудиозапись",
+          "Фотография"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какая программа является простым текстовым редактором?",
+        "options": [
+          "Блокнот",
+          "Калькулятор",
+          "Paint",
+          "Проводник"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "На каком устройстве мы видим текст при работе?",
+        "options": [
+          "На клавиатуре",
+          "На принтере",
+          "На мониторе",
+          "На сканере"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Как отменить последнее действие?",
+        "options": [
+          "Ctrl + Z",
+          "Ctrl + P",
+          "Ctrl + C",
+          "Ctrl + S"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Что такое форматирование текста?",
+        "options": [
+          "Изменение содержания",
+          "Изменение внешнего вида: шрифт, цвет, выравнивание",
+          "Печать текста",
+          "Удаление текста"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Сколько пробелов нужно ставить между словами?",
+        "options": [
+          "Один",
+          "Два",
+          "Три",
+          "Сколько угодно"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "В тексте 40 строк по 60 символов. Сколько всего символов?",
+        "options": [
+          "2400",
+          "100",
+          "3000",
+          "240"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какое расширение имеет документ LibreOffice Writer?",
+        "options": [
+          ".odt",
+          ".exe",
+          ".mp3",
+          ".jpg"
+        ],
+        "answer": 0,
+        "weight": 1
+      }
+    ],
+    "6": [
+      {
+        "q": "Что такое текст?",
+        "options": [
+          "Информация, представленная в виде последовательности символов",
+          "Рисунок на экране",
+          "Таблица с числами",
+          "Звукозапись"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного НЕ является символом текста?",
+        "options": [
+          "Громкий звук",
+          "Запятая",
+          "Пробел",
+          "Цифра 5"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Где люди хранят тексты?",
+        "options": [
+          "Только в таблицах",
+          "В книгах, тетрадях и файлах",
+          "Только в рисунках",
+          "Только в звукозаписях"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Для чего нужен текстовый редактор?",
+        "options": [
+          "Для просмотра видео",
+          "Для вычислений",
+          "Для создания и редактирования текстов",
+          "Для рисования"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство НЕ используется для ввода текста?",
+        "options": [
+          "Сканер",
+          "Принтер",
+          "Мышь",
+          "Клавиатура"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Что такое редактирование текста?",
+        "options": [
+          "Изменение содержания: исправление, вставка, удаление",
+          "Изменение шрифта и цвета",
+          "Сохранение файла",
+          "Печать текста"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какое действие относится к форматированию?",
+        "options": [
+          "Вставка нового слова",
+          "Изменение размера шрифта",
+          "Исправление ошибки в слове",
+          "Удаление предложения"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какая клавиша переводит курсор на новую строку?",
+        "options": [
+          "Backspace",
+          "Enter",
+          "Shift",
+          "Пробел"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Текст содержит 250 символов. Каждый символ занимает 1 байт. Каков объём текста в байтах?",
+        "options": [
+          "500",
+          "25",
+          "250",
+          "2000"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что нужно сделать, чтобы текст не пропал при выключении компьютера?",
+        "options": [
+          "Изменить цвет текста",
+          "Нажать Enter",
+          "Закрыть окно без сохранения",
+          "Сохранить файл"
+        ],
+        "answer": 3,
+        "weight": 1
+      }
+    ],
+    "7": [
+      {
+        "q": "Какая информация представлена в текстовой форме?",
+        "options": [
+          "Рассказ в книге",
+          "Диаграмма",
+          "Мелодия",
+          "Фотография"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какие символы могут входить в текст?",
+        "options": [
+          "Только цифры",
+          "Только буквы",
+          "Буквы, цифры, знаки препинания и пробелы",
+          "Только рисунки"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое сообщение можно записать текстом?",
+        "options": [
+          "Видеоролик",
+          "Мелодию",
+          "SMS-сообщение",
+          "Фотографию"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Чем текстовый процессор отличается от простого редактора?",
+        "options": [
+          "Умеет только печатать",
+          "Имеет больше возможностей оформления текста",
+          "Не работает с текстом",
+          "Предназначен для рисунков"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство является основным для ввода текста?",
+        "options": [
+          "Принтер",
+          "Монитор",
+          "Клавиатура",
+          "Колонки"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое действие относится к редактированию?",
+        "options": [
+          "Изменение цвета шрифта",
+          "Удаление лишнего слова",
+          "Выравнивание по центру",
+          "Изменение размера шрифта"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Что можно изменить при форматировании?",
+        "options": [
+          "Только количество слов",
+          "Только имя файла",
+          "Только содержание",
+          "Шрифт, цвет и выравнивание"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какой знак ставится в конце вопросительного предложения?",
+        "options": [
+          "!",
+          "?",
+          ",",
+          "."
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Текст из 32 символов занимает 32 байта. Сколько байт приходится на один символ?",
+        "options": [
+          "32",
+          "64",
+          "8",
+          "1"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Какое расширение обычно имеет текстовый документ?",
+        "options": [
+          ".docx",
+          ".mp3",
+          ".exe",
+          ".png"
+        ],
+        "answer": 0,
+        "weight": 1
+      }
+    ],
+    "8": [
+      {
+        "q": "Что из перечисленного является текстом?",
+        "options": [
+          "Рисунок",
+          "Схема",
+          "Объявление в газете",
+          "Фотография"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Чем отделяются друг от друга слова в тексте?",
+        "options": [
+          "Запятой",
+          "Тире",
+          "Точкой",
+          "Пробелом"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Что общего у рассказа, письма и объявления?",
+        "options": [
+          "Это звуки",
+          "Это тексты",
+          "Это рисунки",
+          "Это таблицы"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какая программа предназначена для работы с текстом?",
+        "options": [
+          "Microsoft Word",
+          "Paint",
+          "Проводник",
+          "Калькулятор"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство позволяет распечатать текст на бумаге?",
+        "options": [
+          "Монитор",
+          "Сканер",
+          "Принтер",
+          "Микрофон"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Как удалить символ справа от курсора?",
+        "options": [
+          "Клавишей Shift",
+          "Клавишей Enter",
+          "Пробелом",
+          "Клавишей Delete"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Как сделать текст полужирным?",
+        "options": [
+          "Сохранить файл",
+          "Нажать Delete",
+          "Выделить текст и нажать кнопку «Ж»",
+          "Нажать Enter"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "С какой буквы начинается новое предложение?",
+        "options": [
+          "С цифры",
+          "С заглавной",
+          "Со строчной",
+          "С пробела"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Текст состоит из 120 символов. Каждый символ кодируется 8 битами. Каков объём текста в байтах?",
+        "options": [
+          "960",
+          "120",
+          "15",
+          "8"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какая комбинация клавиш сохраняет файл?",
+        "options": [
+          "Ctrl + Z",
+          "Ctrl + S",
+          "Ctrl + C",
+          "Ctrl + P"
+        ],
+        "answer": 1,
+        "weight": 1
+      }
+    ],
+    "9": [
+      {
+        "q": "Текст — это информация, записанная с помощью…",
+        "options": [
+          "символов",
+          "движений",
+          "красок",
+          "звуков"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Сколько символов в слове «ТЕКСТ»?",
+        "options": [
+          "5",
+          "3",
+          "6",
+          "4"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какой документ является текстовым?",
+        "options": [
+          "Таблица чисел",
+          "Рисунок",
+          "Фотография",
+          "Рассказ"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного — текстовый процессор?",
+        "options": [
+          "Калькулятор",
+          "LibreOffice Writer",
+          "KolourPaint",
+          "Проигрыватель"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Какое устройство переводит бумажный текст в электронный?",
+        "options": [
+          "Сканер",
+          "Колонки",
+          "Клавиатура",
+          "Принтер"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Как вставить пропущенное слово?",
+        "options": [
+          "Изменить цвет текста",
+          "Нажать Enter",
+          "Поставить курсор и набрать слово",
+          "Нажать Print Screen"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что означает выравнивание текста?",
+        "options": [
+          "Изменение слов",
+          "Печать текста",
+          "Расположение строк по краям страницы",
+          "Удаление текста"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Где должен стоять пробел при наборе текста?",
+        "options": [
+          "Пробел не нужен",
+          "Перед знаком препинания",
+          "С двух сторон от точки",
+          "После знака препинания"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Слово «ИНФОРМАТИКА» содержит 11 символов. Сколько байт нужно при кодировке 1 символ = 1 байт?",
+        "options": [
+          "22",
+          "1",
+          "11",
+          "10"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Что показывает курсор в тексте?",
+        "options": [
+          "Имя файла",
+          "Количество страниц",
+          "Размер шрифта",
+          "Место, где появится следующий символ"
+        ],
+        "answer": 3,
+        "weight": 1
+      }
+    ],
+    "10": [
+      {
+        "q": "Какое утверждение о тексте верно?",
+        "options": [
+          "Текст передаёт только звук",
+          "Текст нельзя сохранить в файл",
+          "Текст состоит только из рисунков",
+          "Текст можно хранить, редактировать и печатать на компьютере"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Что является символом текста?",
+        "options": [
+          "Мелодия",
+          "Буква А",
+          "Рисунок",
+          "Громкий звук"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Что из перечисленного — пример текстового документа?",
+        "options": [
+          "Инструкция",
+          "Картина",
+          "Фотография",
+          "Аудиозапись"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Какая программа является простым текстовым редактором?",
+        "options": [
+          "Калькулятор",
+          "Проводник",
+          "Paint",
+          "Блокнот"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "На каком устройстве мы видим текст при работе?",
+        "options": [
+          "На сканере",
+          "На принтере",
+          "На клавиатуре",
+          "На мониторе"
+        ],
+        "answer": 3,
+        "weight": 1
+      },
+      {
+        "q": "Как отменить последнее действие?",
+        "options": [
+          "Ctrl + Z",
+          "Ctrl + C",
+          "Ctrl + P",
+          "Ctrl + S"
+        ],
+        "answer": 0,
+        "weight": 1
+      },
+      {
+        "q": "Что такое форматирование текста?",
+        "options": [
+          "Удаление текста",
+          "Изменение внешнего вида: шрифт, цвет, выравнивание",
+          "Изменение содержания",
+          "Печать текста"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "Сколько пробелов нужно ставить между словами?",
+        "options": [
+          "Два",
+          "Один",
+          "Сколько угодно",
+          "Три"
+        ],
+        "answer": 1,
+        "weight": 1
+      },
+      {
+        "q": "В тексте 40 строк по 60 символов. Сколько всего символов?",
+        "options": [
+          "100",
+          "240",
+          "2400",
+          "3000"
+        ],
+        "answer": 2,
+        "weight": 1
+      },
+      {
+        "q": "Какое расширение имеет документ LibreOffice Writer?",
+        "options": [
+          ".mp3",
+          ".jpg",
+          ".exe",
+          ".odt"
+        ],
+        "answer": 3,
+        "weight": 1
+      }
+    ]
+  }
+};
+</script>
+
+<script src="../shared/account.js?v=20261209a"></script>
+<script src="../shared/nav-auth.js"></script>
+<script>
+(function initControlWork(){
+  'use strict';
+
+  const student = window.__student || (window.Account && Account.currentStudent());
+  if (!student) return;
+
+  const baseClass = (window.Account && Account.baseClass)
+    ? Account.baseClass(student.class)
+    : student.class;
+  const privileged = !!(window.Account && Account.hasAnyRole &&
+    Account.hasAnyRole(['teacher', 'admin']));
+
+  if (baseClass !== CONTROL_DATA.className && !privileged) {
+    alert('Эта контрольная работа предназначена для ' + CONTROL_DATA.className + '.');
+    window.location.href = '../lessons.html';
+    return;
+  }
+
+  const TITLE = CONTROL_DATA.title;
+  const normClass = (window.Account && Account.normalizeClassName)
+    ? Account.normalizeClassName(student.class)
+    : String(student.class || '').trim();
+  const sub = (window.Account && Account.subclassOf)
+    ? Account.subclassOf(normClass)
+    : '';
+  const allowedClasses = ['5а', '5б', '5в'];
+  function normalizeScheduleClass_(value) {
+    const raw = (window.Account && Account.normalizeClassName)
+      ? Account.normalizeClassName(value)
+      : String(value || '').trim().toLowerCase();
+    const m = /^5([абв])$/i.exec(raw) || /^5\s*([абв])$/i.exec(String(value||'').trim());
+    const letter = m ? m[1].toLowerCase() : '';
+    const cls = letter ? ('5' + letter) : raw;
+    return allowedClasses.indexOf(cls) !== -1 ? cls : '';
+  }
+  const ownScheduleClass = (baseClass === CONTROL_DATA.className) ? normalizeScheduleClass_(normClass) : '';
+  const queryClass = normalizeScheduleClass_(new URLSearchParams(location.search).get('class') || '');
+  const settingsClass = ownScheduleClass || queryClass || '5а';
+  const SETTINGS_KEY = 'control_text_info:' + settingsClass;
+
+  const MAX_SCORE = CONTROL_DATA.maxScore;
+  const variantKeys = Object.keys(CONTROL_DATA.variants).map(Number);
+  const studentKey = (student.accountId || student.id) || 'anonymous';
+  const PROGRESS_KEY = 'controlTextInfo:v1:' + studentKey;
+  const LAST_KEY = 'controlTextInfo:v1:last:' + studentKey;
+  const NEXT_KEY = 'controlTextInfo:v1:next:' + studentKey;
+
+  const blockedCard = document.getElementById('blockedCard');
+  const blockedReason = document.getElementById('blockedReason');
+  const headerSub = document.getElementById('headerSub');
+  const workCard = document.getElementById('workCard');
+  const resultCard = document.getElementById('resultCard');
+  const tasksEl = document.getElementById('tasks');
+  const timerEl = document.getElementById('timer');
+  const timerBox = document.getElementById('timerBox');
+  const progressEl = document.getElementById('progressText');
+  const variantBadge = document.getElementById('variantBadge');
+  const nameDisplay = document.getElementById('studentNameDisplay');
+  const settingsWindow = document.getElementById('settingsWindow');
+  const finalScoreEl = document.getElementById('finalScore');
+  const finalGradeEl = document.getElementById('finalGrade');
+  const finalCommentEl = document.getElementById('finalComment');
+  const sentStatusEl = document.getElementById('sentStatus');
+  const submitBtn = document.getElementById('submitBtn');
+  const restartBtn = document.getElementById('restartBtn');
+  const retryBtn = document.getElementById('retryBtn');
+
+  nameDisplay.textContent = student.name + ' · ' + student.class;
+
+  let settings = null;
+  let variant = null;
+  let record = null;
+  let timerId = null;
+  let submitting = false;
+
+  function formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleString('ru-RU', {
+      day: '2-digit', month: '2-digit', year: 'numeric',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
+  function windowText(s) {
+    if (!s.start && !s.end) return 'Доступ ещё не открыт учителем';
+    return 'Доступ с ' + (formatDate(s.start) || 'начала') +
+      ' до ' + (formatDate(s.end) || 'окончания');
+  }
+
+  function isWithinWindow(s) {
+    if (!s.start && !s.end) return false;
+    const now = Date.now();
+    if (s.start) {
+      const start = new Date(s.start).getTime();
+      if (isFinite(start) && now < start) return false;
+    }
+    if (s.end) {
+      const end = new Date(s.end).getTime();
+      if (isFinite(end) && now > end) return false;
+    }
+    return true;
+  }
+
+  function loadSettings() {
+    if (!window.Account || !Account.getControlSettings) {
+      return Promise.reject(new Error('Сервер не поддерживает настройки доступа. '
+        + 'Обновите страницу позже или обратитесь к учителю.'));
+    }
+
+    let timedOut = false;
+    const timeout = new Promise(function (resolve) {
+      setTimeout(function () { timedOut = true; resolve({ __timeout: true }); }, 8000);
+    });
+    const request = Account.getControlSettings(SETTINGS_KEY)
+      .then(function (s) { return timedOut ? { __timeout: true } : s; })
+      .catch(function (err) { return { __error: err }; });
+
+    return Promise.race([request, timeout]).then(function (s) {
+      if (s && s.__timeout) {
+        throw new Error('Не удалось получить настройки доступа: сервер не ответил вовремя. '
+          + 'Проверьте соединение и нажмите «Проверить снова».');
+      }
+      if (s && s.__error) {
+        var err = s.__error;
+        var msg = (err && err.message) ? err.message : String(err);
+        if (err && err.code === 'UNKNOWN_ACTION') {
+          throw new Error('Сервер не обновлён (нет поддержки настроек доступа). '
+            + 'Нужно заново развернуть Apps Script или подключить новый API.');
+        }
+        throw new Error('Не удалось получить настройки доступа: ' + msg);
+      }
+      if (!s) {
+        throw new Error('Не удалось получить настройки доступа. '
+          + 'Проверьте соединение и попробуйте ещё раз.');
+      }
+      return s;
+    });
+  }
+
+  function showBlocked(reason) {
+    clearInterval(timerId);
+    workCard.classList.add('hidden');
+    resultCard.classList.add('hidden');
+    blockedCard.classList.remove('hidden');
+    blockedReason.textContent = reason;
+    variantBadge.textContent = 'Доступ закрыт';
+  }
+
+  function readProgress() {
+    try {
+      const raw = localStorage.getItem(PROGRESS_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      return (data && typeof data === 'object') ? data : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveProgress() {
+    try {
+      localStorage.setItem(PROGRESS_KEY, JSON.stringify(progress));
+    } catch (e) {
+      console.warn('Не удалось сохранить прогресс контрольной:', e);
+    }
+  }
+
+  let progress = readProgress();
+
+  function ensureRecord(v) {
+    if (!progress[v]) {
+      progress[v] = {
+        startedAt: new Date().toISOString(),
+        durationMinutes: settings.durationMinutes,
+        answers: [],
+        finished: false
+      };
+    }
+    if (!progress[v].startedAt) progress[v].startedAt = new Date().toISOString();
+    if (!progress[v].durationMinutes) progress[v].durationMinutes = settings.durationMinutes;
+    if (!Array.isArray(progress[v].answers)) progress[v].answers = [];
+    saveProgress();
+    return progress[v];
+  }
+
+  function completedLocal() {
+    const set = new Set();
+    Object.keys(progress).forEach(function (k) {
+      if (progress[k] && progress[k].finished) set.add(Number(k));
+    });
+    return set;
+  }
+
+  function loadCompleted() {
+    const local = completedLocal();
+    if (!window.Account || !Account.isLoggedIn || !Account.isLoggedIn()) {
+      return Promise.resolve(local);
+    }
+
+    let timedOut = false;
+    const timeout = new Promise(function (resolve) {
+      setTimeout(function () { timedOut = true; resolve(null); }, 3000);
+    });
+
+    const request = Account.getMyResults().then(function (rows) {
+      if (timedOut) return null;
+      const set = new Set(local);
+      (rows || []).forEach(function (r) {
+        if (String(r.lesson || '') !== TITLE) return;
+        const match = /^Вариант\s+(\d+)$/.exec(String(r.variant || ''));
+        if (match) set.add(Number(match[1]));
+      });
+      return set;
+    }).catch(function () { return null; });
+
+    return Promise.race([request, timeout]).then(function (set) {
+      return set || local;
+    });
+  }
+
+  function chooseVariant(completed) {
+    const forced = parseInt(new URLSearchParams(window.location.search).get('variant'), 10);
+    if (forced >= 1 && forced <= 10) return forced;
+
+    let wantsNext = false;
+    try {
+      wantsNext = !!sessionStorage.getItem(NEXT_KEY);
+      if (wantsNext) sessionStorage.removeItem(NEXT_KEY);
+    } catch (e) {}
+
+    let last = null;
+    try { last = Number(localStorage.getItem(LAST_KEY)) || null; } catch (e) {}
+
+    if (!wantsNext && last && progress[last] && progress[last].finished) return last;
+
+    const available = variantKeys.filter(function (v) { return !completed.has(v); });
+    if (!available.length) return last || 1;
+
+    if (!wantsNext && last && progress[last] && progress[last].startedAt &&
+        !progress[last].finished && !completed.has(last)) {
+      return last;
+    }
+
+    return available[Math.floor(Math.random() * available.length)];
+  }
+
+  function escapeHtml(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function gradeInfo(pct) {
+    if (pct >= 85) return { grade: 5, comment: 'Отличный результат.' };
+    if (pct >= 65) return { grade: 4, comment: 'Хороший результат.' };
+    if (pct >= 45) return { grade: 3, comment: 'Удовлетворительный результат.' };
+    return { grade: 2, comment: 'Нужно повторить тему «Текст как форма представления информации».' };
+  }
+
+  function formatTime(ms) {
+    const total = Math.max(0, Math.ceil(ms / 1000));
+    const m = Math.floor(total / 60);
+    const s = total % 60;
+    return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  function answeredCount() {
+    let count = 0;
+    const tasks = CONTROL_DATA.variants[variant] || [];
+    tasks.forEach(function (_, i) {
+      const checked = tasksEl.querySelector('input[name="ans' + i + '"]:checked');
+      if (checked) count++;
+    });
+    return count;
+  }
+
+  function updateProgressText() {
+    progressEl.textContent = 'Отвечено ' + answeredCount() + ' из 10';
+  }
+
+  function weightLabel(weight) {
+    const w = Number(weight) || 1;
+    const word = w === 1 ? 'балл' : (w < 5 ? 'балла' : 'баллов');
+    return '(' + w + ' ' + word + ')';
+  }
+
+  function renderTasks() {
+    const tasks = CONTROL_DATA.variants[variant];
+    tasksEl.innerHTML = tasks.map(function (t, i) {
+      const saved = (record.answers && record.answers[i]);
+      const options = (t.options || []).map(function (opt, j) {
+        const checked = String(saved) === String(j) ? ' checked' : '';
+        return '<label class="choice-label">' +
+          '<input type="radio" name="ans' + i + '" value="' + j + '"' + checked + '>' +
+          '<span>' + escapeHtml(opt) + '</span>' +
+        '</label>';
+      }).join('');
+      return '<div class="task" data-task="' + i + '">' +
+        '<div class="q">' + (i + 1) + '. ' + escapeHtml(t.q) +
+        '<span class="task-weight">' + weightLabel(t.weight || 1) + '</span></div>' +
+        '<div class="choice-list">' + options + '</div>' +
+        '</div>';
+    }).join('');
+
+    tasksEl.querySelectorAll('input[type=radio]').forEach(function (inp) {
+      inp.addEventListener('change', function () {
+        const i = Number(this.name.slice(3));
+        record.answers[i] = Number(this.value);
+        saveProgress();
+        updateProgressText();
+      });
+    });
+    updateProgressText();
+  }
+
+  function lockInputs() {
+    tasksEl.querySelectorAll('input[type=radio]').forEach(function (inp) {
+      inp.disabled = true;
+    });
+    submitBtn.disabled = true;
+  }
+
+  function startTimer() {
+    clearInterval(timerId);
+    const durationMs = (Number(record.durationMinutes) || settings.durationMinutes) * 60 * 1000;
+
+    function tick() {
+      if (settings.end && !privileged) {
+        const windowEnd = new Date(settings.end).getTime();
+        if (isFinite(windowEnd) && Date.now() > windowEnd) {
+          clearInterval(timerId);
+          finishWork(true);
+          return;
+        }
+      }
+
+      const elapsed = Date.now() - new Date(record.startedAt).getTime();
+      const left = durationMs - elapsed;
+      timerEl.textContent = formatTime(left);
+      timerBox.classList.toggle('warning', left < 5 * 60 * 1000);
+
+      if (left <= 0) {
+        clearInterval(timerId);
+        finishWork(true);
+      }
+    }
+
+    tick();
+    if (!record.finished) timerId = setInterval(tick, 1000);
+  }
+
+  function showResult(score, auto) {
+    clearInterval(timerId);
+    workCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+    lockInputs();
+
+    const pct = score / MAX_SCORE * 100;
+    const info = gradeInfo(pct);
+    finalScoreEl.textContent = 'Набрано ' + score + ' из ' + MAX_SCORE + ' баллов (' + Math.round(pct) + '%)';
+    finalGradeEl.textContent = 'Оценка: ' + info.grade;
+    finalCommentEl.textContent = (auto ? 'Время вышло. Работа сдана автоматически. ' : '') + info.comment;
+    sentStatusEl.textContent = 'Отправляем результат учителю…';
+  }
+
+  function sendResult(score, details) {
+    const payload = {
+      studentName: student.name,
+      className: CONTROL_DATA.className,
+      lesson: TITLE,
+      variant: 'Вариант ' + variant,
+      score: score,
+      maxScore: MAX_SCORE,
+      grade: gradeInfo(score / MAX_SCORE * 100).grade,
+      workType: 'test',
+      details: details || []
+    };
+
+    window.Account.saveResult(payload).then(function () {
+      record.resultSent = true;
+      saveProgress();
+      sentStatusEl.textContent = '✅ Результат сохранён в журнале учителя.';
+    }).catch(function (err) {
+      console.warn('Результат контрольной поставлен в очередь:', err, payload);
+      sentStatusEl.textContent = '⏳ Результат поставлен в очередь и будет отправлен позже.';
+    });
+  }
+
+  function finishWork(auto) {
+    if (submitting || record.finished) return;
+    submitting = true;
+
+    const tasks = CONTROL_DATA.variants[variant] || [];
+    const answers = [];
+    tasks.forEach(function (_, i) {
+      const checked = tasksEl.querySelector('input[name="ans' + i + '"]:checked');
+      answers[i] = checked ? Number(checked.value) : null;
+    });
+    record.answers = answers;
+
+    let score = 0;
+    const details = tasks.map(function (t, i) {
+      const weight = Number(t.weight || 1);
+      const correct = answers[i] === t.answer;
+      if (correct) score += weight;
+      return {
+        n: i + 1,
+        weight: weight,
+        earned: correct ? weight : 0,
+        correct: correct
+      };
+    });
+
+    record.finished = true;
+    record.finishedAt = new Date().toISOString();
+    record.score = score;
+    record.maxScore = MAX_SCORE;
+    record.grade = gradeInfo(score / MAX_SCORE * 100).grade;
+    record.details = details;
+    record.resultSent = false;
+
+    try { localStorage.setItem(LAST_KEY, String(variant)); } catch (e) {}
+    saveProgress();
+
+    showResult(score, auto);
+    sendResult(score, details);
+  }
+
+  function showFinished() {
+    const score = Number(record.score) || 0;
+    renderTasks();
+    showResult(score, false);
+    sentStatusEl.textContent = record.resultSent
+      ? '✅ Результат сохранён в журнале учителя.'
+      : '⏳ Если результат не был отправлен, он будет дослан при восстановлении связи.';
+  }
+
+  function showAllDone() {
+    workCard.classList.add('hidden');
+    resultCard.classList.remove('hidden');
+    variantBadge.textContent = 'Все варианты сданы';
+    finalScoreEl.textContent = 'Вы выполнили все 10 вариантов контрольной работы.';
+    finalGradeEl.textContent = '';
+    finalCommentEl.textContent = 'Если нужно посмотреть другой вариант, обратитесь к учителю.';
+    sentStatusEl.textContent = '';
+    restartBtn.style.display = 'none';
+  }
+
+  submitBtn.addEventListener('click', function () {
+    finishWork(false);
+  });
+
+  restartBtn.addEventListener('click', function () {
+    try { sessionStorage.setItem(NEXT_KEY, '1'); } catch (e) {}
+    window.location.reload();
+  });
+
+  retryBtn.addEventListener('click', function () {
+    window.location.reload();
+  });
+
+  blockedCard.classList.add('hidden');
+  workCard.classList.add('hidden');
+  resultCard.classList.add('hidden');
+
+  loadSettings().then(function (s) {
+    settings = s;
+    headerSub.textContent = '5 класс · 10 заданий · ' + settings.durationMinutes +
+      ' минут · максимум ' + MAX_SCORE + ' баллов';
+    const classLabel = settingsClass;
+    var previewLinks = '';
+    if (privileged) {
+      previewLinks = ' <span style="margin-left:8px;">Просмотр расписания: ' +
+        ['5а','5б','5в'].map(function (c) {
+          return '<a href="?class=' + encodeURIComponent(c) + '" style="color:#1d4ed8;font-weight:700;margin-right:6px;">' + c + '</a>';
+        }).join('') + '</span>';
+    }
+    settingsWindow.innerHTML = 'Расписание для <b>' + classLabel + '</b>: ' + windowText(settings) +
+      '. На выполнение отводится ' + settings.durationMinutes + ' минут;' +
+      ' по истечении времени работа будет сдана автоматически.' + previewLinks;
+
+    if (!isWithinWindow(settings) && !privileged) {
+      const reason = !formatDate(settings.start) && !formatDate(settings.end)
+        ? 'Время доступа для класса ' + classLabel + ' не настроено. Обратитесь к учителю.'
+        : 'Для класса ' + classLabel + ': ' + windowText(settings) + '. Сейчас вне этого интервала.';
+      showBlocked(reason);
+      return;
+    }
+
+    return loadCompleted().then(function (completed) {
+      const forced = parseInt(new URLSearchParams(location.search).get('variant'), 10);
+      const forcedValid = forced >= 1 && forced <= 10;
+      const allDone = variantKeys.every(function (v) { return completed.has(v); });
+
+      if (allDone && !forcedValid) {
+        let last = null;
+        try { last = Number(localStorage.getItem(LAST_KEY)) || null; } catch (e) {}
+        if (!last || !progress[last] || !progress[last].finished) {
+          showAllDone();
+          return;
+        }
+      }
+
+      variant = chooseVariant(completed);
+      record = ensureRecord(variant);
+      variantBadge.textContent = 'Вариант ' + variant;
+      workCard.classList.remove('hidden');
+
+      if (record.finished) {
+        showFinished();
+        return;
+      }
+
+      renderTasks();
+      startTimer();
+    });
+  }).catch(function (err) {
+    showBlocked(err && err.message ? err.message : String(err));
+  });
+})();
+</script>
+
+</body>
+</html>

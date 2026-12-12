@@ -16,6 +16,7 @@
     </div>
     <div class="dash-actions">
       <a class="dash-btn ghost" href="lessons.html">📚 Уроки</a>
+      <a class="dash-btn ghost" href="5-class/control-5-text-key.html">🔑 Ключ: текст 5 кл.</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
       <a class="dash-btn ghost" href="6-class/control-6-graphic-editor-key.html">🔑 Ключ: граф. редактор 6 кл.</a>
       <a class="dash-btn ghost" href="teacher.html">📊 Все результаты</a>
@@ -33,8 +34,10 @@
     <div class="dash-actions">
       <a class="dash-btn ghost" href="lessons.html">📘 Уроки и контрольные</a>
       <a class="dash-btn ghost" href="trainer/index.html">🎯 ВПР · ОГЭ · ЕГЭ</a>
+      <a class="dash-btn ghost" href="5-class/control-5-text.html">📝 Контрольная: текст 5 кл.</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration.html">📝 Контрольная: системы счисления</a>
       <a class="dash-btn ghost" href="6-class/control-6-graphic-editor.html">🎨 Контрольная: граф. редактор 6 кл.</a>
+      <a class="dash-btn ghost" href="5-class/control-5-text-key.html">🔑 Ключ: текст 5 кл.</a>
       <a class="dash-btn ghost" href="10-class/control-10-numeration-key.html">🔑 Ключ: системы счисления</a>
       <a class="dash-btn ghost" href="6-class/control-6-graphic-editor-key.html">🔑 Ключ: граф. редактор 6 кл.</a>
     </div>
@@ -117,6 +120,7 @@
       <label for="controlClassFilter">Фильтр по классу</label>
       <select id="controlClassFilter">
         <option value="">Все классы</option>
+        <option value="5 класс">5 класс</option>
         <option value="6 класс">6 класс</option>
         <option value="10 класс">10 класс</option>
       </select>
@@ -142,6 +146,29 @@
       <div class="btn-row" style="margin-top:12px;">
         <button class="dash-btn" type="button" id="numControlSaveBtn">💾 Сохранить расписание 10 классов</button>
         <span class="dash-muted" id="numControlStatus"></span>
+      </div>
+    </div>
+
+    <div class="control-section" data-control-class="5 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
+      <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">📝 Текст как форма представления информации (5 класс)</h3>
+      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5в.</p>
+      <div style="overflow-x:auto;">
+        <table class="dash-table" style="min-width:760px;">
+          <thead>
+            <tr>
+              <th>Класс</th>
+              <th>Доступ с</th>
+              <th>Доступ до</th>
+              <th>Минут</th>
+              <th>Статус</th>
+            </tr>
+          </thead>
+          <tbody id="textControlRows"></tbody>
+        </table>
+      </div>
+      <div class="btn-row" style="margin-top:12px;">
+        <button class="dash-btn" type="button" id="textControlSaveBtn">💾 Сохранить расписание 5 классов</button>
+        <span class="dash-muted" id="textControlStatus"></span>
       </div>
     </div>
 
@@ -1211,8 +1238,117 @@
     });
   }
 
+  /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 5 КЛАСС: ТЕКСТ ---------- */
+
+  var TEXT_CONTROL_CLASSES = ['5а', '5б', '5в'];
+
+  function textKey_(cls) {
+    return 'control_text_info:' + cls;
+  }
+
+  function textStatus_(text) {
+    var el = document.getElementById('textControlStatus');
+    if (el) el.textContent = text;
+  }
+
+  function renderTextControlRows_() {
+    var tbody = document.getElementById('textControlRows');
+    if (!tbody) return;
+    tbody.innerHTML = TEXT_CONTROL_CLASSES.map(function (cls) {
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      return '<tr data-cls="' + cls + '">' +
+        '<td><b>' + cls + '</b></td>' +
+        '<td><input type="datetime-local" id="tcStart_' + id + '"></td>' +
+        '<td><input type="datetime-local" id="tcEnd_' + id + '"></td>' +
+        '<td><input type="number" min="1" max="240" step="1" value="40" id="tcDur_' + id + '" style="width:90px"></td>' +
+        '<td class="dash-muted" id="tcState_' + id + '">—</td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function loadTextControlSettings_() {
+    renderTextControlRows_();
+    var tbody = document.getElementById('textControlRows');
+    if (!tbody) return Promise.resolve();
+
+    return Promise.all(TEXT_CONTROL_CLASSES.map(function (cls) {
+      return Account.getControlSettings(textKey_(cls)).then(function (settings) {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var start = document.getElementById('tcStart_' + id);
+        var end = document.getElementById('tcEnd_' + id);
+        var dur = document.getElementById('tcDur_' + id);
+        var state = document.getElementById('tcState_' + id);
+        if (start) start.value = inputDate_(settings.start);
+        if (end) end.value = inputDate_(settings.end);
+        if (dur) dur.value = settings.durationMinutes || 40;
+        if (state) state.textContent = (settings.start || settings.end)
+          ? 'Окно задано'
+          : 'Закрыто (нет дат)';
+      }).catch(function () {
+        var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+        var state = document.getElementById('tcState_' + id);
+        if (state) state.textContent = 'Ошибка загрузки';
+      });
+    })).then(function () {
+      textStatus_('Расписание загружено.');
+    }).catch(function () {
+      textStatus_('Не удалось загрузить часть расписания.');
+    });
+  }
+
+  function saveTextControlSettings_() {
+    var btn = document.getElementById('textControlSaveBtn');
+    var payloads = [];
+    for (var i = 0; i < TEXT_CONTROL_CLASSES.length; i++) {
+      var cls = TEXT_CONTROL_CLASSES[i];
+      var id = cls.replace(/[^a-zа-я0-9]/gi, '');
+      var start = isoDate_(document.getElementById('tcStart_' + id).value);
+      var end = isoDate_(document.getElementById('tcEnd_' + id).value);
+      var duration = Number(document.getElementById('tcDur_' + id).value);
+      if (start && end && new Date(start).getTime() >= new Date(end).getTime()) {
+        textStatus_('Ошибка: для ' + cls + ' окончание должно быть позже начала.');
+        return;
+      }
+      if (!isFinite(duration) || duration < 1 || duration > 240) {
+        textStatus_('Ошибка: для ' + cls + ' укажите длительность от 1 до 240 минут.');
+        return;
+      }
+      payloads.push({ key: textKey_(cls), start: start, end: end, durationMinutes: duration, cls: cls });
+    }
+
+    if (btn) btn.disabled = true;
+    textStatus_('Сохраняем…');
+
+    var chain = Promise.resolve();
+    payloads.forEach(function (p) {
+      chain = chain.then(function () {
+        return Account.saveControlSettings({
+          key: p.key,
+          start: p.start,
+          end: p.end,
+          durationMinutes: p.durationMinutes
+        }).then(function () {
+          var id = p.cls.replace(/[^a-zа-я0-9]/gi, '');
+          var state = document.getElementById('tcState_' + id);
+          if (state) state.textContent = (p.start || p.end) ? 'Сохранено' : 'Закрыто (нет дат)';
+        });
+      });
+    });
+
+    chain.then(function () {
+      textStatus_('✅ Расписание для 5а, 5б, 5в сохранено.');
+    }).catch(function (err) {
+      textStatus_('Ошибка: ' + (err && err.message ? err.message : err));
+    }).then(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
   var numSaveBtn = document.getElementById('numControlSaveBtn');
   if (numSaveBtn) numSaveBtn.addEventListener('click', saveNumControlSettings_);
+
+  var textSaveBtn = document.getElementById('textControlSaveBtn');
+  if (textSaveBtn) textSaveBtn.addEventListener('click', saveTextControlSettings_);
 
   var graphicSaveBtn = document.getElementById('graphicControlSaveBtn');
   if (graphicSaveBtn) graphicSaveBtn.addEventListener('click', saveGraphicControlSettings_);
@@ -1261,6 +1397,12 @@
     loadGraphicControlSettings_();
   } catch (e) {
     graphicStatus_('Не удалось загрузить расписание.');
+  }
+
+  try {
+    loadTextControlSettings_();
+  } catch (e) {
+    textStatus_('Не удалось загрузить расписание.');
   }
 })();
 </script>
