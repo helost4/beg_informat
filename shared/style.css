@@ -676,6 +676,18 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;margin-top:30px;pad
   background:#eff6ff;border-radius:10px;padding:12px 14px;color:#1e40af;
   font-size:.92rem;
 }
+.ps-email{
+  background:#eff6ff;border:1px solid #93c5fd;border-radius:12px;
+  padding:12px 14px;color:#1e3a8a;font-size:.9rem;line-height:1.55;
+  margin-bottom:12px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+}
+.ps-email a{color:#1d4ed8;font-weight:700;}
+.ps-mail{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  background:#2563eb;color:#fff !important;border-radius:10px;padding:10px 14px;
+  font-weight:800;font-size:.88rem;white-space:nowrap;box-shadow:0 4px 12px rgba(37,99,235,.22);
+}
+.ps-mail:hover{background:#1d4ed8;}
 .ps-form{display:flex;flex-direction:column;gap:10px;align-items:flex-start;}
 .ps-file{
   width:100%;padding:10px;border:2px dashed #93c5fd;border-radius:12px;

@@ -54,9 +54,20 @@
 
     var lesson = section.dataset.lesson || 'Практическая работа';
     var workType = section.dataset.workType || 'practice';
+    var email = String(section.dataset.email || '').trim();
     var labels = (section.dataset.labels || '').split(',')
       .map(function (s) { return s.trim(); }).filter(Boolean);
     if (!labels.length) labels = DEFAULT_LABELS.slice();
+
+    var mailHref = '';
+    if (email) {
+      var subject = lesson;
+      var body = 'Здравствуйте!\n\nОтправляю файл практической работы: ' + lesson +
+        '.\n\nФИО: \nКласс: \n\nФайл прикреплён к письму.';
+      mailHref = 'mailto:' + encodeURIComponent(email) +
+        '?subject=' + encodeURIComponent(subject) +
+        '&body=' + encodeURIComponent(body);
+    }
 
     section.innerHTML =
       '<div class="ps-box">' +
@@ -68,6 +79,14 @@
             'Учитель откроет файл и поставит оценку в своём кабинете.</p>' +
           '</div>' +
         '</div>' +
+        (email
+          ? '<div class="ps-email">' +
+              '<div><b>Отправка на почту:</b> прикрепите файл к письму и отправьте на ' +
+                '<a href="' + esc(mailHref) + '">' + esc(email) + '</a>. ' +
+                'В тему письма уже подставлено название работы.</div>' +
+              '<a class="ps-mail" href="' + esc(mailHref) + '">✉️ Отправить на почту</a>' +
+            '</div>'
+          : '') +
         '<div class="ps-login" hidden>Нужно <a href="login.html">войти в аккаунт</a>, ' +
           'чтобы сдать работу.</div>' +
         '<div class="ps-form">' +
