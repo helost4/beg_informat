@@ -55,6 +55,7 @@
     var lesson = section.dataset.lesson || 'Практическая работа';
     var workType = section.dataset.workType || 'practice';
     var email = String(section.dataset.email || '').trim();
+    var emailOnly = section.dataset.emailOnly === 'true' || section.dataset.submitMode === 'email';
     var labels = (section.dataset.labels || '').split(',')
       .map(function (s) { return s.trim(); }).filter(Boolean);
     if (!labels.length) labels = DEFAULT_LABELS.slice();
@@ -75,8 +76,10 @@
           '<div class="ps-icon">📎</div>' +
           '<div>' +
             '<h3>Сдать файл практической работы</h3>' +
-            '<p>Сохраните документ в формате ODF, затем прикрепите его здесь. ' +
-            'Учитель откроет файл и поставит оценку в своём кабинете.</p>' +
+            '<p>' + (emailOnly
+              ? 'Сохраните документ в формате ODF, затем отправьте его учителю на почту.'
+              : 'Сохраните документ в формате ODF, затем прикрепите его здесь. ' +
+                'Учитель откроет файл и поставит оценку в своём кабинете.') + '</p>' +
           '</div>' +
         '</div>' +
         (email
@@ -87,22 +90,25 @@
               '<a class="ps-mail" href="' + esc(mailHref) + '">✉️ Отправить на почту</a>' +
             '</div>'
           : '') +
-        '<div class="ps-login" hidden>Нужно <a href="login.html">войти в аккаунт</a>, ' +
-          'чтобы сдать работу.</div>' +
-        '<div class="ps-form">' +
-          '<input type="file" class="ps-file" multiple ' +
-            'accept=".odt,.ods,.odp,.odf">' +
-          '<div class="ps-hint">Можно выбрать несколько файлов: например, таблицу ' +
-            '<b>.ods</b> и отчёт <b>.odt</b>. До 2 МБ на файл, только ODF.</div>' +
-          '<div class="ps-pending" hidden></div>' +
-          '<button type="button" class="ps-submit" disabled>Прикрепить файлы</button>' +
-          '<div class="ps-status" hidden></div>' +
-        '</div>' +
-        '<div class="ps-list-wrap">' +
-          '<h4>Мои сданные файлы</h4>' +
-          '<div class="ps-list"><div class="ps-muted">Загрузка…</div></div>' +
-        '</div>' +
+        (emailOnly ? '' :
+          '<div class="ps-login" hidden>Нужно <a href="login.html">войти в аккаунт</a>, ' +
+            'чтобы сдать работу.</div>' +
+          '<div class="ps-form">' +
+            '<input type="file" class="ps-file" multiple ' +
+              'accept=".odt,.ods,.odp,.odf">' +
+            '<div class="ps-hint">Можно выбрать несколько файлов: например, таблицу ' +
+              '<b>.ods</b> и отчёт <b>.odt</b>. До 2 МБ на файл, только ODF.</div>' +
+            '<div class="ps-pending" hidden></div>' +
+            '<button type="button" class="ps-submit" disabled>Прикрепить файлы</button>' +
+            '<div class="ps-status" hidden></div>' +
+          '</div>' +
+          '<div class="ps-list-wrap">' +
+            '<h4>Мои сданные файлы</h4>' +
+            '<div class="ps-list"><div class="ps-muted">Загрузка…</div></div>' +
+          '</div>') +
       '</div>';
+
+    if (emailOnly) return;
 
     var fileInput = section.querySelector('.ps-file');
     var pendingBox = section.querySelector('.ps-pending');
