@@ -157,29 +157,81 @@
     </div>
   </div>
   <div class="card hidden" id="mindmapSection">
-    <h2><span class="icon">🧠</span> Интеллект-карта темы</h2>
-    <p class="muted">Схема основных понятий. Нажми на ветку, чтобы раскрыть.</p>
-    <div id="mindmapContainer"></div>
+    <h2><span class="icon">🧠</span> Интеллект-карта</h2>
+    <p class="muted" style="margin:-8px 0 14px">Кликните по узлу, чтобы раскрыть/свернуть ветвь</p>
+    <div id="mindmapBox"></div>
   </div>
 
   <div class="card hidden" id="solutionsSection">
-    <h2><span class="icon">📐</span> Разбор задач</h2>
-    <p class="muted">Разберите примеры, затем попробуйте решить похожие задания в тесте.</p>
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
     <div id="solutionsList"></div>
   </div>
 
   <div class="card hidden" id="testSection">
-    <h2><span class="icon">✏️</span> Проверочный тест</h2>
-    <p class="muted">Ответь на вопросы по теме. В текстовых заданиях вводи число или формулу по смыслу.</p>
-    <div id="testContainer"></div>
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">
+        👤 Ученик: <span id="studentNameDisplay">—</span>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">
+        ФИО подставлено из вашего входа и будет отправлено в журнал учителя.
+      </div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
   </div>
 
   <div class="card hidden" id="homeworkSection">
     <h2><span class="icon">🏠</span> Домашнее задание</h2>
-    <p class="muted">Выполни задания и сохрани ответы. Можно загрузить фото/файл решения.</p>
+    <p class="muted" style="margin:-8px 0 16px">
+      Задания для отработки навыков дома.
+    </p>
     <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
   </div>
 
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text">
+          <span id="ringPercent">0%</span>
+          <small>выполнено</small>
+        </div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>УМК К.Ю. Полякова · Интерактивный урок · 10 класс</footer>
 </div>
 
 <script>
