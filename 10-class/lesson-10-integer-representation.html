@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Представление целых чисел в памяти компьютера — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .bit-grid {
+    background:#0f172a;color:#e2e8f0;padding:18px;border-radius:14px;
+    margin:16px 0;overflow-x:auto;font-family:Consolas,monospace;
+  }
+  .bit-row { display:flex; gap:6px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  .bit-cell {
+    width:42px; height:48px; border-radius:10px; display:flex; align-items:center;
+    justify-content:center; font-size:1.3rem; font-weight:800; flex:none;
+    border:2px solid #475569; background:#1e293b; color:#f8fafc;
+  }
+  .bit-cell.sign { border-color:#f59e0b; background:#451a03; color:#fcd34d; }
+  .bit-cell.one { border-color:#22c55e; background:#052e16; color:#86efac; }
+  .bit-cell.zero { border-color:#64748b; background:#1e293b; color:#cbd5e1; }
+  .bit-cell.overflow { border-color:#ef4444; background:#450a0a; color:#fca5a5; }
+  .bit-label { font-size:.78rem; color:#94a3b8; margin-top:4px; text-align:center; }
+  .bit-col { display:flex; flex-direction:column; align-items:center; }
+  .range-box {
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin:16px 0;
+  }
+  .range-card {
+    background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;
+  }
+  .range-card h4{margin:0 0 8px;color:#1e293b;font-size:1rem;}
+  .range-card .formula{
+    font-family:Consolas,monospace;background:#f1f5f9;padding:8px 10px;border-radius:8px;
+    color:#0f172a;font-size:.92rem;margin:8px 0;line-height:1.6;
+  }
+  .range-card .example{color:#475569;font-size:.88rem;line-height:1.55;}
+  .calc-box{
+    background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:18px;margin:16px 0;
+  }
+  .calc-box label{display:block;font-weight:700;color:#334155;margin:10px 0 6px;font-size:.92rem;}
+  .calc-box input,.calc-box select{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid #94a3b8;
+    font-size:1rem;font-family:Consolas,monospace;box-sizing:border-box;
+  }
+  .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  .calc-btn{
+    margin-top:12px;border:none;border-radius:10px;padding:10px 18px;cursor:pointer;
+    background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:.95rem;
+  }
+  .calc-res{
+    margin-top:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;
+    padding:14px;color:#1e3a8a;line-height:1.7;display:none;
+  }
+  .calc-res .bad{color:#b91c1c;font-weight:700;}
+  .calc-res .good{color:#166534;font-weight:700;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+</style>
+</head>
+<body>
+
+<div class="bubble-field" aria-hidden="true">
+  <span class="bubble" style="top:8%; left:6%; animation-delay:0s;">💾</span>
+  <span class="bubble" style="top:22%; left:88%; animation-delay:1s;">0️⃣</span>
+  <span class="bubble" style="top:55%; left:7%; animation-delay:2s;">1️⃣</span>
+  <span class="bubble" style="top:78%; left:86%; animation-delay:1.5s;">🧮</span>
+  <span class="bubble" style="top:40%; left:48%; animation-delay:.5s;">💻</span>
+  <span class="bubble" style="top:90%; left:42%; animation-delay:2.5s;">⚠️</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">💾</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze">
+        <span class="badge-icon">🥉</span> Новичок
+      </div>
+      <div class="badge-slot" id="badgeSilver">
+        <span class="badge-icon">🥈</span> Исследователь
+      </div>
+      <div class="badge-slot" id="badgeGold">
+        <span class="badge-icon">🥇</span> Эксперт
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+
+    <div class="card" style="margin-top:20px;background:#eff6ff;">
+      <h3>🧮 Калькулятор разрядной сетки</h3>
+      <p class="muted">Проверьте, помещается ли число в выбранную разрядную сетку и как оно выглядит в памяти.</p>
+      <div class="calc-box">
+        <div class="calc-grid">
+          <div>
+            <label for="calcBits">Количество разрядов (бит)</label>
+            <select id="calcBits">
+              <option value="4">4 бита</option>
+              <option value="8" selected>8 бит (1 байт)</option>
+              <option value="16">16 бит (2 байта)</option>
+            </select>
+          </div>
+          <div>
+            <label for="calcType">Тип числа</label>
+            <select id="calcType">
+              <option value="unsigned">Беззнаковое (только ≥ 0)</option>
+              <option value="signed">Знаковое (дополнительный код)</option>
+            </select>
+          </div>
+          <div>
+            <label for="calcNum">Десятичное число</label>
+            <input type="number" id="calcNum" value="200" step="1">
+          </div>
+        </div>
+        <button type="button" class="calc-btn" id="calcBtn">Показать представление</button>
+        <div class="calc-res" id="calcRes"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта темы</h2>
+    <p class="muted">Схема основных понятий. Нажми на ветку, чтобы раскрыть.</p>
+    <div id="mindmapContainer"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач</h2>
+    <p class="muted">Разберите примеры, затем попробуйте решить похожие задания в тесте.</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">✏️</span> Проверочный тест</h2>
+    <p class="muted">Ответь на вопросы по теме. В текстовых заданиях вводи число или формулу по смыслу.</p>
+    <div id="testContainer"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted">Выполни задания и сохрани ответы. Можно загрузить фото/файл решения.</p>
+    <div id="homeworkTasks"></div>
+  </div>
+
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Представление целых чисел в памяти компьютера",
+  subtitle: "10 класс · Данные в компьютере · Разрядная сетка и переполнение",
+  className: "10 класс",
+
+  goal: "Понять, как целые числа хранятся в памяти компьютера в двоичном виде, почему диапазон значений ограничен количеством разрядов и что происходит при переполнении разрядной сетки.",
+
+  tasks: [
+    "Повторить перевод целых чисел в двоичную систему счисления.",
+    "Выяснить, что такое разрядная сетка и как она ограничивает диапазон чисел.",
+    "Научиться вычислять диапазон беззнаковых и знаковых целых чисел для n бит.",
+    "Разобрать, что такое переполнение разрядной сетки и к каким ошибкам оно приводит."
+  ],
+
+  theory: [
+    {
+      title: "💾 Как компьютер хранит целые числа",
+      image: "💾 0️⃣ 1️⃣",
+      body: `<p>Компьютер хранит всю информацию в виде двоичных кодов — последовательностей <b>0</b> и <b>1</b>. Целые числа тоже переводятся в двоичную систему.</p>
+             <p>Для хранения числа выделяется фиксированное количество ячеек памяти — <b>разрядная сетка</b>. Каждый разряд (бит) хранит одну двоичную цифру.</p>
+             <div class="note-box">
+               <b>Разрядная сетка</b> — это фиксированное количество разрядов (битов), отведённое в памяти компьютера для записи числа.
+             </div>
+             <p>Обычно используют 8, 16, 32 или 64 бита. Например, 8 бит = 1 байт.</p>
+             <div class="bit-grid">
+               <div style="margin-bottom:8px;color:#93c5fd;font-weight:700;">Пример: число 41 в 8-битной сетке</div>
+               <div class="bit-row">
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">128</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">64</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">32</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">16</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">8</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">4</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">2</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">1</div></div>
+               </div>
+               <div style="color:#86efac;margin-top:8px;">00101001₂ = 32 + 8 + 1 = 41₁₀</div>
+             </div>`
+    },
+    {
+      title: "📏 Ограниченность диапазона",
+      image: "📏 🔢 ⛔",
+      body: `<p>Если число разрядов фиксировано, то количество разных комбинаций из 0 и 1 тоже ограничено. Значит, и диапазон чисел, которые можно записать, <b>ограничен</b>.</p>
+             <p>Для <b>n</b> бит существует <b>2<sup>n</sup></b> разных комбинаций.</p>
+             <div class="range-box">
+               <div class="range-card">
+                 <h4>Беззнаковое целое</h4>
+                 <p class="example">Все разряды используются для записи числа (только 0 и положительные).</p>
+                 <div class="formula">0 ≤ N ≤ 2<sup>n</sup> − 1</div>
+                 <p class="example"><b>8 бит:</b> 0 … 255<br><b>16 бит:</b> 0 … 65 535</p>
+               </div>
+               <div class="range-card">
+                 <h4>Знаковое целое (дополнительный код)</h4>
+                 <p class="example">Один бит уходит под знак, остальные — под значение. В современных компьютерах используется дополнительный код.</p>
+                 <div class="formula">−2<sup>n−1</sup> ≤ N ≤ 2<sup>n−1</sup> − 1</div>
+                 <p class="example"><b>8 бит:</b> −128 … 127<br><b>16 бит:</b> −32 768 … 32 767</p>
+               </div>
+             </div>
+             <table class="mini-table">
+               <tr><th>Разрядов</th><th>Беззнаковый диапазон</th><th>Знаковый диапазон</th></tr>
+               <tr><td>4</td><td>0 … 15</td><td>−8 … 7</td></tr>
+               <tr><td>8</td><td>0 … 255</td><td>−128 … 127</td></tr>
+               <tr><td>16</td><td>0 … 65 535</td><td>−32 768 … 32 767</td></tr>
+               <tr><td>32</td><td>0 … 4 294 967 295</td><td>−2 147 483 648 … 2 147 483 647</td></tr>
+             </table>
+             <div class="ok-box">
+               <b>Вывод:</b> чем больше разрядов выделено под число, тем больше диапазон. Но он всё равно конечный.
+             </div>`
+    },
+    {
+      title: "➕ Знаковый бит и дополнительный код",
+      image: "➕ ➖ 🔣",
+      body: `<p>Для записи отрицательных чисел нужен способ хранить знак. В знаковой разрядной сетке <b>старший (левый) бит</b> обычно используется как знаковый:</p>
+             <ul>
+               <li><code>0</code> — число положительное или ноль;</li>
+               <li><code>1</code> — число отрицательное.</li>
+             </ul>
+             <p>В современных компьютерах отрицательные целые числа хранятся в <b>дополнительном коде</b>. Это позволяет выполнять сложение и вычитание одной схемой.</p>
+             <div class="note-box">
+               <b>Идея дополнительного кода (для 8 бит):</b><br>
+               положительные числа 0…127 записываются как обычно;<br>
+               отрицательное число <i>x</i> записывается как число <i>256 + x</i> в беззнаковом виде.
+             </div>
+             <p>Пример: число <b>−5</b> в 8-битной сетке.</p>
+             <div class="bit-grid">
+               <div style="margin-bottom:8px;color:#93c5fd;font-weight:700;">−5 в 8-битном дополнительном коде</div>
+               <div class="bit-row">
+                 <div class="bit-col"><div class="bit-cell sign">1</div><div class="bit-label">знак</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+               </div>
+               <div style="color:#fcd34d;margin-top:8px;">11111011₂ — это 251 в беззнаковом виде, но в знаковом дополнительном коде это −5.</div>
+             </div>
+             <p>Поэтому одна и та же двоичная запись может означать разное число в зависимости от того, какой тип данных выбран.</p>`
+    },
+    {
+      title: "⚠️ Переполнение разрядной сетки",
+      image: "⚠️ 💥 🔁",
+      body: `<p><b>Переполнение разрядной сетки</b> возникает, когда результат операции не помещается в отведённое количество разрядов.</p>
+             <div class="warn-box">
+               При переполнении старшие разряды результата, которые не помещаются в сетку, теряются. В результате получается неверное число.
+             </div>
+             <p><b>Пример 1 (беззнаковое, 8 бит):</b> 200 + 100 = 300, но максимум для 8 бит — 255.</p>
+             <p>300₁₀ = 1 0010 1100₂ — это 9 бит. Старшая единица не помещается, остаётся 0010 1100₂ = 44. Получается неверный ответ <b>44</b> вместо 300.</p>
+             <div class="bit-grid">
+               <div style="margin-bottom:8px;color:#fca5a5;font-weight:700;">Переполнение: 200 + 100 в 8 битах</div>
+               <div class="bit-row">
+                 <div class="bit-col"><div class="bit-cell overflow">1</div><div class="bit-label">не влез</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">128</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">64</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">32</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">16</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">8</div></div>
+                 <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">4</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">2</div></div>
+                 <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">1</div></div>
+               </div>
+               <div style="color:#fca5a5;margin-top:8px;">Результат в 8 битах: 00101100₂ = 44 (ошибка!)</div>
+             </div>
+             <p><b>Пример 2 (знаковое, 8 бит):</b> 127 + 1 = 128, но максимум для знакового 8-битного числа — 127. Происходит переполнение, и результат становится отрицательным (−128 в дополнительном коде).</p>
+             <div class="ok-box">
+               <b>Как избежать переполнения:</b> выбирать тип данных с достаточным количеством разрядов или проверять диапазон перед вычислением.
+             </div>`
+    }
+  ],
+  mindmap: {
+    center: "Целые числа\nв памяти",
+    branches: [
+      { text: "Разрядная сетка", color: "#3b82f6", children: ["Фиксированное число бит", "8/16/32/64 бита", "Одна ячейка = 0 или 1"] },
+      { text: "Диапазон", color: "#22c55e", children: ["Беззнаковое: 0..2^n−1", "Знаковое: −2^(n−1)..2^(n−1)−1", "Больше бит — шире диапазон"] },
+      { text: "Знаковые числа", color: "#8b5cf6", children: ["Знаковый бит", "Дополнительный код", "Одна запись — разный смысл"] },
+      { text: "Переполнение", color: "#ef4444", children: ["Результат не помещается", "Лишние биты теряются", "Неверный ответ / смена знака"] }
+    ]
+  },
+
+  solutions: [
+    {
+      title: "Задача 1. Диапазон беззнакового числа",
+      task: "Сколько различных целых неотрицательных чисел можно записать в 8-битную разрядную сетку? Укажите минимальное и максимальное значение.",
+      template: [
+        "1. Для n бит количество разных комбинаций равно 2^n.",
+        "2. Для 8 бит: 2^8 = 256 комбинаций.",
+        "3. Беззнаковое число начинается с 0, поэтому значения идут от 0 до 255.",
+        "4. Минимум: 00000000₂ = 0.",
+        "5. Максимум: 11111111₂ = 255."
+      ],
+      answer: "256 значений: от 0 до 255",
+      hint: "Формула для беззнакового диапазона: 0 ≤ N ≤ 2^n − 1."
+    },
+    {
+      title: "Задача 2. Диапазон знакового числа",
+      task: "Определите диапазон целых знаковых чисел для 16-битной разрядной сетки (дополнительный код).",
+      template: [
+        "1. Для знакового числа один бит отводится под знак, остаётся n−1 бит на значение.",
+        "2. Формула диапазона: −2^(n−1) ≤ N ≤ 2^(n−1) − 1.",
+        "3. Подставляем n = 16: n−1 = 15.",
+        "4. 2^15 = 32 768.",
+        "5. Минимум: −32 768. Максимум: 32 767."
+      ],
+      answer: "от −32 768 до 32 767",
+      hint: "Не забудьте: положительных значений на 1 меньше, потому что ноль занимает одну комбинацию."
+    },
+    {
+      title: "Задача 3. Переполнение при сложении",
+      task: "В 8-битную беззнаковую разрядную сетку записали числа 250 и 10. Какой результат получится после сложения в этой сетке?",
+      template: [
+        "1. Складываем как обычные числа: 250 + 10 = 260.",
+        "2. Проверяем диапазон 8-битного беззнакового числа: 0…255.",
+        "3. 260 > 255 — произошло переполнение.",
+        "4. В двоичном виде 260 = 1 0000 0100₂ (9 бит).",
+        "5. В 8 бит помещается только младшие 8 разрядов: 0000 0100₂ = 4.",
+        "6. Результат в разрядной сетке: 4 (неверный)."
+      ],
+      answer: "4 (переполнение)",
+      hint: "Лишний 9-й бит теряется. Можно также считать так: 260 − 256 = 4."
+    }
+  ],
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice", q:"Что такое разрядная сетка?", options:["Программа для перевода чисел","Фиксированное количество битов для хранения числа","Таблица умножения в двоичной системе","Сеть компьютеров в классе"], answer:1, exp:"Разрядная сетка — фиксированное число разрядов (битов), выделенное для записи числа в памяти." },
+      { level:"easy", weight:1, type:"choice", q:"Какой диапазон у беззнакового 8-битного целого числа?", options:["0 … 256","0 … 255","−128 … 127","−127 … 128"], answer:1, exp:"Для 8 бит без знака: от 0 до 2^8 − 1 = 255." },
+      { level:"medium", weight:2, type:"text", q:"Какое максимальное беззнаковое целое число можно записать в 4 бита? (введите число)", answer:"15", exp:"2^4 − 1 = 15." },
+      { level:"medium", weight:2, type:"text", q:"Сколько бит нужно, чтобы хранить беззнаковые числа от 0 до 255? (введите число)", answer:"8", exp:"255 = 2^8 − 1, значит нужно 8 бит." },
+      { level:"hard", weight:3, type:"choice", q:"В 8-битной беззнаковой сетке вычислили 255 + 1. Что получится?", options:["256","0 (или 256, но старший бит потерян)","255","Ошибка компиляции всегда"], answer:1, exp:"256 = 1 0000 0000₂. В 8 битах остаётся 0000 0000₂ = 0, старший бит теряется — это переполнение." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice", q:"Сколько разных значений можно закодировать с помощью n бит?", options:["n","2n","2^n","n^2"], answer:2, exp:"Каждый бит даёт 2 варианта, всего комбинаций 2*2*...*2 = 2^n." },
+      { level:"easy", weight:1, type:"choice", q:"Какой диапазон у знакового 8-битного целого числа в дополнительном коде?", options:["0 … 255","−127 … 127","−128 … 127","−256 … 255"], answer:2, exp:"Для знакового 8-битного: от −2^7 до 2^7−1, то есть −128 … 127." },
+      { level:"medium", weight:2, type:"text", q:"Какое минимальное знаковое целое число можно записать в 8 битах (дополнительный код)?", answer:"-128", exp:"Минимум = −2^(8−1) = −2^7 = −128." },
+      { level:"medium", weight:2, type:"text", q:"Число 300 попытались записать в 8-битную беззнаковую сетку. Поместится ли оно? Ответьте: да или нет.", answer:"нет", exp:"Максимум для 8 бит без знака — 255, поэтому 300 не помещается." },
+      { level:"hard", weight:3, type:"text", q:"В 8-битной беззнаковой сетке сложили 200 + 100. Какое число получится в сетке после переполнения?", answer:"44", exp:"200+100=300. 300−256=44 (или 300 mod 256 = 44). Старший 9-й бит потерялся." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice", q:"Переполнение разрядной сетки — это...", options:["Удаление числа из памяти","Ситуация, когда результат не помещается в отведённые разряды","Перевод числа в десятичную систему","Увеличение количества битов автоматически"], answer:1, exp:"Переполнение возникает, когда результат выходит за диапазон разрядной сетки." },
+      { level:"easy", weight:1, type:"choice", q:"Какой максимальный номер разряда у 8-битного числа, если считать справа налево с нуля?", options:["7","8","9","16"], answer:0, exp:"У 8 бит разряды нумеруются 0..7, всего 8 разрядов." },
+      { level:"medium", weight:2, type:"text", q:"Вычислите максимальное беззнаковое число для 16-битной сетки.", answer:"65535", exp:"2^16 − 1 = 65535." },
+      { level:"medium", weight:2, type:"text", q:"Сколько бит нужно для хранения знаковых целых чисел в диапазоне от −32 768 до 32 767?", answer:"16", exp:"Это диапазон −2^15 … 2^15−1, значит n−1=15, n=16 бит." },
+      { level:"hard", weight:3, type:"choice", q:"В 8-битной знаковой сетке (дополнительный код) к 127 прибавили 1. Какой результат получится?", options:["128","−128","0","127"], answer:1, exp:"Диапазон знакового 8-битного: −128…127. 127+1 вызывает переполнение и даёт −128 в дополнительном коде." }
+    ]
+  },
+
+  homework: [
+    {
+      type: "text",
+      q: "Определите диапазон беззнаковых целых чисел для 10-битной разрядной сетки. Запишите ответ в формате: 0 ... ?",
+      answer: "0 ... 1023",
+      exp: "2^10 − 1 = 1023."
+    },
+    {
+      type: "text",
+      q: "В 8-битной беззнаковой разрядной сетке вычислили 150 + 120. Какое число будет записано в результате? (Учитывайте переполнение.)",
+      answer: "14",
+      exp: "150+120=270. Для 8 бит берём остаток по модулю 256: 270−256=14."
+    },
+    {
+      type: "choice",
+      q: "Какое действие поможет избежать переполнения при вычислениях с большими целыми числами?",
+      options: [
+        "Использовать меньше разрядов",
+        "Выбрать тип данных с большим количеством разрядов",
+        "Перевести число в буквы",
+        "Убрать знаковый бит у любого числа"
+      ],
+      answer: 1,
+      exp: "Больше разрядов — шире диапазон, поэтому большие значения помещаются без потери."
+    }
+  ]
+};
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var bitsEl = document.getElementById('calcBits');
+  var typeEl = document.getElementById('calcType');
+  var numEl = document.getElementById('calcNum');
+  var btn = document.getElementById('calcBtn');
+  var res = document.getElementById('calcRes');
+  if (!bitsEl || !typeEl || !numEl || !btn || !res) return;
+
+  function padLeft(str, len, ch) {
+    str = String(str);
+    while (str.length < len) str = ch + str;
+    return str;
+  }
+
+  function toUnsignedBinary(value, bits) {
+    var out = '';
+    for (var i = bits - 1; i >= 0; i--) {
+      out += ((value >> i) & 1) ? '1' : '0';
+    }
+    return out;
+  }
+
+  function render() {
+    var bits = parseInt(bitsEl.value, 10);
+    var type = typeEl.value;
+    var raw = numEl.value;
+    var n = Number(raw);
+
+    if (raw === '' || !isFinite(n) || Math.floor(n) !== n) {
+      res.style.display = 'block';
+      res.innerHTML = '<span class="bad">Введите целое число.</span>';
+      return;
+    }
+
+    var min, max;
+    if (type === 'unsigned') {
+      min = 0;
+      max = Math.pow(2, bits) - 1;
+    } else {
+      min = -Math.pow(2, bits - 1);
+      max = Math.pow(2, bits - 1) - 1;
+    }
+
+    var fits = n >= min && n <= max;
+    var mod = Math.pow(2, bits);
+    var unsignedValue;
+    var note = '';
+
+    if (type === 'unsigned') {
+      unsignedValue = ((n % mod) + mod) % mod;
+      if (!fits) note = 'Число не помещается в диапазон. В ' + bits + '-битной сетке останутся только младшие ' + bits + ' бит: ' + unsignedValue + '.';
+    } else {
+      unsignedValue = ((n % mod) + mod) % mod;
+      if (!fits) {
+        var signed = unsignedValue >= Math.pow(2, bits - 1) ? unsignedValue - mod : unsignedValue;
+        note = 'Число не помещается в диапазон. После потери лишних битов получится значение ' + signed + ' (переполнение).';
+      }
+    }
+
+    // For signed representation, use two's complement bit pattern for in-range numbers.
+    var bitPatternValue = unsignedValue;
+    if (type === 'signed' && fits) {
+      bitPatternValue = n < 0 ? (mod + n) : n;
+    }
+
+    var bin = toUnsignedBinary(bitPatternValue, bits);
+    var cells = '';
+    for (var i = 0; i < bin.length; i++) {
+      var cls = bin[i] === '1' ? 'one' : 'zero';
+      if (type === 'signed' && i === 0) cls = bin[i] === '1' ? 'sign' : 'zero';
+      cells += '<div class="bit-col"><div class="bit-cell ' + cls + '">' + bin[i] + '</div></div>';
+    }
+
+    var html = '';
+    html += '<div><b>Диапазон (' + bits + ' бит, ' + (type === 'unsigned' ? 'беззнаковое' : 'знаковое') + '):</b> ' + min + ' … ' + max + '</div>';
+    html += '<div style="margin-top:8px;"><b>Число:</b> ' + n + '</div>';
+    html += '<div style="margin-top:8px;"><b>Результат проверки:</b> ' + (fits ? '<span class="good">помещается в разрядную сетку</span>' : '<span class="bad">не помещается (переполнение)</span>') + '</div>';
+    if (note) html += '<div style="margin-top:8px;" class="bad">' + note + '</div>';
+    html += '<div style="margin-top:12px;"><b>Двоичное представление в ' + bits + '-битной сетке:</b></div>';
+    html += '<div class="bit-row" style="margin-top:10px;">' + cells + '</div>';
+    html += '<div style="margin-top:6px;color:#475569;font-family:Consolas,monospace;">' + bin + (type === 'signed' ? ' (дополнительный код)' : '') + '</div>';
+    if (!fits) {
+      html += '<div style="margin-top:8px;color:#475569;">Показаны младшие ' + bits + ' бит результата.</div>';
+    }
+    res.style.display = 'block';
+    res.innerHTML = html;
+  }
+
+  btn.addEventListener('click', render);
+  render();
+});
+</script>
+
+<!-- Подключение общих скриптов -->
+<script src="../shared/account.js?v=20261209a"></script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+
+</body>
+</html>
