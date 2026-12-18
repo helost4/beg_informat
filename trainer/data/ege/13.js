@@ -44,8 +44,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>7</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10574",
-            "url": "https://kompege.ru/task/10574"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -55,8 +55,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>17</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10577",
-            "url": "https://kompege.ru/task/10577"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -66,8 +66,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br />ip = ip_address('130.140.241.137')<br />net = ip_address('130.140.240.0')<br />for mask in range(33):<br />   network = ip_network(f'{ip}/{mask}', 0)<br />   if network.network_address == net:<br />       print(mask)</pre><p>Ответ: <b>23</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11765",
-            "url": "https://kompege.ru/task/11765"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -77,8 +77,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>4</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 12922",
-            "url": "https://kompege.ru/task/12922"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -88,8 +88,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>3003</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 16379",
-            "url": "https://kompege.ru/task/16379"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -99,8 +99,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />k = 0<br />network = ip_network(f'165.44.96.0/255.255.248.0')<br />for ip in network:<br />   if '111' in f'{ip:b}':<br />        k += 1<br />print(k)</pre>\n</div><p>Ответ: <b>1121</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11772",
-            "url": "https://kompege.ru/task/11772"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -110,8 +110,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>13367</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20959",
-            "url": "https://kompege.ru/task/20959"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -121,8 +121,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />k = 0<br />network = ip_network(f'151.192.0.0/255.224.0.0')<br />for ip in network:<br />   if f'{ip:b}'.count('1') == f'{ip:b}'.count('0'):<br />        k += 1<br />print(k)</pre>\n</div><p>Ответ: <b>293930</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11779",
-            "url": "https://kompege.ru/task/11779"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -132,8 +132,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>5</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11662",
-            "url": "https://kompege.ru/task/11662"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -143,8 +143,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />k = 0<br />network = ip_network(f'171.128.0.0/255.128.0.0')<br />for ip in network:<br />    if f'{ip:b}'[:16].count('1') &lt; f'{ip:b}'[16:].count('1'):<br />        k += 1<br />print(k)</pre>\n</div><p>Ответ: <b>1698160</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11786",
-            "url": "https://kompege.ru/task/11786"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -159,8 +159,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br /><br />for mask in range(33):<br />    net1 = ip_network(f'95.24.2.9/{mask}', 0)<br />    net2 = ip_network(f'95.24.3.10/{mask}', 0)<br />    if net1.network_address != net2.network_address:<br />        print(sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0'))<br />        print(sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0'))</pre><p>Ответ: <b>127</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21745",
-            "url": "https://kompege.ru/task/21745"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -170,8 +170,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>3</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10159",
-            "url": "https://kompege.ru/task/10159"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -181,8 +181,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>23</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10155",
-            "url": "https://kompege.ru/task/10155"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -192,8 +192,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />from fnmatch import *<br />ip = ip_address('246.51.128.202')<br />for mask in range(33):<br />   network = ip_network(f'{ip}/{mask}', 0)<br />   if fnmatch(str(network.netmask), '255.255.*.0'):<br />       if ip not in [network.network_address, network.broadcast_address]:<br />           if all(f'{ip:b}'[:16].count('0') &lt;= f'{ip:b}'[16:].count('0')<br />               for ip in network):<br />               print(network.netmask)</pre>\n</div><p>Ответ: <b>254</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11791",
-            "url": "https://kompege.ru/task/11791"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -203,8 +203,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />mask = ip_address('255.255.255.192')<br />for A in range(256):<br />   ip = ip_address(f'223.167.{A}.167')<br />   network = ip_network(f'{ip}/{mask}', 0)<br />   if ip not in [network.network_address, network.broadcast_address]:<br />       if all( f'{ip:b}'[:16].count('0') &lt;= f'{ip:b}'[16:].count('0')<br />           for ip in network):<br />           print(A)</pre>\n</div><p>Ответ: <b>248</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11794",
-            "url": "https://kompege.ru/task/11794"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -214,8 +214,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>5</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 19598",
-            "url": "https://kompege.ru/task/19598"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -225,8 +225,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>240</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10150",
-            "url": "https://kompege.ru/task/10150"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -236,8 +236,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1195255254</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21708",
-            "url": "https://kompege.ru/task/21708"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -247,8 +247,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>14316872222</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21412",
-            "url": "https://kompege.ru/task/21412"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -258,8 +258,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br />address = '172.95.116.174'<br />mask = '255.255.192.0'<br />net = ip_network(f'{address}/{mask}',0)<br />print(net[1])<br />Далее находим сумму выведенных чисел.</pre><p>Ответ: <b>332</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23855",
-            "url": "https://kompege.ru/task/23855"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -274,8 +274,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />mx = 0<br />for ip in ip_network('192.168.31.80/255.255.255.240'):<br />    b = f'{ip:b}'<br />    mx = max(mx, b.count('1'))<br />print(mx)</pre>\n</div><p>Ответ: <b>16</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11232",
-            "url": "https://kompege.ru/task/11232"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -285,8 +285,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>11</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10715",
-            "url": "https://kompege.ru/task/10715"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -296,8 +296,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br /><br />ip = ip_address('0.0.7.255')<br />mask = f'{ip:b}'.count('0')<br /><br />net = ip_network(f'172.16.80.0/{mask}')<br /><br />k = 0<br />for ip in net:<br />    b = f'{ip:b}'<br />    if b.count('1')%3!=0:<br />        k += 1<br />print(k)</pre><p>Ответ: <b>1365</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21602",
-            "url": "https://kompege.ru/task/21602"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -307,8 +307,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>11</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10163",
-            "url": "https://kompege.ru/task/10163"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -318,8 +318,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>37</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11835",
-            "url": "https://kompege.ru/task/11835"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -329,8 +329,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>129</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 14356",
-            "url": "https://kompege.ru/task/14356"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -340,8 +340,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>502</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 12088",
-            "url": "https://kompege.ru/task/12088"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -351,8 +351,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>8</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10581",
-            "url": "https://kompege.ru/task/10581"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -362,8 +362,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>8192</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10781",
-            "url": "https://kompege.ru/task/10781"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -373,8 +373,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>619</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 24971",
-            "url": "https://kompege.ru/task/24971"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -389,8 +389,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>00310</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 24664",
-            "url": "https://kompege.ru/task/24664"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -400,8 +400,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>20271127254</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 24552",
-            "url": "https://kompege.ru/task/24552"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -411,8 +411,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>21</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10782",
-            "url": "https://kompege.ru/task/10782"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -422,8 +422,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>4629255180</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 25141",
-            "url": "https://kompege.ru/task/25141"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -433,8 +433,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>60</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10779",
-            "url": "https://kompege.ru/task/10779"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -444,8 +444,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>7</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10784",
-            "url": "https://kompege.ru/task/10784"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -455,8 +455,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>9871255248</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21978",
-            "url": "https://kompege.ru/task/21978"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -466,8 +466,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>986407</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 22466",
-            "url": "https://kompege.ru/task/22466"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -477,8 +477,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br /><br />address = '192.168.12.207'<br />mask = '255.192.0.0'<br />net = ip_network(f'{address}/{mask}',0)<br />res = []<br />for ip in net:<br />    dv = bin(int(ip))[2:].zfill(32)<br />    if dv.count('1') == dv.count('0'):<br />        res.append(ip)<br /><br />print(res[-1])</pre><p>Ответ: <b>1921912540</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23857",
-            "url": "https://kompege.ru/task/23857"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -488,8 +488,8 @@ window.TRAINER_LESSON = {
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br />address = '172.95.116.174'<br />mask = '255.255.192.0'<br />net = ip_network(f'{address}/{mask}',0)<br />for ip in net:<br />    dv = bin(int(ip))[2:].zfill(32)<br />    if dv.count('1') % 5 == 0:<br />        print(ip)<br />        break</pre>\n<p>Далее находим сумму выведенных чисел.</p><p>Ответ: <b>346</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23856",
-            "url": "https://kompege.ru/task/23856"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]

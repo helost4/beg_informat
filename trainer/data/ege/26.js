@@ -44,8 +44,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>340</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 107",
-            "url": "https://kompege.ru/task/107"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -55,8 +55,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>2022 1239</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 2686",
-            "url": "https://kompege.ru/task/2686"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -66,8 +66,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>20164 63</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1876",
-            "url": "https://kompege.ru/task/1876"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -77,8 +77,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>24566 91982</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 4308",
-            "url": "https://kompege.ru/task/4308"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -88,8 +88,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>38032 3014</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10726",
-            "url": "https://kompege.ru/task/10726"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -99,8 +99,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1611 90</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1207",
-            "url": "https://kompege.ru/task/1207"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -110,8 +110,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>957 501</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 707",
-            "url": "https://kompege.ru/task/707"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -121,8 +121,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>10358 1688</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 2580",
-            "url": "https://kompege.ru/task/2580"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -132,8 +132,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>5931 800</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 732",
-            "url": "https://kompege.ru/task/732"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -143,8 +143,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>152 438</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18149",
-            "url": "https://kompege.ru/task/18149"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -159,8 +159,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>39450073 44329073</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 17687",
-            "url": "https://kompege.ru/task/17687"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -170,8 +170,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>36 35834</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 22127",
-            "url": "https://kompege.ru/task/22127"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -181,8 +181,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>47549 60583</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 3165",
-            "url": "https://kompege.ru/task/3165"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -192,8 +192,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>629 50</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 12256",
-            "url": "https://kompege.ru/task/12256"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -203,8 +203,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>7100 220</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1275",
-            "url": "https://kompege.ru/task/1275"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -214,8 +214,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>854 54</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 7096",
-            "url": "https://kompege.ru/task/7096"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -225,8 +225,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>311 394</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 6096",
-            "url": "https://kompege.ru/task/6096"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -236,8 +236,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>398 273</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 2614",
-            "url": "https://kompege.ru/task/2614"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -247,8 +247,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>369 123</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 5228",
-            "url": "https://kompege.ru/task/5228"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -258,8 +258,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>564 444</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23765",
-            "url": "https://kompege.ru/task/23765"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -274,8 +274,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>15 954387771</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1257",
-            "url": "https://kompege.ru/task/1257"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -285,8 +285,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>143518 4</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 476",
-            "url": "https://kompege.ru/task/476"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -296,8 +296,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1234 38468</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 2717",
-            "url": "https://kompege.ru/task/2717"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -307,8 +307,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>70 12</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 5918",
-            "url": "https://kompege.ru/task/5918"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -318,8 +318,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><p><img src=\"data:image/png;base64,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\" /></p>\n<p><a href=\"https://kompege.ru/jobs/kim/2024y/v03052024/26\">Полный разбор</a></p><p>Ответ: <b>998 10</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 16271",
-            "url": "https://kompege.ru/task/16271"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -329,8 +329,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>91 217</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 14511",
-            "url": "https://kompege.ru/task/14511"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -340,8 +340,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>470 20</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 6800",
-            "url": "https://kompege.ru/task/6800"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -351,8 +351,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1888 189</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 5497",
-            "url": "https://kompege.ru/task/5497"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -362,8 +362,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>577 24426</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 2650",
-            "url": "https://kompege.ru/task/2650"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -373,8 +373,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>147666 5073</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 5679",
-            "url": "https://kompege.ru/task/5679"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -389,8 +389,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>9887 3</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11605",
-            "url": "https://kompege.ru/task/11605"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -400,8 +400,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>126 469</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 13101",
-            "url": "https://kompege.ru/task/13101"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -411,8 +411,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1525 6</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18621",
-            "url": "https://kompege.ru/task/18621"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -422,8 +422,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>82442 10022</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18939",
-            "url": "https://kompege.ru/task/18939"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -433,8 +433,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>f = open('26.txt')<br />k, n = [int(c) for c in f.readline().split()]<br />a = []<br />for s in f:<br />    st, time = [int(c) for c in s.split()]<br />    a += [(st, time)]<br />a.sort()<br />delivery = [0] * k<br />res1 = 0<br />for st, time in a:<br />    delivery.sort()<br />    if st &gt;= delivery[0]:<br />        starts_in = st + 2<br />        ends_in = starts_in + time<br />        delivery[0] = ends_in + time<br />        if ends_in &lt;= 1440:<br />            last = ends_in<br />    else:<br />        starts_in = delivery[0] + 2<br />        ends_in = starts_in + time<br />        delivery[0] = ends_in + time<br />        if ends_in &lt;= 1440:<br />            res1 += 1<br />print(res1, last)</pre>\n</div><p>Ответ: <b>112 760</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 11243",
-            "url": "https://kompege.ru/task/11243"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -444,8 +444,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>489 920</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 12933",
-            "url": "https://kompege.ru/task/12933"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -455,8 +455,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f = open('26_2.txt')<br /><br />K, N = [int(x) for x in f.readline().split()]<br /><br />a = []<br /><br />for s in f:<br />    st, end, t = s.split()<br />    a.append([int(st), int(end), t])<br /><br />a.sort()<br /><br />sbor = [0]*(K+1)<br /><br />ans = []<br /><br />for st, end, t in a:<br />    if t=='A':<br />        for i in range(1,K+1,2):<br />            if st&gt;=sbor[i]:<br />                ans.append(i)<br />                sbor[i] = end+5<br />                break<br />    else:<br />        for i in range(2,K+1,2):<br />            if st&gt;=sbor[i]:<br />                ans.append(i)<br />                sbor[i] = end+5<br />                break<br />print(len(ans), ans[-1])</pre><p>Ответ: <b>9338 52</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31165",
-            "url": "https://kompege.ru/task/31165"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -466,8 +466,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f = open('26.txt')<br /><br />N, K = [int(x) for x in f.readline().split()]<br /><br />a = []<br /><br />for s in f:<br />    t, idd, r = s.split()<br />    idd, r = int(idd), int(r)<br />    a.append([t,idd,r])<br /><br />a.sort()<br /><br />d = [0]*1_000_000<br /><br />backup = []<br />server = 0<br />for t,idd,r in a:<br />    d[idd]+=r<br />    server += r<br />    if server&gt;K:<br />        if int(t[:2])&lt;12: backup.append(server-r)<br />        server = r<br /><br />d.sort()<br /><br />print(d[-1]+d[-2],backup[-1])</pre><p>Ответ: <b>481895 21328</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31137",
-            "url": "https://kompege.ru/task/31137"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -477,8 +477,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>8380 18</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20828",
-            "url": "https://kompege.ru/task/20828"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -488,8 +488,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>353 242</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 5643",
-            "url": "https://kompege.ru/task/5643"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]
@@ -504,8 +504,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre><br />f = open('26.txt')<br />n = int(f.readline())<br /><br /># отсортируем входные данные<br /># в порядке неубывания<br />a = sorted(int(x) for x in f)<br /><br />count = mx = 0<br /><br /># будем перебирать первые две стороны треугольника<br />for i in range(n-2):<br />    r = i + 2<br />    for l in range(i+1, n-1):<br />        mx_side = 0<br /><br />        # очевидно, что a[r] &gt; a[l] и a[r] &gt; a[i]<br />        # поэтому проверяем только одно неравенство<br />        # треуголника (a &lt; b + c)<br />        # также очевидно, что если a[r] &gt;= a[i] + a[l],<br />        # треугольник не будет существовать, поэтому<br />        # можно сразу выйти из цикла<br />        while r &lt; n and a[i] + a[l] &gt; a[r]:<br />            # так как мы ищем максимальную сумму,<br />            # будем сохранять максимальную длину стороны<br />            mx_side = max(mx_side, a[r])<br />            r += 1<br /><br />        # все стороны a[k] (k in (l; r)) будут образовывать<br />        # необходимый треугольник<br />        count += r - l - 1<br />        mx = max(mx, a[i] + a[l] + mx_side)<br /><br />print(count, mx)</pre><p>Ответ: <b>795608564 2994397</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 10072",
-            "url": "https://kompege.ru/task/10072"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -515,8 +515,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>7380 1070</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1763",
-            "url": "https://kompege.ru/task/1763"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -526,8 +526,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>6808 99</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 441",
-            "url": "https://kompege.ru/task/441"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -537,8 +537,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>256 2</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 1066",
-            "url": "https://kompege.ru/task/1066"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -548,8 +548,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>573 229</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 813",
-            "url": "https://kompege.ru/task/813"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -559,8 +559,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>192 86</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 9077",
-            "url": "https://kompege.ru/task/9077"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -570,8 +570,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>2873 267</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 9171",
-            "url": "https://kompege.ru/task/9171"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -581,8 +581,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>113 9999</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 889",
-            "url": "https://kompege.ru/task/889"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -592,8 +592,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>9462 2898</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18228",
-            "url": "https://kompege.ru/task/18228"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -603,8 +603,8 @@ window.TRAINER_LESSON = {
           "hint": "Отсортируйте данные и примените жадный алгоритм.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1261 211</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 8279",
-            "url": "https://kompege.ru/task/8279"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         }
       ]

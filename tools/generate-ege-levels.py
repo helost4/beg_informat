@@ -207,8 +207,8 @@ def make_task(number: int, block_index: int, task_index: int, task: dict) -> dic
         'hint': HINTS.get(number, 'Выпишите данные, примените алгоритм и проверьте результат.'),
         'solution': make_solution(task, answer),
         'source': {
-            'label': f"КЕГЭ · № {task['taskId']}",
-            'url': f"https://kompege.ru/task/{task['taskId']}",
+            'label': 'Компьютерный ЕГЭ · kompege.ru',
+            'url': 'https://kompege.ru/',
         },
     }
     variants = accept_variants(answer)
@@ -305,7 +305,7 @@ def write_lesson(number: int, blocks: list[dict]) -> None:
         ),
         'theory': theory,
         'sources': old.get('sources') or [
-            {'label': 'Компьютерный ЕГЭ · kompege.ru', 'url': 'https://kompege.ru/task'},
+            {'label': 'Компьютерный ЕГЭ · kompege.ru', 'url': 'https://kompege.ru/'},
             {'label': 'Поляков · ЕГЭ', 'url': 'https://kpolyakov.spb.ru/school/ege.htm'},
             {'label': 'ФИПИ · ЕГЭ по информатике', 'url': 'https://fipi.ru/ege'},
         ],

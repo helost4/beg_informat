@@ -44,8 +44,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>6221 33370; 48199 23408</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18940",
-            "url": "https://kompege.ru/task/18940"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "6221 33370 48199 23408",
@@ -59,8 +59,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>8074 11768; 168945 71392</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20206",
-            "url": "https://kompege.ru/task/20206"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "8074 11768 168945 71392",
@@ -74,8 +74,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>4597 23685; 25450 24994</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18622",
-            "url": "https://kompege.ru/task/18622"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "4597 23685 25450 24994",
@@ -89,8 +89,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>119766 83062; 90275 74960</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 17916",
-            "url": "https://kompege.ru/task/17916"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "119766 83062 90275 74960",
@@ -104,8 +104,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1731 6256; 18166 26588</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18031",
-            "url": "https://kompege.ru/task/18031"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "1731 6256 18166 26588",
@@ -119,8 +119,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>clustersA = [[] for i in range(4)]<br />for s in open('27A.txt'):<br />    x,y = [float(d) for d in s.split()]<br />    if x&lt;0 and y&gt;0:<br />        clustersA[0].append([x,y])<br />    if x&lt;2 and y&lt;0:<br />        clustersA[1].append([x,y])<br />    if x&gt;2 and y&gt;2:<br />        clustersA[2].append([x,y])<br />    if x&gt;3 and y&lt;1.5:<br />        clustersA[3].append([x,y])<br />#print([len(cl) for cl in clustersA])<br /><br />clustersB = [[] for i in range(7)]<br />for s in open('27B.txt'):<br />    x,y = [float(d) for d in s.split()]<br />    if x&gt;6 and y&gt;3:<br />        clustersB[0].append([x,y])<br />    elif x&gt;1 and y&gt;1:<br />        clustersB[1].append([x,y])<br />    elif x&gt;6:<br />        clustersB[2].append([x,y])<br />    elif x&gt;1:<br />        clustersB[3].append([x,y])<br />    elif y&lt;-4:<br />        clustersB[4].append([x,y])<br />    elif x&lt;-4:<br />        clustersB[5].append([x,y])<br />    else:<br />        clustersB[6].append([x,y])<br />#print([len(cl) for cl in clustersB])<br /><br />from math import dist<br /><br />def diametr(cl):<br />    m = 0<br />    for p in cl:<br />        for p1 in cl:<br />            m = max(m, dist(p,p1))<br />    return m<br /><br />da = [diametr(cl) for cl in clustersA]<br />db = [diametr(cl) for cl in clustersB]<br /><br />print(int(min(da)*100_000), int(sum(da)/len(da)*100_000))<br />print(int(min(db)*100_000), int(sum(db)/len(db)*100_000))</pre><p>Ответ: <b>208364 305606; 544492 600793</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20291",
-            "url": "https://kompege.ru/task/20291"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "208364 305606 544492 600793",
@@ -134,8 +134,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>25667971 24175730; 1659383 1838931</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18055",
-            "url": "https://kompege.ru/task/18055"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "25667971 24175730 1659383 1838931",
@@ -149,8 +149,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>data = []<br />for s in open('27_B.txt'):<br />    x,y = [float(d) for d in s.split()]<br />    data.append([x,y])<br /><br />from math import *<br /><br />clusters = []<br />while data:<br />    cl = [data.pop()]<br />    for p in cl:<br />        sosed = [p1 for p1 in data if dist(p,p1)&lt;1]<br />        for p1 in sosed:<br />            cl.append(p1)<br />            data.remove(p1)<br />    clusters.append(cl)<br /><br />print([len(cl) for cl in clusters])<br /><br />def acentr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return max(m)[1]<br /><br />cen = [acentr(cl) for cl in clusters]<br />px = sum(x for x,y in cen)/len(cen)<br />py = sum(y for x,y in cen)/len(cen)<br />print(int(px*10000), int(py*10000))</pre><p>Ответ: <b>11824 26922; 36087 60072</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 21928",
-            "url": "https://kompege.ru/task/21928"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "11824 26922 36087 60072",
@@ -164,8 +164,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>32348 6569; 2035 3893</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 27592",
-            "url": "https://kompege.ru/task/27592"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "32348 6569 2035 3893",
@@ -179,8 +179,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>clustersA = [[] for i in range(4)]<br />for s in open('27A.txt'):<br />    x,y = [float(d) for d in s.split()]<br />    if x&lt;0 and y&gt;0:<br />        clustersA[0].append([x,y])<br />    if x&lt;2 and y&lt;0:<br />        clustersA[1].append([x,y])<br />    if x&gt;2 and y&gt;2:<br />        clustersA[2].append([x,y])<br />    if x&gt;3 and y&lt;1.5:<br />        clustersA[3].append([x,y])<br />#print([len(cl) for cl in clustersA])<br /><br />clustersB = [[] for i in range(7)]<br />for s in open('27B.txt'):<br />    x,y = [float(d) for d in s.split()]<br />    if x&gt;6 and y&gt;3:<br />        clustersB[0].append([x,y])<br />    elif x&gt;1 and y&gt;1:<br />        clustersB[1].append([x,y])<br />    elif x&gt;6:<br />        clustersB[2].append([x,y])<br />    elif x&gt;1:<br />        clustersB[3].append([x,y])<br />    elif y&lt;-4:<br />        clustersB[4].append([x,y])<br />    elif x&lt;-4:<br />        clustersB[5].append([x,y])<br />    else:<br />        clustersB[6].append([x,y])<br />#print([len(cl) for cl in clustersB])<br /><br />from math import dist<br /><br />def nav(cl):<br />    m = []<br />    for p in cl:<br />        k = len([p1 for p1 in cl if dist(p,p1)&lt;=1])<br />        m.append([k,-p[1],p])<br />    return min(m)[2]<br />        <br /><br />da = [nav(cl) for cl in clustersA]<br />db = [nav(cl) for cl in clustersB]<br /><br />print(int(sum(x for x,y in da)/len(da)*100_000), int(sum(y for x,y in da)/len(da)*100_000))<br />print(int(sum(x for x,y in db)/len(db)*100_000), int(sum(y for x,y in db)/len(db)*100_000))</pre><p>Ответ: <b>135491 131265; 232818 15126</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20294",
-            "url": "https://kompege.ru/task/20294"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "135491 131265 232818 15126",
@@ -199,8 +199,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>43789 62202; 14271 54727</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 19257",
-            "url": "https://kompege.ru/task/19257"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "43789 62202 14271 54727",
@@ -214,8 +214,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>23509 554; 3078 4758</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18314",
-            "url": "https://kompege.ru/task/18314"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "23509 554 3078 4758",
@@ -229,8 +229,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>76190 248298; 39417 157278</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 27591",
-            "url": "https://kompege.ru/task/27591"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "76190 248298 39417 157278",
@@ -244,8 +244,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>344 294354; 152 528</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 27780",
-            "url": "https://kompege.ru/task/27780"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "344 294354 152 528",
@@ -259,8 +259,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>173 27601; 89 107171</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 28946",
-            "url": "https://kompege.ru/task/28946"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "173 27601 89 107171",
@@ -274,8 +274,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>92256 258611; 33863 170816</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23571",
-            "url": "https://kompege.ru/task/23571"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "92256 258611 33863 170816",
@@ -289,8 +289,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>107002 323741; 58778 151839</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 23284",
-            "url": "https://kompege.ru/task/23284"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "107002 323741 58778 151839",
@@ -304,8 +304,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>69301 21668; 70628 149088</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 25442",
-            "url": "https://kompege.ru/task/25442"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "69301 21668 70628 149088",
@@ -319,8 +319,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>66679 127423; 149088 25324</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 25446",
-            "url": "https://kompege.ru/task/25446"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "66679 127423 149088 25324",
@@ -334,8 +334,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>115252 58612; 9202 8993</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 25447",
-            "url": "https://kompege.ru/task/25447"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "115252 58612 9202 8993",
@@ -354,8 +354,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>3408 2439; 6561 3294</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18184",
-            "url": "https://kompege.ru/task/18184"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "3408 2439 6561 3294",
@@ -369,8 +369,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>10410 66711; 81775 7384</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18051",
-            "url": "https://kompege.ru/task/18051"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "10410 66711 81775 7384",
@@ -384,8 +384,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>455058 449904; 366751 398174</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18624",
-            "url": "https://kompege.ru/task/18624"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "455058 449904 366751 398174",
@@ -399,8 +399,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>566258 38951; 591893 290926</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18676",
-            "url": "https://kompege.ru/task/18676"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "566258 38951 591893 290926",
@@ -414,8 +414,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>387672 457153; 456857 148050</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18675",
-            "url": "https://kompege.ru/task/18675"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "387672 457153 456857 148050",
@@ -429,8 +429,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f=open('27_5.txt')<br />clusters=[[],[],[],[]]<br />for line in f:<br />    line=line.replace(',','.')<br />    x,y,m,h,priznak=line.split()<br />    x,y,m,h=map(float,[x,y,m,h])<br />    E=m*10*h<br />    if E&lt;18:<br />        clusters[0].append([[x,y],E,priznak])<br />    elif E&lt;40:<br />        clusters[1].append([[x,y],E,priznak])<br />    elif E&lt;68:<br />        clusters[2].append([[x,y],E,priznak])<br />    else:<br />        clusters[3].append([[x,y],E,priznak])<br /><br />def rast(a,b):<br />    x1,y1=a<br />    x2,y2=b<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    minim=float('inf')<br />    for i in cl:<br />        summa=0<br />        for j in cl:<br />            summa+=abs(i[1]-j[1])<br />        if summa&lt;minim:<br />            minim=summa<br />            t=i<br />    return t<br /><br />centrs=[centr(cl) for cl in clusters]<br /># Оставляем в каждом кластере только грузы категории I.<br />gruziI=[[ch for ch in cl if ch[-1]=='I'] for cl in clusters]<br />Q1=float('inf')<br />for i in range(len(gruziI)):<br />    for j in range(i+1,len(gruziI)):<br />        for a in gruziI[i]:<br />            for b in gruziI[j]:<br />                d=rast(a[0],b[0])<br />                if d&lt;Q1:<br />                    Q1=d<br /><br />energii=[ch[1] for ch in centrs]<br />Q2=max(energii)-min(energii)<br />print(int(Q1*10000),int(Q2*10000))</pre><p>Ответ: <b>139599 747222</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 33251",
-            "url": "https://kompege.ru/task/33251"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -440,8 +440,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f=open('27_4.txt')<br />clusters=[[],[],[]]<br />for line in f:<br />    line=line.replace(',','.')<br />    x,y,k,dl,priznak=line.split()<br />    x,y,k,dl=map(float,[x,y,k,dl])<br />    E=k*dl**2/2<br />    if E&lt;24:<br />        clusters[0].append([[x,y],E,priznak])<br />    elif E&lt;50:<br />        clusters[1].append([[x,y],E,priznak])<br />    else:<br />        clusters[2].append([[x,y],E,priznak])<br /><br />def rast(a,b):<br />    x1,y1=a<br />    x2,y2=b<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    minim=float('inf')<br />    for i in cl:<br />        summa=0<br />        for j in cl:<br />            summa+=abs(i[1]-j[1])<br />        if summa&lt;minim:<br />            minim=summa<br />            t=i<br />    return t<br /><br />centrs=[centr(cl) for cl in clusters]<br />kol=[len([ch for ch in cl if ch[-1]=='V']) for cl in clusters]<br />num=kol.index(min(kol))<br />Q1=centrs[num][0][0]<br />Q2=centrs[num][0][1]<br />print(int(abs(Q1)*10000),int(abs(Q2)*10000))</pre><p>Ответ: <b>61234 97654</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 33247",
-            "url": "https://kompege.ru/task/33247"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -451,8 +451,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f=open('27_2.txt')<br />clusters=[[],[],[]]<br />for line in f:<br />    line=line.replace(',','.')<br />    x,y,Vx,Vy,m,priznak=line.split()<br />    x,y,Vx,Vy,m=map(float,[x,y,Vx,Vy,m])<br />    p=m*((Vx**2+Vy**2)**0.5)<br />    if p&lt;12:<br />        clusters[0].append([[x,y],p,priznak])<br />    elif p&lt;28:<br />        clusters[1].append([[x,y],p,priznak])<br />    else:<br />        clusters[2].append([[x,y],p,priznak])<br /><br />def rast(a,b):<br />    x1,y1=a<br />    x2,y2=b<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    minim=float('inf')<br />    for i in cl:<br />        summa=0<br />        for j in cl:<br />            summa+=abs(i[1]-j[1])<br />        if summa&lt;minim:<br />            minim=summa<br />            t=i<br />    return t<br /><br />centrs=[centr(cl) for cl in clusters]<br /># Ближайший к оси ординат центр: наименьшее |x|.<br />rastdoosi=[abs(ch[0][0]) for ch in centrs]<br />num1=rastdoosi.index(min(rastdoosi))<br />Q1=len([ch for ch in clusters[num1] if ch[-1]=='IV'])<br /><br /># Самый удалённый от начала координат центр.<br />rastdonachala=[rast(ch[0],[0,0]) for ch in centrs]<br />num2=rastdonachala.index(max(rastdonachala))<br />Q2=len([ch for ch in clusters[num2] if ch[-1]=='IV' and rast(ch[0],centrs[num2][0])&lt;=3.5])<br />print(Q1,Q2)</pre><p>Ответ: <b>196 55</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 33242",
-            "url": "https://kompege.ru/task/33242"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -462,8 +462,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>f=open('27_1.txt')<br />clusters=[[],[],[],[]]<br />for line in f:<br />    line=line.replace(',','.')<br />    x,y,Vx,Vy,m,priznak=line.split()<br />    x,y,Vx,Vy,m=map(float,[x,y,Vx,Vy,m])<br />    p=m*((Vx**2+Vy**2)**0.5)<br />    if p&lt;12:<br />        clusters[0].append([[x,y],p,priznak])<br />    elif p&lt;24:<br />        clusters[1].append([[x,y],p,priznak])<br />    elif p&lt;36:<br />        clusters[2].append([[x,y],p,priznak])<br />    else:<br />        clusters[3].append([[x,y],p,priznak])<br /><br />def rast(a,b):<br />    x1,y1=a<br />    x2,y2=b<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    minim=float('inf')<br />    for i in cl:<br />        summa=0<br />        for j in cl:<br />            summa+=abs(i[1]-j[1])<br />        if summa&lt;minim:<br />            minim=summa<br />            t=i<br />    return t<br /><br />centrs=[centr(cl) for cl in clusters]<br />maxrast0=max([rast(ch[0],centrs[0][0]) for ch in clusters[0] if ch[-1]=='III'])<br />maxrast1=max([rast(ch[0],centrs[1][0]) for ch in clusters[1] if ch[-1]=='III'])<br />maxrast2=max([rast(ch[0],centrs[2][0]) for ch in clusters[2] if ch[-1]=='III'])<br />maxrast3=max([rast(ch[0],centrs[3][0]) for ch in clusters[3] if ch[-1]=='III'])<br />Q1=max(maxrast0,maxrast1,maxrast2,maxrast3)<br />Q2=sum([ch[1] for ch in centrs])/len(centrs)<br />print(int(Q1*10000),int(Q2*10000))</pre><p>Ответ: <b>1887864 259921</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 33239",
-            "url": "https://kompege.ru/task/33239"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -473,8 +473,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>238357 178493; 65683 232156</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 22076",
-            "url": "https://kompege.ru/task/22076"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "238357 178493 65683 232156",
@@ -493,8 +493,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>14125 16165; 92237 24500</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 22623",
-            "url": "https://kompege.ru/task/22623"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "14125 16165 92237 24500",
@@ -508,8 +508,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>11250000000 25121872800; 60803600000 20990000000</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 20615",
-            "url": "https://kompege.ru/task/20615"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "11250000000 25121872800 60803600000 20990000000",
@@ -523,8 +523,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>8 95964</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 32783",
-            "url": "https://kompege.ru/task/32783"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -534,8 +534,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>1171117 1532167; 222238 280837</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 24898",
-            "url": "https://kompege.ru/task/24898"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "1171117 1532167 222238 280837",
@@ -549,8 +549,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>119872 77144</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 32784",
-            "url": "https://kompege.ru/task/32784"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           }
         },
         {
@@ -560,8 +560,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;10: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;23: B[0].append([x,y,t])<br />    elif y&gt;15: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2 + (y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br />k0 = len([p for p in A[0] if p[2][0]=='Z'])<br />k1 = len([p for p in A[1] if p[2][0]=='Z'])<br /><br />A1 = min(k0,k1)<br />A2 = max(k0,k1)<br />print(A1, A2)<br /><br />k0 = [p for p in B[0] if p[2][0]=='L' and p[2][2:]=='V']<br />k1 = [p for p in B[1] if p[2][0]=='L' and p[2][2:]=='V']<br />k2 = [p for p in B[2] if p[2][0]=='L' and p[2][2:]=='V']<br /><br />c0 = centr(B[0])<br />c1 = centr(B[1])<br />c2 = centr(B[2])<br />r = [dist(c0,p) for p in k0]+[dist(c1,p) for p in k1]+\\<br />    [dist(c2,p) for p in k2]<br />B1 = int(min(r)*10000)<br />B2 = int(max(r)*10000)<br />print(B1, B2)</pre><p>Ответ: <b>17 18; 1738 20765</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 29074",
-            "url": "https://kompege.ru/task/29074"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "17 18 1738 20765",
@@ -575,8 +575,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;10: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br /><br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;23: B[0].append([x,y,t])<br />    elif y&gt;15: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2 + (y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br />c0 = centr(A[0])<br />c1 = centr(A[1])<br />x = [p for p in A[0]+A[1] if p[2]=='N9I'][0]<br />A1 = int(min(dist(c0,x), dist(c1,x))*10000)<br />A2 = int(max(dist(c0,x), dist(c1,x))*10000)<br />print(A1,A2)<br /><br />#print([len(cl) for cl in B])<br />B1 = len([p for p in B[2] if p[2][1] in '89'])<br />B2 = len([p for p in B[1] if p[2][1] in '0123'])<br />print(B1, B2)</pre><p>Ответ: <b>1600 68648; 77 28</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 29077",
-            "url": "https://kompege.ru/task/29077"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "1600 68648 77 28",
@@ -590,8 +590,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;10: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;23: B[0].append([x,y,t])<br />    elif y&gt;15: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2 + (y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />c0 = centr(A[0])<br />c1 = centr(A[1])<br /><br />k = [p for p in A[0]+A[1] if p[2][:2]=='L3']<br />#print([len(cl) for cl in A])<br />A1 = int(max(dist(c0,p) for p in k)*10000)<br />A2 = int(max(dist(c1,p) for p in k)*10000)<br />print(A1,A2)<br /><br />k0 = [p for p in B[0] if p[2][0]=='L']<br />k1 = [p for p in B[1] if p[2][0]=='L']<br />k2 = [p for p in B[2] if p[2][0]=='L']<br />print(len(k0), len(k1), len(k2))<br />c0 = centr(B[0])<br />c2 = centr(B[2])<br />B1 = int(dist(c0,c2)*10000)<br /><br />r = [dist(p1,p2) for p1 in k0 for p2 in k1+k2]+\\<br />    [dist(p1,p2) for p1 in k1 for p2 in k2]<br />B2 = int(max(r)*10000)<br />print(B1,B2)</pre><p>Ответ: <b>73624 70820; 189261 208596</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 29080",
-            "url": "https://kompege.ru/task/29080"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "73624 70820 189261 208596",
@@ -605,8 +605,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&gt;15:A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if x&gt;20:B[0].append([x,y,t])<br />    elif y&gt;23: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br />        <br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />from fnmatch import *<br /><br />#print([len(cl) for cl in A]) [238, 219]<br />c1 = centr(A[1])<br />a1 = len([p for p in A[1] if dist(p,c1)&lt;=1 and fnmatch(p[2],'M?III')])<br />a2 = dist(c1, centr(A[0]))*10000<br />print(a1,int(a2))<br /><br />c0 = centr(B[0])<br />c1 = centr(B[1])<br />c2 = centr(B[2])<br />b1 = min([dist(p,c0) for p in B[0] if fnmatch(p[2],'O?III')]+\\<br />         [dist(p,c1) for p in B[1] if fnmatch(p[2],'O?III')]+\\<br />         [dist(p,c2) for p in B[2] if fnmatch(p[2],'O?III')])*10000<br /><br />k0 = len([p for p in B[0] if fnmatch(p[2],'G?V')])<br />k1 = len([p for p in B[1] if fnmatch(p[2],'G?V')])<br />k2 = len([p for p in B[2] if fnmatch(p[2],'G?V')])<br /><br />b2 = max(k0,k1,k2)<br />print(int(b1),b2)</pre><p>Ответ: <b>3 129201; 4601 13</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31132",
-            "url": "https://kompege.ru/task/31132"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "3 129201 4601 13",
@@ -620,8 +620,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&gt;0.5*x+1: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&lt;x and y&lt;7: B[0].append([x,y,t])<br />    elif y&gt;-x+14: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />from fnmatch import *<br /><br />c0 = centr(A[0])<br />c1 = centr(A[1])<br /><br />a1 = min([dist(p,c0) for p in A[0] if fnmatch(p[2],'K?VI')]+\\<br />         [dist(p,c1) for p in A[1] if fnmatch(p[2],'K?VI')])<br />a2 = dist(c0,[-1.5,-1.5,''])+dist(c1,[-1.5,-1.5,''])<br />print(int(a1*10000), int(a2*10000))<br /><br />k0 = len([p for p in B[0] if fnmatch(p[2],'K?VI')])<br />k1 = len([p for p in B[1] if fnmatch(p[2],'K?VI')])<br />k2 = len([p for p in B[2] if fnmatch(p[2],'K?VI')])<br />#print(k0,k1,k2) 17 14 11<br />b1, b2, t = centr(B[2])<br />print(int(abs(b1*10000)), int(abs(b2*10000)))</pre><p>Ответ: <b>2625 127667; 36955 60937</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31233",
-            "url": "https://kompege.ru/task/31233"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "2625 127667 36955 60937",
@@ -640,8 +640,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>43744 47901; 99895 100091</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18056",
-            "url": "https://kompege.ru/task/18056"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "43744 47901 99895 100091",
@@ -655,8 +655,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>515933 498987; 471077 409201</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18625",
-            "url": "https://kompege.ru/task/18625"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "515933 498987 471077 409201",
@@ -670,8 +670,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>358310 347120; 507819 522848</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18626",
-            "url": "https://kompege.ru/task/18626"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "358310 347120 507819 522848",
@@ -685,8 +685,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>559397 625605; 923413 613488</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18630",
-            "url": "https://kompege.ru/task/18630"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "559397 625605 923413 613488",
@@ -700,8 +700,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>528073 71781; 669946 370701</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18677",
-            "url": "https://kompege.ru/task/18677"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "528073 71781 669946 370701",
@@ -715,8 +715,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>346070 215898; 455364 406022</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 18678",
-            "url": "https://kompege.ru/task/18678"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "346070 215898 455364 406022",
@@ -730,8 +730,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&gt;6: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&lt;4: B[0].append([x,y,t])<br />    elif x&gt;8: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />from fnmatch import *<br /><br />c0 = centr(A[0])<br />c1 = centr(A[1])<br />a1 = dist(c0,c1)*10000<br />a2 = min([dist(p1,p2) for p1 in A[0] for p2 in A[1] if \\<br />         fnmatch(p1[2],'O?VI') and fnmatch(p2[2],'O?VI')])*10000<br />print(int(a1), int(a2))<br /><br />c0 = centr(B[0])<br />c1 = centr(B[1])<br />c2 = centr(B[2])<br /><br />#print(dist(c0,[0,0,'']),dist(c1,[0,0,'']),dist(c2,[0,0,'']))<br />#7.5 14.1 7.1<br /><br />b1 = len([x for x in B[2] if fnmatch(x[2],'O?VI')])<br />b2 = len([x for x in B[1] if fnmatch(x[2],'O?VI') and dist(x,c1)&lt;=0.9])<br />print(b1,b2)</pre><p>Ответ: <b>20065 11921; 11 5</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31371",
-            "url": "https://kompege.ru/task/31371"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "20065 11921 11 5",
@@ -745,8 +745,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;15: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B=[[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if x&gt;16: B[0].append([x,y,t])<br />    elif y&gt;30: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2+(y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />#print([len(cl) for cl in A])<br />c1 = centr(A[1])<br /><br />m = min((dist(c1,p),p) for p in A[0]+A[1] if p[2][0]=='M' and p[2][2:]=='III')<br /><br />ax, ay, t = m[1]<br />print(int(ax*10000), int(ay*10000))<br /><br />g0 = [p for p in B[0] if p[2][0]=='K' and p[2][2:]=='III']<br />g1 = [p for p in B[1] if p[2][0]=='K' and p[2][2:]=='III']<br />g2 = [p for p in B[2] if p[2][0]=='K' and p[2][2:]=='III']<br /><br />#print(len(g0), len(g1), len(g2))<br />b1 = dist(centr(B[0]),centr(B[2]))<br /><br />g0 = [p for p in B[0] if p[2][0]=='G' and p[2][2:]=='V']<br />g1 = [p for p in B[1] if p[2][0]=='G' and p[2][2:]=='V']<br />g2 = [p for p in B[2] if p[2][0]=='G' and p[2][2:]=='V']<br /><br />r = [dist(p,p1) for p in g0 for p1 in g0]+\\<br />    [dist(p,p1) for p in g1 for p1 in g1]+\\<br />    [dist(p,p1) for p in g2 for p1 in g2]<br />b2 = max(r)<br /><br />print(int(b1*10000), int(b2*10000))</pre><p>Ответ: <b>44694 69754; 138716 34029</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 29357",
-            "url": "https://kompege.ru/task/29357"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "44694 69754 138716 34029",
@@ -760,8 +760,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&gt;x+1: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if y&lt;x and y&lt;4: B[0].append([x,y,t])<br />    elif y&lt;-3*x+16: B[1].append([x,y,t])<br />    else:B[2].append([x,y,t])<br /><br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2 + (y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />from fnmatch import *<br /><br />c0 = centr(A[0])<br />c1 = centr(A[1])<br /><br />a1 = min([dist(c0,p) for p in A[0] if fnmatch(p[2],'K?III')]+\\<br />         [dist(c1,p) for p in A[1] if fnmatch(p[2],'K?III')])*10000<br />a2 = (dist(c0,[-1,-2,\"\"])+dist(c1,[-1,-2,\"\"]))*10000<br />print(int(a1), int(a2))<br /><br />k0 = len([p for p in B[0] if fnmatch(p[2],'K?III')])<br />k1 = len([p for p in B[1] if fnmatch(p[2],'K?III')])<br />k2 = len([p for p in B[2] if fnmatch(p[2],'K?III')])<br />#print(k0,k1,k2) 46 34 59<br /><br />b1,b2,t = centr(B[1])<br /><br />print(int(abs(b1*10000)), int(abs(b2*10000)))</pre><p>Ответ: <b>765 173445; 15800 35517</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 31163",
-            "url": "https://kompege.ru/task/31163"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "765 173445 15800 35517",
@@ -775,8 +775,8 @@ window.TRAINER_LESSON = {
           "hint": "Примените эффективный алгоритм: сортировка, префиксные суммы, два указателя.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>A = [[],[]]<br /><br />for s in open('27_A.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;10: A[0].append([x,y,t])<br />    else: A[1].append([x,y,t])<br /><br />B = [[],[],[]]<br />for s in open('27_B.txt'):<br />    x,y,t = s.replace(',','.').split()<br />    x,y = float(x), float(y)<br />    if t=='VII': t='  VII'<br />    if y&gt;23: B[0].append([x,y,t])<br />    elif y&gt;15: B[1].append([x,y,t])<br />    else: B[2].append([x,y,t])<br /><br />def dist(p1,p2):<br />    x1,y1,t1 = p1<br />    x2,y2,t2 = p2<br />    return ((x2-x1)**2 + (y2-y1)**2)**0.5<br /><br />def centr(cl):<br />    m = []<br />    for p in cl:<br />        s = sum(dist(p,p1) for p1 in cl)<br />        m.append([s,p])<br />    return min(m)[1]<br /><br />x0,y0,t0 = centr(A[0])<br />x1,y1,t1 = centr(A[1])<br /><br />k0 = len([p for p in A[0] if p[2][:2]=='G5'])<br />k1 = len([p for p in A[1] if p[2][:2]=='G5'])<br />print(k0,k1)<br />A1 = int(x1*10000)<br />A2 = int(y0*10000)<br />print(A1,A2)<br /><br />print([len(cl) for cl in B])<br />c2 = centr(B[2])<br />r = [dist(c2,p) for p in B[2] if p[2][2:]=='II' and c2!=p]<br />B1 = int(sum(r)/len(r)*10000)<br />c0 = centr(B[0])<br />r = [dist(c0,p) for p in B[0] if p[2][2:]=='II' and c0!=p]<br />B2 = int(sum(r)/len(r)*10000)<br />print(B1, B2)</pre><p>Ответ: <b>38471 123587; 8232 7201</b>.</p>",
           "source": {
-            "label": "КЕГЭ · № 29078",
-            "url": "https://kompege.ru/task/29078"
+            "label": "Компьютерный ЕГЭ · kompege.ru",
+            "url": "https://kompege.ru/"
           },
           "accept": [
             "38471 123587 8232 7201",
