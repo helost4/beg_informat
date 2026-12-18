@@ -719,6 +719,7 @@
       '<div class="task-actions"></div>' +
       '<div class="task-hint hidden"></div>' +
       '<div class="task-solution hidden"></div>' +
+      '<div class="task-python hidden"></div>' +
       videoSlot(taskId) +
       (task.source ? '<div class="task-source">Источник: <a href="' + esc(task.source.url) +
         '" target="_blank" rel="noopener">' + esc(task.source.label || 'задание') + '</a></div>' : '');
@@ -729,6 +730,7 @@
     var actions = card.querySelector('.task-actions');
     var hintEl = card.querySelector('.task-hint');
     var solutionEl = card.querySelector('.task-solution');
+    var pythonEl = card.querySelector('.task-python');
     wrapTables(card.querySelector('.task-q'));
 
     /* Подсказка */
@@ -761,6 +763,23 @@
     } else if (solution && !showAnswers()) {
       // ответ/разбор доступен только учителю
       solutionEl.innerHTML = '';
+    }
+
+    /* Решение на Python (для ЕГЭ скрыто от учеников, доступно учителю по ключу) */
+    var pythonSolution = task.pythonSolution || task.python || '';
+    if (pythonSolution && showAnswers()) {
+      var pyBtn = document.createElement('button');
+      pyBtn.type = 'button';
+      pyBtn.className = 'btn-soft';
+      pyBtn.textContent = '🐍 Решение на Python';
+      pythonEl.innerHTML = '<div class="py-label">Решение на Python</div><pre class="py-code">' + esc(pythonSolution) + '</pre>';
+      pyBtn.addEventListener('click', function () {
+        pythonEl.classList.toggle('hidden');
+        pyBtn.textContent = pythonEl.classList.contains('hidden') ? '🐍 Решение на Python' : '🙈 Скрыть Python';
+      });
+      actions.appendChild(pyBtn);
+    } else if (pythonSolution && !showAnswers()) {
+      pythonEl.innerHTML = '';
     }
 
     /* Восстановление состояния */

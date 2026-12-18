@@ -188,6 +188,15 @@
 .task-solution th,.task-solution td{border:1px solid #cbd5e1;padding:5px 8px;text-align:center;}
 .task-solution center{display:block;text-align:center;}
 .task-solution img{max-width:100%;height:auto;display:block;margin:8px auto;}
+.task-python{
+  margin-top:12px;background:#0f172a;border:1px solid #334155;border-radius:12px;
+  padding:14px 16px;font-size:.92rem;line-height:1.6;color:#e2e8f0;
+}
+.task-python .py-label{font-weight:800;color:#93c5fd;margin-bottom:8px;font-size:.85rem;letter-spacing:.02em;}
+.task-python .py-code{
+  margin:0;white-space:pre-wrap;word-break:break-word;font-family:Consolas,ui-monospace,monospace;
+  font-size:.86rem;line-height:1.65;color:#e5e7eb;
+}
 .task-video{
   margin-top:12px;border:2px dashed #cbd5e1;border-radius:12px;padding:12px 16px;
   font-size:.87rem;color:#64748b;background:#fbfdff;line-height:1.5;

@@ -17,6 +17,23 @@ window.TRAINER_LESSON = {
     {
       "title": "Как быстро считать",
       "html": "<ol><li>Определите, сколько бит отведено под узел: это число нулей в конце маски.</li><li>Всего адресов в подсети — 2 в этой степени.</li><li>Узлов — на 2 меньше.</li><li>Для адреса сети переведите «интересный» байт в двоичную систему и обнулите младшие биты.</li><li>Для номера компьютера оставьте только младшие биты.</li></ol><div class=\"note tip\">Полезно помнить степени двойки: 128, 64, 32, 16, 8, 4, 2, 1. Сумма первых k степеней даёт маску из k единиц.</div>"
+    },
+    {
+      "title": "Решение задания 13 на Python",
+      "html": "<p>Для задания 13 удобно использовать стандартный модуль <b><code>ipaddress</code></b>. Он сам применяет маску, перебирает адреса сети и переводит IP в двоичный вид.</p>" +
+        "<div class=\"example\"><div class=\"ex-title\">Базовые приёмы</div>" +
+        "<pre style=\"white-space:pre-wrap;margin:0;line-height:1.6\">from ipaddress import *\n\nnet = ip_network('192.168.31.80/255.255.255.240')\n# или так: ip_network('192.168.31.80/28')\n\nnet.network_address      # адрес сети\nnet.broadcast_address    # широковещательный адрес\nnet.netmask              # маска\nnet.num_addresses        # количество адресов\n\nfor ip in net:           # перебор всех адресов (включая сеть и broadcast)\n    b = f'{ip:b}'        # 32-битная двоичная строка без точек\n    print(ip, b)</pre></div>" +
+        "<p><b>Разные типы задач и идея решения:</b></p>" +
+        "<table>" +
+        "<tr><th>Тип задачи</th><th>Что делать в Python</th></tr>" +
+        "<tr><td>Сколько возможно масок</td><td>Перебирать <code>mask</code> от 0 до 32, строить <code>ip_network(f'{ip}/{mask}', 0)</code> и проверять условие.</td></tr>" +
+        "<tr><td>Наибольшее количество единиц в маске</td><td>Перебирать маски и выбирать максимальную подходящую (<code>mask</code> — это и есть число единиц).</td></tr>" +
+        "<tr><td>Два узла в одной/разных сетях</td><td>Сравнивать <code>net1.network_address</code> и <code>net2.network_address</code>.</td></tr>" +
+        "<tr><td>Свойство двоичной записи IP</td><td>Перебирать <code>for ip in ip_network(...)</code>, получать <code>f'{ip:b}'</code> и проверять <code>count</code>, <code>in</code>, окончание и т.п.</td></tr>" +
+        "<tr><td>Максимальный/минимальный IP по условию</td><td>Перебирать адреса, фильтровать хосты (<code>net.hosts()</code> или исключать сеть/broadcast) и выбирать нужный.</td></tr>" +
+        "</table>" +
+        "<div class=\"note tip\">В задачах, где спрашивают адреса узлов, обычно используют <code>net.hosts()</code> (без адреса сети и broadcast). Если в условии прямо считают все IP-адреса сети — перебирайте <code>ip_network(...)</code>.</div>" +
+        "<div class=\"note warn\">Параметр <code>strict=False</code> (или <code>0</code>) нужен, когда в <code>ip_network</code> передаётся IP узла, а не адрес сети: <code>ip_network('192.168.31.80/28', 0)</code>.</div>"
     }
   ],
   "sources": [
@@ -43,6 +60,7 @@ window.TRAINER_LESSON = {
           "answer": "7",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>7</b>.</p>",
+          "pythonSolution": "",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -54,6 +72,7 @@ window.TRAINER_LESSON = {
           "answer": "17",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>17</b>.</p>",
+          "pythonSolution": "",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -65,6 +84,7 @@ window.TRAINER_LESSON = {
           "answer": "23",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br />ip = ip_address('130.140.241.137')<br />net = ip_address('130.140.240.0')<br />for mask in range(33):<br />   network = ip_network(f'{ip}/{mask}', 0)<br />   if network.network_address == net:<br />       print(mask)</pre><p>Ответ: <b>23</b>.</p>",
+          "pythonSolution": "from ipaddress import *\n\nip = ip_address('130.140.241.137')\nnet = ip_address('130.140.240.0')\nfor mask in range(33):\n    network = ip_network(f'{ip}/{mask}', 0)\n    if network.network_address == net:\n        print(mask)",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -76,6 +96,7 @@ window.TRAINER_LESSON = {
           "answer": "4",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>4</b>.</p>",
+          "pythonSolution": "",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -158,6 +179,7 @@ window.TRAINER_LESSON = {
           "answer": "127",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><pre>from ipaddress import *<br /><br />for mask in range(33):<br />    net1 = ip_network(f'95.24.2.9/{mask}', 0)<br />    net2 = ip_network(f'95.24.3.10/{mask}', 0)<br />    if net1.network_address != net2.network_address:<br />        print(sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0'))<br />        print(sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0'))</pre><p>Ответ: <b>127</b>.</p>",
+          "pythonSolution": "from ipaddress import *\n\nfor mask in range(33):\n    net1 = ip_network(f'95.24.2.9/{mask}', 0)\n    net2 = ip_network(f'95.24.3.10/{mask}', 0)\n    if net1.network_address != net2.network_address:\n        print(sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0'))\n        print(sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0'))",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -273,6 +295,7 @@ window.TRAINER_LESSON = {
           "answer": "16",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p><b>Разбор (КЕГЭ):</b></p><div>\n<pre>from ipaddress import *<br />mx = 0<br />for ip in ip_network('192.168.31.80/255.255.255.240'):<br />    b = f'{ip:b}'<br />    mx = max(mx, b.count('1'))<br />print(mx)</pre>\n</div><p>Ответ: <b>16</b>.</p>",
+          "pythonSolution": "from ipaddress import *\n\nmx = 0\nfor ip in ip_network('192.168.31.80/255.255.255.240'):\n    b = f'{ip:b}'\n    mx = max(mx, b.count('1'))\nprint(mx)",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
@@ -399,6 +422,7 @@ window.TRAINER_LESSON = {
           "answer": "20271127254",
           "hint": "Переведите адреса в двоичный вид и примените маску подсети.",
           "solution": "<p>Разбор: выполните шаги алгоритма для этого типа задания, проверьте вычисления и граничные случаи.</p><p>Ответ: <b>20271127254</b>.</p>",
+          "pythonSolution": "",
           "source": {
             "label": "Компьютерный ЕГЭ · kompege.ru",
             "url": "https://kompege.ru/"
