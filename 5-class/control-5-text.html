@@ -1279,12 +1279,12 @@ const CONTROL_DATA = {
   const sub = (window.Account && Account.subclassOf)
     ? Account.subclassOf(normClass)
     : '';
-  const allowedClasses = ['5а', '5б', '5в'];
+  const allowedClasses = ['5а', '5б', '5в', '5г'];
   function normalizeScheduleClass_(value) {
     const raw = (window.Account && Account.normalizeClassName)
       ? Account.normalizeClassName(value)
       : String(value || '').trim().toLowerCase();
-    const m = /^5([абв])$/i.exec(raw) || /^5\s*([абв])$/i.exec(String(value||'').trim());
+    const m = /^5([абвг])$/i.exec(raw) || /^5\s*([абвг])$/i.exec(String(value||'').trim());
     const letter = m ? m[1].toLowerCase() : '';
     const cls = letter ? ('5' + letter) : raw;
     return allowedClasses.indexOf(cls) !== -1 ? cls : '';
@@ -1730,7 +1730,7 @@ const CONTROL_DATA = {
     var previewLinks = '';
     if (privileged) {
       previewLinks = ' <span style="margin-left:8px;">Просмотр расписания: ' +
-        ['5а','5б','5в'].map(function (c) {
+        ['5а','5б','5в','5г'].map(function (c) {
           return '<a href="?class=' + encodeURIComponent(c) + '" style="color:#1d4ed8;font-weight:700;margin-right:6px;">' + c + '</a>';
         }).join('') + '</span>';
     }

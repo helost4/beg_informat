@@ -151,7 +151,7 @@
 
     <div class="control-section" data-control-class="5 класс" style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;margin-top:14px;background:#f8fafc;">
       <h3 style="margin:0 0 6px;font-size:1.05rem;color:#1e293b;">📝 Текст как форма представления информации (5 класс)</h3>
-      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5в.</p>
+      <p class="dash-muted" style="margin-top:0;">Окно доступа по подклассам 5а–5г.</p>
       <div style="overflow-x:auto;">
         <table class="dash-table" style="min-width:760px;">
           <thead>
@@ -1240,7 +1240,7 @@
 
   /* ---------- НАСТРОЙКИ КОНТРОЛЬНОЙ 5 КЛАСС: ТЕКСТ ---------- */
 
-  var TEXT_CONTROL_CLASSES = ['5а', '5б', '5в'];
+  var TEXT_CONTROL_CLASSES = ['5а', '5б', '5в', '5г'];
 
   function textKey_(cls) {
     return 'control_text_info:' + cls;
@@ -1336,7 +1336,7 @@
     });
 
     chain.then(function () {
-      textStatus_('✅ Расписание для 5а, 5б, 5в сохранено.');
+      textStatus_('✅ Расписание для 5а, 5б, 5в, 5г сохранено.');
     }).catch(function (err) {
       textStatus_('Ошибка: ' + (err && err.message ? err.message : err));
     }).then(function () {
