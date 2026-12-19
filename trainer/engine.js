@@ -447,6 +447,7 @@
 
     renderTheory(data);
     renderBlocks(data);
+    renderPythonGuide(data);
 
     var tabs = document.querySelectorAll('.trainer-tabs .tab');
     function activateTab(name, scroll) {
@@ -455,6 +456,8 @@
       }
       $('theoryTab').classList.toggle('hidden', name !== 'theory');
       $('tasksTab').classList.toggle('hidden', name !== 'tasks');
+      var py = $('pythonTab');
+      if (py) py.classList.toggle('hidden', name !== 'python');
       if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -471,6 +474,8 @@
     } catch (e) { wantedTab = ''; }
     if (wantedTab === 'tasks' || window.location.hash === '#tasks') {
       activateTab('tasks', false);
+    } else if (wantedTab === 'python' || window.location.hash === '#python') {
+      if (data.pythonGuide) activateTab('python', false);
     }
 
     loadBest().then(function (best) {
@@ -523,6 +528,107 @@
             esc(s.label) + ' ↗</a>';
         }).join('') + '</div>';
       host.appendChild(box);
+    }
+  }
+
+  /* ---------------- Python-гайд ---------------- */
+  function renderPythonGuide(data) {
+    var host = $('pythonTab');
+    var btn = $('pythonTabBtn');
+    var guide = data.pythonGuide;
+    if (!host || !btn) return;
+    if (!guide) {
+      btn.classList.add('hidden');
+      host.innerHTML = '';
+      return;
+    }
+
+    btn.classList.remove('hidden');
+    host.innerHTML = '';
+
+    var lead = document.createElement('div');
+    lead.className = 'theory-lead';
+    lead.innerHTML = '<b>🐍 ' + esc(guide.title || 'Решение на Python') + '</b>' +
+      (guide.intro ? '<div style="margin-top:8px;">' + guide.intro + '</div>' : '');
+    host.appendChild(lead);
+
+    (guide.theory || []).forEach(function (section) {
+      var block = document.createElement('div');
+      block.className = 'theory-block';
+      block.innerHTML =
+        (section.title ? '<h3>' + esc(section.title) + '</h3>' : '') +
+        (section.html || '');
+      host.appendChild(block);
+    });
+
+    var examples = guide.examples || [];
+    if (examples.length) {
+      var h = document.createElement('div');
+      h.className = 'card';
+      h.style.marginTop = '14px';
+      h.innerHTML = '<h2 style="margin:0 0 6px;">🧩 Примеры задач и решения на Python</h2>' +
+        '<p class="muted" style="margin:0;">Разберите тип задачи, затем откройте решение на Python. Код можно скопировать и доработать.</p>';
+      host.appendChild(h);
+
+      examples.forEach(function (ex, idx) {
+        var card = document.createElement('div');
+        card.className = 'task-card';
+
+        var head = document.createElement('div');
+        head.className = 'task-head';
+        head.innerHTML =
+          '<span class="task-num">Пример ' + (idx + 1) + (ex.type ? '. ' + esc(ex.type) : '') + '</span>' +
+          '<span class="task-points">Python</span>';
+        card.appendChild(head);
+
+        var q = document.createElement('div');
+        q.className = 'task-q';
+        q.innerHTML = ex.q || '';
+        card.appendChild(q);
+        wrapTables(q);
+
+        var actions = document.createElement('div');
+        actions.className = 'task-actions';
+        card.appendChild(actions);
+
+        var answerEl = document.createElement('div');
+        answerEl.className = 'task-feedback ok hidden';
+        answerEl.style.display = 'block';
+        answerEl.innerHTML = 'Ответ: <b>' + esc(ex.answer || '') + '</b>';
+        card.appendChild(answerEl);
+
+        var pyEl = document.createElement('div');
+        pyEl.className = 'task-python hidden';
+        pyEl.innerHTML = '<div class="py-label">Решение на Python</div><pre class="py-code">' + esc(ex.python || '') + '</pre>' +
+          (ex.note ? '<div style="margin-top:10px;color:#cbd5e1;font-size:.86rem;line-height:1.55;">' + ex.note + '</div>' : '');
+        card.appendChild(pyEl);
+
+        if (ex.answer) {
+          var ansBtn = document.createElement('button');
+          ansBtn.type = 'button';
+          ansBtn.className = 'btn-soft';
+          ansBtn.textContent = '✅ Показать ответ';
+          ansBtn.addEventListener('click', function () {
+            answerEl.classList.toggle('hidden');
+            ansBtn.textContent = answerEl.classList.contains('hidden') ? '✅ Показать ответ' : '🙈 Скрыть ответ';
+          });
+          actions.appendChild(ansBtn);
+        }
+
+        if (ex.python) {
+          var pyBtn = document.createElement('button');
+          pyBtn.type = 'button';
+          pyBtn.className = 'btn-soft';
+          pyBtn.textContent = '🐍 Решение на Python';
+          pyBtn.addEventListener('click', function () {
+            pyEl.classList.toggle('hidden');
+            pyBtn.textContent = pyEl.classList.contains('hidden') ? '🐍 Решение на Python' : '🙈 Скрыть Python';
+          });
+          actions.appendChild(pyBtn);
+        }
+
+        host.appendChild(card);
+      });
     }
   }
 
