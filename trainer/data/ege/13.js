@@ -75,7 +75,7 @@ window.TRAINER_LESSON = {
         "type": "Два узла в разных сетях",
         "q": "<p>Узлы 95.24.2.9 и 95.24.3.10 принадлежат разным подсетям. В масках подсетей одинаковое количество единиц. Какое наибольшее количество IP-адресов узлов, двоичная запись которых оканчивается нулём, может содержаться в подсети?</p><p class=\"muted\">(КомпЕГЭ, тип: разные подсети + подсчёт)</p>",
         "answer": "127",
-        "python": "from ipaddress import *\n\nip1, ip2 = '95.24.2.9', '95.24.3.10'\n\nfor mask in range(33):\n    net1 = ip_network(f'{ip1}/{mask}', 0)\n    net2 = ip_network(f'{ip2}/{mask}', 0)\n    if net1.network_address != net2.network_address:\n        # считаем узлы (hosts) с двоичной записью, оканчивающейся на 0\n        k1 = sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0')\n        k2 = sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0')\n        print(mask, k1, k2)",
+        "python": "from ipaddress import *\n\nip1, ip2 = '95.24.2.9', '95.24.3.10'\n\nans = 0\nfor mask in range(33):\n    net1 = ip_network(f'{ip1}/{mask}', 0)\n    net2 = ip_network(f'{ip2}/{mask}', 0)\n    if net1.network_address != net2.network_address:\n        # считаем узлы (hosts), двоичная запись которых оканчивается на 0\n        k1 = sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0')\n        k2 = sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0')\n        ans = max(ans, k1, k2)\nprint(ans)",
         "note": "Здесь важно условие «узлы» — поэтому используем <code>hosts()</code>, а не весь диапазон сети."
       },
       {
