@@ -82,7 +82,14 @@ window.TRAINER_LESSON = {
         "type": "Наибольший/наименьший IP по условию",
         "q": "<p>Сеть задана IP-адресом 202.71.92.91 и маской 255.255.192.0. Найдите в этой сети наибольший IP-адрес, который содержит два октета с нечётным значением и может быть назначен компьютеру. В ответе укажите IP без разделителей.</p><p class=\"muted\">(КомпЕГЭ, тип: выбор адреса по условию)</p>",
         "answer": "20271127254",
-        "python": "from ipaddress import *\n\nnet = ip_network('202.71.92.91/255.255.192.0', 0)\n\nans = None\nfor ip in net.hosts():                 # только адреса, которые можно назначить компьютеру\n    parts = [int(x) for x in str(ip).split('.')]\n    if sum(x for x in parts if x % 2 == 1) == 2:\n        ans = ip                       # hosts() идут по возрастанию, последний подходит\nif ans:\n    print(str(ans).replace('.', ''))",
+        "python": "from ipaddress import *
+a=[]
+net = ip_network('202.71.92.91/255.255.192.0', 0)
+for ip in net.hosts():# только адреса, которые можно назначить компьютеру
+    octety = [int(x) for x in str(ip).split('.')]
+    if len([x for x in octety if x % 2 == 1]) == 2:
+        a.append(ip)
+print(str(a[-1]).replace('.', ''))",
         "note": "Для «наибольшего» можно идти по возрастанию и сохранять последний подходящий, либо перебрать <code>reversed(list(net.hosts()))</code>."
       }
     ]
