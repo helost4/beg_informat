@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Урок 2. Команда print()</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .theory-item.open .theory-body{max-height:20000px;}
+  .prog-sample{
+    background:#0f172a;border-radius:12px;padding:14px 16px;margin:14px 0;
+    border-left:5px solid #3b82f6;
+  }
+  .prog-sample .prog-label{
+    color:#93c5fd;font-size:.8rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.05em;margin-bottom:8px;
+  }
+  .prog-sample pre{
+    margin:0;color:#e2e8f0;font-family:"JetBrains Mono","Consolas","Courier New",monospace;
+    font-size:.92rem;line-height:1.7;white-space:pre-wrap;word-break:break-word;
+  }
+  .prog-out{background:#052e16;border-left-color:#22c55e;}
+  .prog-out .prog-label{color:#86efac;}
+  .prog-out pre{color:#dcfce7;}
+  .code-compare{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0;}
+  @media (max-width:800px){.code-compare{grid-template-columns:1fr;}}
+  .code-title{font-weight:700;margin-bottom:6px;color:#334155;font-size:.9rem;}
+  pre.code{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow-x:auto;line-height:1.65;font-size:.9rem;margin:0;}
+  pre.code .k{color:#93c5fd;} pre.code .s{color:#86efac;} pre.code .c{color:#94a3b8;} pre.code .n{color:#fcd34d;}
+  .fig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0;}
+  @media (max-width:800px){.fig-grid{grid-template-columns:1fr;}}
+  .fig-card{border-radius:12px;padding:16px;text-align:center;border:1px solid #e2e8f0;}
+  .fig-card .big{font-size:2rem;margin-bottom:6px;}
+  .fig-card h4{margin:0 0 6px;color:#1e293b;}
+  .fig-card p{margin:0;font-size:.86rem;color:#475569;line-height:1.5;}
+  .fig-card.blue{background:#eff6ff;} .fig-card.green{background:#f0fdf4;} .fig-card.amber{background:#fffbeb;} .fig-card.purple{background:#faf5ff;}
+  .note{border-radius:12px;padding:14px 16px;margin:14px 0;line-height:1.65;}
+  .note.warn{background:#fef2f2;border-left:4px solid #ef4444;color:#991b1b;}
+  .note.tip,.note.blue{background:#eff6ff;border-left:4px solid #3b82f6;color:#1e3a8a;}
+  .note.ok,.note.green{background:#f0fdf4;border-left:4px solid #22c55e;color:#166534;}
+  .note.purple{background:#faf5ff;border-left:4px solid #a855f7;color:#6b21a8;}
+  code.inline{background:#e2e8f0;padding:1px 6px;border-radius:5px;font-family:"JetBrains Mono","Consolas",monospace;font-size:.9em;color:#1e293b;}
+  kbd{background:#f1f5f9;border:1px solid #cbd5e1;border-bottom-width:3px;padding:1px 6px;border-radius:5px;font-family:inherit;font-size:.88em;}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+  details.answer p{margin:8px 0 0;color:#166534;line-height:1.6;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🖨️</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Первый вывод</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze">
+        <span class="badge-icon">🥉</span> Первый вывод
+      </div>
+      <div class="badge-slot" id="badgeSilver">
+        <span class="badge-icon">🥈</span> Уверенный print
+      </div>
+      <div class="badge-slot" id="badgeGold">
+        <span class="badge-icon">🥇</span> Мастер вывода
+      </div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">
+      Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».
+    </p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <!-- ТЕСТ -->
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">
+        👤 Ученик: <span id="studentNameDisplay">—</span>
+      </div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">
+        ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.
+      </div>
+    </div>
+
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <!-- ДОМАШНЕЕ ЗАДАНИЕ -->
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">
+      Если дома нет IDLE — выполните теоретическую часть, а команды запишите на бумаге.
+      Проверка автоматическая, даётся одна попытка.
+    </p>
+
+    <div id="homeworkTasks"></div>
+
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text">
+          <span id="ringPercent">0%</span>
+          <small>выполнено</small>
+        </div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Python · Astra Linux · IDLE · Урок 2 · Команда print()</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Python для начинающих. Урок 2. Команда print()",
+  subtitle: "5–11 классы · Astra Linux · IDLE",
+  className: "",
+
+  goal: "Научиться использовать команду print() для вывода текста, чисел и результатов вычислений, оформлять вывод понятно и аккуратно, а также находить и исправлять типичные ошибки.",
+
+  tasks: [
+    "Понять, что делает команда print() и как она записывается.",
+    "Выводить текст в кавычках и числа без кавычек.",
+    "Печатать результаты вычислений.",
+    "Выводить несколько значений в одной команде через запятую.",
+    "Использовать пустой print() для пустой строки.",
+    "Познакомиться с параметрами sep и end.",
+    "Находить и исправлять типичные ошибки при работе с print()."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Первый вывод',      threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный print',   threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер вывода',     threshold: 30, badge: 'badgeGold'   }
+  ],
+
+  theory: [
+    {
+      title: "🖨️ Что делает print()",
+      body: `<p><b><code class="inline">print()</code></b> — команда вывода. Она печатает информацию на экран (в Python Shell или в окно запуска программы).</p>
+             <p>Название читается как «принт» (англ. <i>print</i> — печатать).</p>
+
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print("Привет, мир!")</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат на экране</div>
+               <pre>Привет, мир!</pre>
+             </div>
+
+             <p class="note ok"><b>Важно:</b> команда пишется маленькими буквами: <code class="inline">print</code>. Варианты <code class="inline">Print</code> или <code class="inline">PRINT</code> Python не поймёт.</p>
+             <p class="note blue">💡 Скобки <code class="inline">()</code> обязательны — это «коробочка», в которую мы кладём то, что нужно вывести.</p>`
+    },
+    {
+      title: "🔤 Текст в кавычках",
+      body: `<p>Текст (строку) нужно заключать в кавычки. Можно использовать двойные <code class="inline">"..."</code> или одинарные <code class="inline">'...'</code>.</p>
+
+             <div class="two-col">
+               <div class="prog-sample">
+                 <div class="prog-label">Двойные кавычки</div>
+                 <pre>print("Привет!")</pre>
+               </div>
+               <div class="prog-sample">
+                 <div class="prog-label">Одинарные кавычки</div>
+                 <pre>print('Привет!')</pre>
+               </div>
+             </div>
+
+             <p>Результат будет одинаковый. Главное — открыть и закрыть строку кавычками <b>одного типа</b>.</p>
+
+             <div class="prog-sample">
+               <div class="prog-label">Ошибка</div>
+               <pre>print("Привет!')   # начали двойной, закончили одинарной — ошибка</pre>
+             </div>
+
+             <p class="note warn"><b>Частая ошибка:</b> русские кавычки «ёлочки» или разные кавычки в начале и конце не подходят. Нужны обычные прямые кавычки с клавиатуры.</p>`
+    },
+    {
+      title: "🔢 Числа и вычисления без кавычек",
+      body: `<p>Числа и математические выражения можно печатать <b>без кавычек</b>. Тогда Python сначала посчитает результат, а потом выведет его.</p>
+
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print(25)
+print(2 + 3)
+print(10 - 4)
+print(6 * 7)
+print(20 / 4)</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат</div>
+               <pre>25
+5
+6
+42
+5.0</pre>
+             </div>
+
+             <p class="note tip"><b>Сравните:</b><br>
+             <code class="inline">print(2 + 2)</code> выведет <b>4</b> (Python посчитал).<br>
+             <code class="inline">print("2 + 2")</code> выведет <b>2 + 2</b> (Python напечатал текст как есть).</p>
+
+             <div class="fig-grid">
+               <div class="fig-card blue"><div class="big">➕</div><h4>+</h4><p>сложение</p></div>
+               <div class="fig-card green"><div class="big">✖️</div><h4>*</h4><p>умножение (звёздочка)</p></div>
+               <div class="fig-card amber"><div class="big">➗</div><h4>/</h4><p>деление (косая черта)</p></div>
+             </div>`
+    },
+    {
+      title: "📦 Несколько значений в одном print()",
+      body: `<p>Внутри скобок можно указать несколько значений через запятую. Python выведет их в одну строку, разделяя <b>пробелом</b>.</p>
+
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print("Мне", 12, "лет")
+print("2 + 2 =", 2 + 2)
+print("Привет,", "ученик!")</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат</div>
+               <pre>Мне 12 лет
+2 + 2 = 4
+Привет, ученик!</pre>
+             </div>
+
+             <p class="note ok">Это удобно, когда нужно вывести пояснение и результат вычисления вместе.</p>`
+    },
+    {
+      title: "↩️ Пустая строка и несколько команд print()",
+      body: `<p>Каждая команда <code class="inline">print()</code> выводит текст с <b>новой строки</b>.</p>
+             <p>Если написать <code class="inline">print()</code> без ничего внутри, Python выведет пустую строку — это полезно для отступа.</p>
+
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print("Имя: Алиса")
+print("Класс: 5А")
+print()
+print("Город: Москва")</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат</div>
+               <pre>Имя: Алиса
+Класс: 5А
+
+Город: Москва</pre>
+             </div>
+
+             <p class="note blue">Между «Класс: 5А» и «Город: Москва» появилась пустая строка — её сделал третий <code class="inline">print()</code>.</p>`
+    },
+    {
+      title: "⚙️ Параметры sep и end (дополнительно)",
+      body: `<p>У <code class="inline">print()</code> есть полезные настройки.</p>
+
+             <p><b>sep</b> (separator — разделитель) задаёт, что ставить между значениями. По умолчанию — пробел.</p>
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print("яблоко", "груша", "банан", sep=", ")
+print(1, 2, 3, 4, 5, sep="-")</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат</div>
+               <pre>яблоко, груша, банан
+1-2-3-4-5</pre>
+             </div>
+
+             <p><b>end</b> задаёт, что поставить в конце строки. По умолчанию print переходит на новую строку.</p>
+             <div class="prog-sample">
+               <div class="prog-label">Программа</div>
+               <pre>print("Привет", end=" ")
+print("мир!")</pre>
+             </div>
+             <div class="prog-sample prog-out">
+               <div class="prog-label">Результат</div>
+               <pre>Привет мир!</pre>
+             </div>
+
+             <p class="note purple"><b>На заметку:</b> параметры <code class="inline">sep</code> и <code class="inline">end</code> пишутся в конце, после обычных значений.</p>`
+    },
+    {
+      title: "⚠️ Частые ошибки",
+      body: `<p>Если программа не запускается — не страшно. Посмотрите на сообщение об ошибке и сравните с таблицей.</p>
+             <table style="width:100%;border-collapse:collapse;font-size:.92rem;">
+               <tr style="background:#f1f5f9;">
+                 <th style="padding:10px;border:1px solid #cbd5e1;text-align:left;">Ошибка в коде</th>
+                 <th style="padding:10px;border:1px solid #cbd5e1;text-align:left;">Что не так</th>
+                 <th style="padding:10px;border:1px solid #cbd5e1;text-align:left;">Как правильно</th>
+               </tr>
+               <tr>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>Print("Привет")</code></td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Большая буква</td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет")</code></td>
+               </tr>
+               <tr>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print(Привет)</code></td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Нет кавычек у текста</td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет")</code></td>
+               </tr>
+               <tr>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет"</code></td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Нет закрывающей скобки</td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет")</code></td>
+               </tr>
+               <tr>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет')</code></td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Разные кавычки</td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>print("Привет")</code></td>
+               </tr>
+               <tr>
+                 <td style="padding:10px;border:1px solid #cbd5e1;"><code>рrint("Привет")</code></td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Русская буква в команде</td>
+                 <td style="padding:10px;border:1px solid #cbd5e1;">Переключить раскладку на английскую</td>
+               </tr>
+             </table>
+
+             <details class="answer">
+               <summary>Проверь себя: что выведет print("5 + 5")?</summary>
+               <p>Будет выведено <code>5 + 5</code>, потому что это текст в кавычках. Чтобы получить 10, нужно написать <code>print(5 + 5)</code>.</p>
+             </details>`
+    }
+  ],
+
+  mindmap: {
+    center: "Команда print()",
+    branches: [
+      { text: "Назначение", color: "#3b82f6",
+        children: ["Вывод на экран", "Результат в Shell", "Новая строка"] },
+      { text: "Текст", color: "#8b5cf6",
+        children: ["В кавычках", "\"двойные\"", "'одинарные'", "Как есть"] },
+      { text: "Числа", color: "#22c55e",
+        children: ["Без кавычек", "2 + 3 = 5", "\"2+3\" — текст", "+ - * /"] },
+      { text: "Несколько значений", color: "#f59e0b",
+        children: ["Через запятую", "Пробел между ними", "Текст + число"] },
+      { text: "sep и end", color: "#06b6d4",
+        children: ["sep — разделитель", "end — конец строки", "Пишутся в конце"] },
+      { text: "Ошибки", color: "#ef4444",
+        children: ["Print / print", "Кавычки", "Скобки", "Русская раскладка"] }
+    ]
+  },
+
+  variants: {
+    A: [
+        { level:"easy", weight:1, type:"choice",
+          q:"Какая команда правильно выводит слово Привет?",
+          options:["Print(\"Привет\")","print(\"Привет\")","print(Привет)","print[\"Привет\"]"],
+          answer:1, exp:"Команда пишется маленькими буквами, текст — в кавычках, аргумент — в круглых скобках." },
+        { level:"easy", weight:1, type:"choice",
+          q:"Что выведет <code>print(7 + 3)</code>?",
+          options:["7 + 3","73","10","Ошибка"],
+          answer:2, exp:"Без кавычек Python считает выражение: 7 + 3 = 10." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Что выведет <code>print(\"7 + 3\")</code>?",
+          options:["10","7 + 3","73","Ошибка"],
+          answer:1, exp:"В кавычках это текст, Python выводит его как есть." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Что выведет <code>print(\"Мне\", 5, \"классе\")</code>?",
+          options:["Мне5классе","Мне 5 классе","\"Мне\", 5, \"классе\"","Ошибка"],
+          answer:1, exp:"Запятая в print() разделяет значения пробелом." },
+        { level:"medium", weight:2, type:"text",
+          q:"Что выведет <code>print(2 * 6)</code>? (напишите только результат)",
+          answer:"12", exp:"Звёздочка * — это умножение: 2 * 6 = 12." },
+        { level:"hard", weight:3, type:"choice",
+          q:"Что выведет программа?<pre>print(\"A\", end=\"-\")\nprint(\"B\")</pre>",
+          options:["A B","A-B","A\nB","AB"],
+          answer:1, exp:"end=\"-\" заменяет перевод строки на дефис, поэтому B печатается на той же строке после -." }
+    ],
+    B: [
+        { level:"easy", weight:1, type:"choice",
+          q:"Какой символ используется для умножения в Python?",
+          options:["x","*","·","^"],
+          answer:1, exp:"В Python умножение записывается звёздочкой *." },
+        { level:"easy", weight:1, type:"choice",
+          q:"Что выведет <code>print(\"Hello\")</code>?",
+          options:["\"Hello\"","Hello","print(\"Hello\")","Ошибка"],
+          answer:1, exp:"print() выводит содержимое строки без кавычек." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Что выведет <code>print(10 / 2)</code>?",
+          options:["5","5.0","10/2","Ошибка"],
+          answer:1, exp:"Деление / в Python даёт число с точкой: 5.0." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Что выведет <code>print(\"яблоко\", \"груша\", sep=\", \")</code>?",
+          options:["яблоко груша","яблоко, груша","яблоко,груша","яблоко; груша"],
+          answer:1, exp:"Параметр sep задаёт разделитель между значениями — здесь запятая и пробел." },
+        { level:"medium", weight:2, type:"text",
+          q:"Что выведет <code>print(15 - 8)</code>? (напишите только результат)",
+          answer:"7", exp:"15 - 8 = 7." },
+        { level:"hard", weight:3, type:"choice",
+          q:"Что выведет программа?<pre>print(\"Привет\")\nprint()\nprint(\"Мир\")</pre>",
+          options:["Привет Мир","Привет\nМир","Привет\n\nМир","Ошибка"],
+          answer:2, exp:"Второй print() без аргументов выводит пустую строку." }
+    ],
+    C: [
+        { level:"easy", weight:1, type:"choice",
+          q:"Что делает команда print()?",
+          options:["Считывает текст с клавиатуры","Выводит информацию на экран","Сохраняет файл","Удаляет программу"],
+          answer:1, exp:"print() — команда вывода на экран." },
+        { level:"easy", weight:1, type:"choice",
+          q:"Что выведет <code>print(100)</code>?",
+          options:["\"100\"","100","print(100)","Ошибка"],
+          answer:1, exp:"Число выводится без кавычек." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Что выведет <code>print(\"Сумма:\", 4 + 5)</code>?",
+          options:["Сумма: 4 + 5","Сумма: 9","Сумма:9","Ошибка"],
+          answer:1, exp:"Текст выводится как есть, а 4+5 считается. Запятая добавляет пробел." },
+        { level:"medium", weight:2, type:"choice",
+          q:"Почему <code>print(Привет)</code> вызывает ошибку?",
+          options:["Слово слишком длинное","Нет кавычек вокруг текста","print нельзя использовать","Нужна точка с запятой"],
+          answer:1, exp:"Без кавычек Python ищет переменную с именем Привет и не находит её." },
+        { level:"medium", weight:2, type:"text",
+          q:"Что выведет <code>print(3 + 4 * 2)</code>? (напишите только результат)",
+          answer:"11", exp:"Сначала умножение: 4*2=8, потом сложение: 3+8=11." },
+        { level:"hard", weight:3, type:"choice",
+          q:"Что выведет <code>print(1, 2, 3, sep=\"\")</code>?",
+          options:["1 2 3","1,2,3","123","1-2-3"],
+          answer:2, exp:"sep=\"\" означает пустой разделитель, значения склеиваются." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Какая запись правильная?",
+      options:["print(Hello)","Print(\"Hello\")","print(\"Hello\")","print[\"Hello\"]"],
+      answer:2, exp:"Маленькие буквы print, круглые скобки, текст в кавычках." },
+    { type:"choice", q:"Что выведет <code>print(8 * 5)</code>?",
+      options:["8 * 5","85","40","13"],
+      answer:2, exp:"8 * 5 = 40." },
+    { type:"choice", q:"Что выведет <code>print(\"8 * 5\")</code>?",
+      options:["40","8 * 5","85","Ошибка"],
+      answer:1, exp:"В кавычках это текст, он выводится без вычисления." },
+    { type:"choice", q:"Что выведет <code>print(\"Я\", \"учусь\", \"в\", 5, \"классе\")</code>?",
+      options:["Яучусьв5классе","Я учусь в 5 классе","Я, учусь, в, 5, классе","Ошибка"],
+      answer:1, exp:"Запятая в print() вставляет пробел между значениями." },
+    { type:"text", q:"Напишите команду, которая выводит текст: Привет, Python! (напишите саму команду)",
+      answer:"print(\"Привет, Python!\")", exp:"print(\"Привет, Python!\") или print('Привет, Python!')." },
+    { type:"text", q:"Что выведет <code>print(20 - 3 * 4)</code>? Напишите только число.",
+      answer:"8", exp:"Сначала умножение: 3*4=12, затем 20-12=8." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Первая визитка",
+      task: "Напишите программу, которая выводит ваше имя и класс на разных строках.",
+      template: [
+        "1. Откройте IDLE и создайте новый файл (File → New File).",
+        "2. Напишите первую команду: <code>print(\"Меня зовут ...\")</code>.",
+        "3. Напишите вторую команду: <code>print(\"Я учусь в ... классе\")</code>.",
+        "4. Сохраните файл (<kbd>Ctrl</kbd>+<kbd>S</kbd>) и запустите (<kbd>F5</kbd>)."
+      ],
+      answer: "print(\"Меня зовут Аня\")\nprint(\"Я учусь в 6 классе\")",
+      hint: "Каждый print() выводит текст на новой строке."
+    },
+    {
+      title: "Задача 2. Текст и вычисление",
+      task: "Выведите на экран фразу: Площадь квадрата: 25 (число 25 должно получиться вычислением 5*5).",
+      template: [
+        "1. Текст и вычисление можно вывести одной командой через запятую.",
+        "2. Напишите: <code>print(\"Площадь квадрата:\", 5 * 5)</code>.",
+        "3. Python посчитает 5*5 и выведет результат после текста."
+      ],
+      answer: "print(\"Площадь квадрата:\", 5 * 5)",
+      hint: "Не берите 25 в кавычки — пусть Python сам посчитает."
+    },
+    {
+      title: "Задача 3. Три строки с отступом",
+      task: "Выведите три строки: «Утро», пустую строку, «Вечер».",
+      template: [
+        "1. Первая строка: <code>print(\"Утро\")</code>.",
+        "2. Пустая строка: <code>print()</code> (без ничего внутри).",
+        "3. Третья строка: <code>print(\"Вечер\")</code>."
+      ],
+      answer: "print(\"Утро\")\nprint()\nprint(\"Вечер\")",
+      hint: "Пустой print() создаёт пустую строку."
+    },
+    {
+      title: "Задача 4. Исправьте ошибки",
+      task: "В программе 3 ошибки. Найдите и исправьте их.<pre>Print(\"Привет\")\nprint(\"2 + 2 =\", 2 + 2\nprint(Мир)</pre>",
+      template: [
+        "1. Строка 1: команда должна быть с маленькой буквы — <code>print</code>.",
+        "2. Строка 2: не закрыта скобка в конце.",
+        "3. Строка 3: текст <code>Мир</code> должен быть в кавычках."
+      ],
+      answer: "print(\"Привет\")\nprint(\"2 + 2 =\", 2 + 2)\nprint(\"Мир\")",
+      hint: "Проверяйте по порядку: имя команды, скобки, кавычки."
+    },
+    {
+      title: "Задача 5. Красивый вывод с sep",
+      task: "Выведите дату 01.09.2026, используя print(1, 9, 2026) и параметр sep.",
+      template: [
+        "1. По умолчанию запятая даёт пробел: 1 9 2026.",
+        "2. Нам нужна точка между числами, значит sep=\".\".",
+        "3. Запишите: <code>print(1, 9, 2026, sep=\".\")</code>.",
+        "4. (Дополнительно) Чтобы получить 01, можно вывести строки: <code>print(\"01\", \"09\", \"2026\", sep=\".\")</code>."
+      ],
+      answer: "print(\"01\", \"09\", \"2026\", sep=\".\")",
+      hint: "Параметр sep= задаёт разделитель. Для ведущих нулей используйте строки в кавычках."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js?v=20261209a"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Astra Linux · IDLE';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
