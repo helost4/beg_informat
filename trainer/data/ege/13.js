@@ -75,7 +75,7 @@ window.TRAINER_LESSON = {
         "type": "Два узла в разных сетях",
         "q": "<p>Узлы 95.24.2.9 и 95.24.3.10 принадлежат разным подсетям. В масках подсетей одинаковое количество единиц. Какое наибольшее количество IP-адресов узлов, двоичная запись которых оканчивается нулём, может содержаться в подсети?</p><p class=\"muted\">(КомпЕГЭ, тип: разные подсети + подсчёт)</p>",
         "answer": "127",
-        "python": "from ipaddress import *\n\nip1, ip2 = '95.24.2.9', '95.24.3.10'\n\nans = 0\nfor mask in range(33):\n    net1 = ip_network(f'{ip1}/{mask}', 0)\n    net2 = ip_network(f'{ip2}/{mask}', 0)\n    if net1.network_address != net2.network_address:\n        # считаем узлы (hosts), двоичная запись которых оканчивается на 0\n        k1 = sum(1 for ip in net1.hosts() if f'{ip:b}'[-1] == '0')\n        k2 = sum(1 for ip in net2.hosts() if f'{ip:b}'[-1] == '0')\n        ans = max(ans, k1, k2)\nprint(ans)",
+        "python": "from ipaddress import *\nmx=0\nfor mask in range(33):\n    net1 = ip_network(f'95.24.2.0/{mask}', 0)\n   net2 = ip_network(f'95.24.3.10/{mask}', 0)\n    if net1[0]!=net2[0]:\n        k1=len([ip for ip in net1.hosts() if bin(int(ip))[-1]=='0'])\n        k2=len([ip for ip in net2.hosts() if f'{ip:b}'[-1]=='0'])\n        mx=max(mx,k1,k2)\nprint(mx)",
         "note": "Здесь важно условие «узлы» — поэтому используем <code>hosts()</code>, а не весь диапазон сети."
       },
       {
@@ -83,7 +83,7 @@ window.TRAINER_LESSON = {
         "q": "<p>Сеть задана IP-адресом 202.71.92.91 и маской 255.255.192.0. Найдите в этой сети наибольший IP-адрес, который содержит два октета с нечётным значением и может быть назначен компьютеру. В ответе укажите IP без разделителей.</p><p class=\"muted\">(КомпЕГЭ, тип: выбор адреса по условию)</p>",
         "answer": "20271127254",
         "python": "from ipaddress import *\na=[]\nnet = ip_network('202.71.92.91/255.255.192.0', 0)\nfor ip in net.hosts():# только адреса, которые можно назначить компьютеру\n    octety = [int(x) for x in str(ip).split('.')]\n    if len([x for x in octety if x % 2 == 1]) == 2:\n        a.append(ip)\nprint(str(a[-1]).replace('.', ''))",
-        "note": "Для «наибольшего» можно идти по возрастанию и сохранять последний подходящий, либо перебрать <code>reversed(list(net.hosts()))</code>."
+        "note": ""
       }
     ]
   },
