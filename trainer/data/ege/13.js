@@ -68,9 +68,7 @@ window.TRAINER_LESSON = {
         "type": "Максимум/минимум по количеству единиц или нулей",
         "q": "<p>Сеть задана IP-адресом 192.168.31.80 и маской 255.255.255.240. Определите максимальную сумму единиц в двоичной записи IP-адреса в этой сети.</p><p class=\"muted\">(КомпЕГЭ, тип: максимум по свойству)</p>",
         "answer": "16",
-        "python": "<tekstarea>здесь будет исправленная задача
-           from ipaddress import *\n\nnet = ip_network('192.168.31.80/255.255.255.240', 0)\n\nmx = 0\nfor ip in net:\n    mx = max(mx, f'{ip:b}'.count('1'))\nprint(mx)",
-           </takstarea>
+        "python": "from ipaddress import *\n\nnet = ip_network('192.168.31.80/255.255.255.240', 0)\n\nmx = 0\nfor ip in net:\n    mx = max(mx, f'{ip:b}'.count('1'))\nprint(mx)",
          "note": "Перебираем адреса и обновляем максимум. Похожим образом решаются задачи на минимум или на количество нулей."
       },
       {
