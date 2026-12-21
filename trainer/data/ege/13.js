@@ -75,7 +75,7 @@ window.TRAINER_LESSON = {
         "type": "Два узла в разных сетях",
         "q": "<p>Узлы 95.24.2.9 и 95.24.3.10 принадлежат разным подсетям. В масках подсетей одинаковое количество единиц. Какое наибольшее количество IP-адресов узлов, двоичная запись которых оканчивается нулём, может содержаться в подсети?</p><p class=\"muted\">(КомпЕГЭ, тип: разные подсети + подсчёт)</p>",
         "answer": "127",
-        "python": "from ipaddress import *\nmx=0\nfor mask in range(33):\n    net1 = ip_network(f'95.24.2.0/{mask}', 0)\n   net2 = ip_network(f'95.24.3.10/{mask}', 0)\n    if net1[0]!=net2[0]:\n        k1=len([ip for ip in net1.hosts() if bin(int(ip))[-1]=='0'])\n        k2=len([ip for ip in net2.hosts() if f'{ip:b}'[-1]=='0'])\n        mx=max(mx,k1,k2)\nprint(mx)",
+        "python": "from ipaddress import *\nmx=0\nfor mask in range(33):\n    net1 = ip_network(f'95.24.2.0/{mask}', 0)\n    net2 = ip_network(f'95.24.3.10/{mask}', 0)\n    if net1[0]!=net2[0]:\n        k1=len([ip for ip in net1.hosts() if bin(int(ip))[-1]=='0'])\n        k2=len([ip for ip in net2.hosts() if f'{ip:b}'[-1]=='0'])\n        mx=max(mx,k1,k2)\nprint(mx)",
         "note": "Здесь важно условие «узлы» — поэтому используем <code>hosts()</code>, а не весь диапазон сети."
       },
       {
