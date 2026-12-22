@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Множество и логика. Базовый уровень — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .set-box{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;line-height:1.65;}
+  .set-box h4{margin:0 0 8px;color:#1e293b;}
+  .set-formula{font-family:Consolas,monospace;background:#f1f5f9;padding:8px 12px;border-radius:8px;color:#0f172a;margin:8px 0;display:inline-block;}
+  .venn{display:block;margin:12px auto;max-width:520px;width:100%;height:auto;background:#0f172a;border-radius:12px;padding:8px;}
+  .venn text{fill:#e2e8f0;font-family:Consolas,monospace;font-size:18px;font-weight:700;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .logic-sym{font-size:1.05rem;font-weight:700;color:#1d4ed8;}
+  .ege-link{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🧠</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Знаток логики</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК К.Ю. Полякова · Базовый уровень подготовки к ЕГЭ №15</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Множество и логика. Базовый уровень",
+  subtitle: "10 класс · Подготовка к заданию 15 ЕГЭ · по материалам К.Ю. Полякова",
+  className: "10",
+
+  goal: "Сформировать базовые представления о множествах, операциях над множествами и логических высказываниях, чтобы перейти к решению задач ЕГЭ №15.",
+  tasks: [
+    "Понять, что такое множество, элемент множества, подмножество.",
+    "Научиться выполнять основные операции над множествами.",
+    "Изображать множества на диаграммах Эйлера–Вена.",
+    "Знать основные логические операции и таблицы их истинности.",
+    "Увидеть связь между логическими условиями и множествами (первый шаг к заданию 15 ЕГЭ)."
+  ],
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',      threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Знаток логики',  threshold: 30, badge: 'badgeGold'   }
+  ],
+
+  theory: [
+    {
+      title: "1. Множество и его элементы",
+      body: `<p><b>Множество</b> — собрание объектов, объединённых общим признаком. Объекты множества называют <b>элементами</b>.</p>
+      <div class="set-box">
+        <h4>Примеры</h4>
+        <p>Множество натуральных чисел: <span class="set-formula">N = {1, 2, 3, …}</span></p>
+        <p>Множество чётных чисел от 1 до 10: <span class="set-formula">A = {2, 4, 6, 8, 10}</span></p>
+        <p>Запись <span class="set-formula">4 ∈ A</span> читается: «4 принадлежит множеству A».<br>
+        Запись <span class="set-formula">3 ∉ A</span> читается: «3 не принадлежит множеству A».</p>
+      </div>
+      <p><b>Пустое множество</b> — множество, в котором нет ни одного элемента. Обозначается <span class="set-formula">∅</span> или <span class="set-formula">{}</span>.</p>
+      <p><b>Универсальное множество</b> <span class="set-formula">U</span> — множество всех объектов, которые рассматриваются в данной задаче.</p>
+      <div class="note-box"><b>Пример:</b> если мы ищем учеников 10 класса, то универсальное множество U — все ученики 10 класса, а множество A — например, те, кто изучает информатику.</div>`
+    },
+    {
+      title: "2. Подмножество",
+      body: `<p>Множество <b>A</b> является <b>подмножеством</b> множества <b>B</b>, если каждый элемент A есть также элемент B.</p>
+      <div class="set-formula">A ⊆ B</div>
+      <p>Например: <span class="set-formula">{2, 4, 6} ⊆ {1, 2, 3, 4, 5, 6}</span>.</p>
+      <div class="set-box">
+        <h4>Связь с логикой (важно для задания 15)</h4>
+        <p>Фраза «если x ∈ A, то x ∈ B» — это <b>импликация</b>: <span class="set-formula">x ∈ A → x ∈ B</span>.</p>
+        <p>Она означает ровно то же, что <span class="set-formula">A ⊆ B</span>: всё, что входит в A, обязательно входит и в B.</p>
+      </div>`
+    },
+    {
+      title: "3. Операции над множествами",
+      body: `<p>Над множествами выполняются операции, похожие на логические.</p>
+      <table class="mini-table">
+        <tr><th>Операция</th><th>Обозначение</th><th>Что означает</th><th>Пример (A = {1,2,3}, B = {3,4})</th></tr>
+        <tr><td><b>Объединение</b></td><td>A ∪ B</td><td>все элементы A или B (или и того, и другого)</td><td>{1, 2, 3, 4}</td></tr>
+        <tr><td><b>Пересечение</b></td><td>A ∩ B</td><td>только те элементы, которые есть и в A, и в B</td><td>{3}</td></tr>
+        <tr><td><b>Разность</b></td><td>A \\ B</td><td>элементы A, которых нет в B</td><td>{1, 2}</td></tr>
+        <tr><td><b>Дополнение</b></td><td>¬A (или U \\ A)</td><td>все элементы U, которых нет в A</td><td>все, кроме 1, 2, 3</td></tr>
+      </table>
+      <div class="ok-box"><b>Запомнить связь:</b><br>
+      ∪ — это логическое <b>ИЛИ</b>;<br>
+      ∩ — это логическое <b>И</b>;<br>
+      ¬A — это логическое <b>НЕ</b>.</div>`
+    },
+    {
+      title: "4. Диаграммы Эйлера–Вена",
+      body: `<p>Множества удобно изображать кругами внутри прямоугольника U. Такие рисунки называют <b>диаграммами Эйлера–Вена</b>.</p>
+      <svg class="venn" viewBox="0 0 520 220" role="img" aria-label="Диаграмма Эйлера-Вена для двух множеств">
+        <rect x="10" y="10" width="500" height="200" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="2"></rect>
+        <text x="24" y="36">U</text>
+        <circle cx="205" cy="115" r="70" fill="#3b82f6" fill-opacity="0.35" stroke="#60a5fa" stroke-width="3"></circle>
+        <circle cx="315" cy="115" r="70" fill="#a855f7" fill-opacity="0.35" stroke="#c084fc" stroke-width="3"></circle>
+        <text x="165" y="120">A</text>
+        <text x="345" y="120">B</text>
+        <text x="245" y="120">A∩B</text>
+      </svg>
+      <div class="two-col">
+        <div class="set-box"><h4>Объединение A ∪ B</h4><p>Закрашиваются <b>оба круга целиком</b> (и левая часть, и пересечение, и правая).</p></div>
+        <div class="set-box"><h4>Пересечение A ∩ B</h4><p>Закрашивается <b>только область наложения</b> двух кругов.</p></div>
+      </div>
+      <details class="answer">
+        <summary>Проверь себя: что изображает область вне обоих кругов?</summary>
+        <p>Это элементы, которые не принадлежат ни A, ни B: <code>¬A ∩ ¬B</code> (или <code>¬(A ∪ B)</code>).</p>
+      </details>`
+    },
+    {
+      title: "5. Логические высказывания и операции",
+      body: `<p><b>Высказывание</b> — утверждение, о котором можно сказать, истинно оно или ложно. Истину обозначают <b>1</b> (или <i>True</i>), ложь — <b>0</b> (или <i>False</i>).</p>
+      <table class="mini-table">
+        <tr><th>Операция</th><th>Обозначение</th><th>Когда истинна</th><th>Связь с множествами</th></tr>
+        <tr><td>Отрицание (НЕ)</td><td>¬A</td><td>когда A ложно</td><td>дополнение</td></tr>
+        <tr><td>Конъюнкция (И)</td><td>A ∧ B</td><td>когда <b>обе</b> истинны</td><td>пересечение ∩</td></tr>
+        <tr><td>Дизъюнкция (ИЛИ)</td><td>A ∨ B</td><td>когда <b>хотя бы одна</b> истинна</td><td>объединение ∪</td></tr>
+        <tr><td>Импликация (если…, то…)</td><td>A → B</td><td>ложна <b>только</b> при A=1, B=0</td><td>A ⊆ B</td></tr>
+        <tr><td>Эквиваленция (тогда и только тогда)</td><td>A ↔ B</td><td>когда A и B <b>одинаковы</b></td><td>A = B</td></tr>
+      </table>
+      <div class="set-box">
+        <h4>Таблица истинности основных операций</h4>
+        <table class="mini-table">
+          <tr><th>A</th><th>B</th><th>¬A</th><th>A ∧ B</th><th>A ∨ B</th><th>A → B</th><th>A ↔ B</th></tr>
+          <tr><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td>1</td></tr>
+          <tr><td>0</td><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td></tr>
+          <tr><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+          <tr><td>1</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+        </table>
+      </div>
+      <div class="warn-box"><b>Внимание к импликации:</b> <span class="logic-sym">A → B</span> ложна только в одном случае: посылка A истинна, а следствие B ложно. Если A ложно, импликация всегда истинна («из ложного следует всё»).</div>`
+    },
+    {
+      title: "6. Первый шаг к заданию 15 ЕГЭ",
+      body: `<p>В задании 15 ЕГЭ требуется найти параметр, при котором логическое выражение истинно для всех допустимых значений переменных (или, наоборот, ложно). Множества помогают «увидеть» условие.</p>
+      <div class="ege-link">
+        <b>Пример (базовый):</b> пусть <span class="set-formula">A = {x : x &gt; 5}</span>, <span class="set-formula">B = {x : x &gt; 10}</span>.<br>
+        Верно ли, что <span class="set-formula">B ⊆ A</span>? <b>Да</b>: всякое число, большее 10, больше и 5.<br>
+        Значит, импликация <span class="set-formula">(x &gt; 10) → (x &gt; 5)</span> — <b>тождественно истинна</b>.
+      </div>
+      <p><b>План на будущее (уровень ЕГЭ):</b></p>
+      <ol>
+        <li>Каждое условие записать как множество значений переменных.</li>
+        <li>Заменить логические операции операциями над множествами (∧ → ∩, ∨ → ∪, → → ⊆).</li>
+        <li>Проверить включение или пустоту пересечения, найти нужный параметр.</li>
+      </ol>
+      <div class="note-box">Этот урок — база. На следующих занятиях добавим кванторы «для всех» <span class="set-formula">∀</span> и «существует» <span class="set-formula">∃</span>, отрезки на числовой прямой и разбор полноценных задач ЕГЭ №15.</div>`
+    }
+  ],
+
+  mindmap: {
+    center: "Множество и логика",
+    branches: [
+      { text: "Множество", color: "#3b82f6",
+        children: ["Элементы ∈", "Пустое ∅", "Универсальное U"] },
+      { text: "Подмножество", color: "#8b5cf6",
+        children: ["A ⊆ B", "Все элементы A есть в B", "То же, что A → B"] },
+      { text: "Операции", color: "#22c55e",
+        children: ["∪ объединение", "∩ пересечение", "\\ разность", "¬ дополнение"] },
+      { text: "Диаграммы", color: "#f59e0b",
+        children: ["Прямоугольник U", "Круги A и B", "Пересечение = И", "Объединение = ИЛИ"] },
+      { text: "Логика", color: "#ef4444",
+        children: ["¬ НЕ", "∧ И", "∨ ИЛИ", "→ если-то", "↔ эквиваленция"] },
+      { text: "К ЕГЭ №15", color: "#06b6d4",
+        children: ["Условие = множество", "∧ → ∩, ∨ → ∪", "A → B = A ⊆ B", "Искать параметр"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что означает запись <code>x ∈ A</code>?",
+        options:["x не принадлежит A","x — элемент множества A","A — элемент x","A пусто"],
+        answer:1, exp:"Символ ∈ означает принадлежность элемента множеству." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Найдите <code>A ∩ B</code>, если <code>A = {1, 2, 3}</code>, <code>B = {3, 4, 5}</code>.",
+        options:["{1, 2, 3, 4, 5}","{3}","{1, 2}","∅"],
+        answer:1, exp:"Пересечение — общие элементы, а общий элемент здесь только 3." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Найдите <code>A ∪ B</code>, если <code>A = {1, 2}</code>, <code>B = {2, 3}</code>.",
+        options:["{2}","{1, 2, 3}","{1, 3}","{1, 2, 2, 3}"],
+        answer:1, exp:"Объединение содержит все элементы обоих множеств без повторов." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какая логическая операция соответствует объединению множеств?",
+        options:["И (∧)","ИЛИ (∨)","НЕ (¬)","Импликация (→)"],
+        answer:1, exp:"x ∈ A ∪ B означает (x ∈ A) ∨ (x ∈ B)." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Когда импликация <code>A → B</code> ложна?",
+        options:["A=0, B=0","A=0, B=1","A=1, B=0","A=1, B=1"],
+        answer:2, exp:"Импликация ложна только при истинной посылке и ложном следствии." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Если <code>A = {x : x &gt; 20}</code>, <code>B = {x : x &gt; 10}</code>, то верно ли <code>A ⊆ B</code>?",
+        options:["Да","Нет","Только для натуральных x","Нельзя определить"],
+        answer:0, exp:"Любое число > 20 одновременно > 10, значит A ⊆ B." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Как обозначается пустое множество?",
+        options:["{0}","∅","U","∈"],
+        answer:1, exp:"Пустое множество не содержит элементов, обозначается ∅." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Найдите <code>A \\ B</code>, если <code>A = {1, 2, 3}</code>, <code>B = {3, 4}</code>.",
+        options:["{1, 2}","{3}","{1, 2, 3, 4}","{4}"],
+        answer:0, exp:"Разность A \\ B — элементы A, которых нет в B: 1 и 2." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какая логическая операция соответствует пересечению множеств?",
+        options:["ИЛИ (∨)","НЕ (¬)","И (∧)","↔"],
+        answer:2, exp:"x ∈ A ∩ B означает (x ∈ A) ∧ (x ∈ B)." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Составьте таблицу: чему равно <code>1 ∧ 0</code>?",
+        options:["0","1","2","Не определено"],
+        answer:0, exp:"Конъюнкция (И) истинна только когда обе части истинны." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Запись <code>B ⊆ A</code> равносильна импликации…",
+        options:["(x ∈ A) → (x ∈ B)","(x ∈ B) → (x ∈ A)","(x ∈ B) ∧ (x ∈ A)","¬(x ∈ A)"],
+        answer:1, exp:"Если x в B, то x в A — это и есть B ⊆ A." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Чему равна таблица истинности для <code>¬(A ∧ B)</code> при A=1, B=0?",
+        options:["0","1","A","B"],
+        answer:1, exp:"A ∧ B = 1 ∧ 0 = 0, отрицание даёт 1." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что такое универсальное множество U?",
+        options:["Множество всех натуральных чисел","Множество всех объектов, рассматриваемых в задаче","Пустое множество","Любое подмножество"],
+        answer:1, exp:"U — всё множество объектов, из которых берутся элементы в задаче." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Чему равно <code>A ∩ ∅</code>?",
+        options:["A","U","∅","{0}"],
+        answer:2, exp:"У пустого множества нет ни одного элемента, поэтому пересечение пусто." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Высказывание «число делится на 6» — это…",
+        options:["Множество","Высказывание (утверждение с истиной/ложью)","Операция","Переменная"],
+        answer:1, exp:"Для каждого конкретного числа это утверждение либо истинно, либо ложно." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Чему равно <code>0 ∨ 1</code>?",
+        options:["0","1","Не определено","2"],
+        answer:1, exp:"Дизъюнкция (ИЛИ) истинна, если хотя бы одна часть истинна." },
+      { level:"medium", weight:2, type:"choice",
+        q:"На диаграмме Вена область, принадлежащая A, но не B, — это…",
+        options:["A ∩ B","A ∪ B","A \\ B","U \\ A"],
+        answer:2, exp:" Это разность A \\ B: элементы A, которые не попали в B." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Для каких A, B выражение <code>(x ∈ A) → (x ∈ B)</code> истинно при любом x?",
+        options:["A ⊆ B","B ⊆ A","A ∩ B = ∅","A = U"],
+        answer:0, exp:"Импликация истинна для всех x тогда и только тогда, когда A ⊆ B." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Запись <code>3 ∉ A</code> означает:",
+      options:["3 входит в A","3 не входит в A","A пусто","3 — подмножество A"],
+      answer:1, exp:"Символ ∈ с перечёркиванием означает «не принадлежит»." },
+    { type:"choice", q:"Если <code>A = {2, 4, 6, 8}</code>, <code>B = {4, 8, 12}</code>, то <code>A ∩ B</code> равно:",
+      options:["{2, 4, 6, 8, 12}","{4, 8}","{2, 6}","{12}"],
+      answer:1, exp:"Общие элементы A и B — 4 и 8." },
+    { type:"choice", q:"Табличное значение <code>1 → 0</code> равно:",
+      options:["0","1","2","Не определено"],
+      answer:0, exp:"Импликация ложна при 1 → 0." },
+    { type:"choice", q:"Пересечению множеств соответствует логическая операция:",
+      options:["ИЛИ","И","НЕ","Исключающее ИЛИ"],
+      answer:1, exp:"x ∈ A ∩ B ⇔ (x ∈ A) ∧ (x ∈ B)." },
+    { type:"choice", q:"Включение <code>A ⊆ B</code> соответствует выражению:",
+      options:["(x ∈ B) → (x ∈ A)","(x ∈ A) → (x ∈ B)","(x ∈ A) ∨ (x ∈ B)","¬(x ∈ A)"],
+      answer:1, exp:"Всякий элемент A является элементом B." },
+    { type:"choice", q:"Чему равно <code>¬(1 ∨ 0)</code>?",
+      options:["0","1","Не определено","1 ∨ 0"],
+      answer:0, exp:"1 ∨ 0 = 1, отрицание даёт 0." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Операции над множествами",
+      task: "Дано A = {1, 2, 3, 4}, B = {3, 4, 5}. Найдите A ∪ B, A ∩ B и A \\ B.",
+      template: [
+        "1. Объединение: берём все элементы из обоих множеств без повторов — {1, 2, 3, 4, 5}.",
+        "2. Пересечение: оставляем только общие элементы — {3, 4}.",
+        "3. Разность A \\ B: из A удаляем элементы, которые есть в B (3 и 4), остаётся {1, 2}."
+      ],
+      answer: "A ∪ B = {1, 2, 3, 4, 5}; A ∩ B = {3, 4}; A \\ B = {1, 2}.",
+      hint: "∪ — «или», ∩ — «и», \\ — «из A убрать B»."
+    },
+    {
+      title: "Задача 2. Запись условия через множества",
+      task: "Пусть P = {x : x чётное}, Q = {x : x кратно 4}. Верно ли, что Q ⊆ P?",
+      template: [
+        "1. Возьмём произвольное x ∈ Q: оно кратно 4.",
+        "2. Всякое число, кратное 4, чётное (4k = 2·(2k)).",
+        "3. Значит, x ∈ P для любого x ∈ Q, то есть Q ⊆ P."
+      ],
+      answer: "Да, Q ⊆ P.",
+      hint: "Кратное 4 всегда делится на 2."
+    },
+    {
+      title: "Задача 3. Таблица истинности",
+      task: "Оцените выражение (A ∧ B) → (A ∨ B) для всех пар A, B.",
+      template: [
+        "1. Вычислим A ∧ B и A ∨ B для каждой строки таблицы.",
+        "2. Проверим импликацию: она ложна только когда слева 1, а справа 0.",
+        "3. Если A ∧ B = 1, то и A = 1, и B = 1, значит A ∨ B = 1. Случая 1 → 0 не возникает."
+      ],
+      answer: "Выражение всегда истинно (тавтология).",
+      hint: "Если выполнено «И», то автоматически выполнено и «ИЛИ»."
+    },
+    {
+      title: "Задача 4. Диаграмма Вена",
+      task: "Как на диаграмме Вена изображается множество ¬(A ∪ B)?",
+      template: [
+        "1. A ∪ B — оба круга целиком.",
+        "2. ¬(A ∪ B) — всё, что вне этих двух кругов.",
+        "3. Эту же область можно записать как ¬A ∩ ¬B (не в A И не в B)."
+      ],
+      answer: "Область вне обоих кругов (в прямоугольнике U), то же самое: ¬A ∩ ¬B.",
+      hint: "Используйте закон де Моргана: ¬(A ∪ B) = ¬A ∩ ¬B."
+    },
+    {
+      title: "Задача 5. Первый шаг к ЕГЭ №15",
+      task: "При каком условии на множества A и B формула (x ∈ A) → (x ∈ B) истинна для любого x?",
+      template: [
+        "1. Импликация ложна, только если x ∈ A, но x ∉ B.",
+        "2. Чтобы формула была истинна всегда, таких x не должно существовать.",
+        "3. Значит, каждый элемент A обязан быть элементом B — это A ⊆ B."
+      ],
+      answer: "При A ⊆ B.",
+      hint: "Переведите импликацию в язык включения множеств."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Множество и логика · база для ЕГЭ №15';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
