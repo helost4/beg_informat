@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Предикаты и кванторы — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .set-box{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;line-height:1.65;}
+  .set-box h4{margin:0 0 8px;color:#1e293b;}
+  .set-formula{font-family:Consolas,monospace;background:#f1f5f9;padding:8px 12px;border-radius:8px;color:#0f172a;margin:8px 0;display:inline-block;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .example-box{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🔎</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер логики</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;"><span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div></div>
+      <div><span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul></div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px"><button class="btn" id="hwFinish">Проверить домашнее задание</button></div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК К.Ю. Полякова · Предикаты и кванторы</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Предикаты и кванторы",
+  subtitle: "10 класс · Логика · по материалам К.Ю. Полякова",
+  className: "10",
+  goal: "Познакомиться с предикатами и кванторами, научиться записывать высказывания на языке логики и определять их истинность.",
+  tasks: [
+    "Понять, что такое предикат и чем он отличается от высказывания.",
+    "Определять область определения и множество истинности предиката.",
+    "Использовать кванторы всеобщности (∀) и существования (∃).",
+    "Строить отрицания высказываний с кванторами.",
+    "Связывать предикаты с множествами и условиями в задачах."
+  ],
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',      threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер логики',  threshold: 30, badge: 'badgeGold'   }
+  ],
+  theory: [
+    {
+      title: "1. Что такое предикат",
+      body: `<p><b>Высказывание</b> — это утверждение, которое либо истинно, либо ложно. Например: «5 &gt; 2» — истина, «2 + 2 = 5» — ложь.</p>
+      <p>Но фраза «x &gt; 2» сама по себе не истинна и не ложна — пока мы не знаем, чему равно <b>x</b>. Это <b>предикат</b>.</p>
+      <div class="set-box">
+        <h4>Определение</h4>
+        <p><b>Предикат</b> — утверждение с переменной (или несколькими переменными), которое становится высказыванием, если подставить конкретное значение переменной.</p>
+        <p>Обозначение: <span class="set-formula">P(x)</span>, <span class="set-formula">Q(x, y)</span> и т.д.</p>
+      </div>
+      <div class="example-box">
+        <b>Пример:</b> <code>P(x): x &gt; 2</code>, где x — целое число.<br>
+        P(5) — истинно (5 &gt; 2).<br>
+        P(1) — ложно (1 &gt; 2 — неверно).<br>
+        P(2) — ложно (2 &gt; 2 — неверно).
+      </div>`
+    },
+    {
+      title: "2. Область определения и множество истинности",
+      body: `<p>У предиката есть две важные характеристики:</p>
+      <ul>
+        <li><b>Область определения</b> — множество всех значений, которые может принимать переменная.</li>
+        <li><b>Множество истинности</b> — те значения из области определения, при которых предикат истинен.</li>
+      </ul>
+      <div class="set-box">
+        <h4>Пример</h4>
+        <p>Предикат: <span class="set-formula">P(x): x² &lt; 10</span>, область определения — целые числа.</p>
+        <p>Проверяем: x = −3 → 9 &lt; 10 (да); x = −4 → 16 &lt; 10 (нет).</p>
+        <p>Множество истинности: <span class="set-formula">{−3, −2, −1, 0, 1, 2, 3}</span>.</p>
+      </div>
+      <div class="note-box"><b>Связь с множествами:</b> предикат задаёт множество — множество всех объектов, для которых он истинен. Поэтому логика и множества тесно связаны.</div>`
+    },
+    {
+      title: "3. Квантор всеобщности ∀",
+      body: `<p>Чтобы из предиката получить высказывание, можно «навесить» на переменную <b>квантор</b>.</p>
+      <div class="set-box">
+        <h4>Квантор всеобщности</h4>
+        <p><span class="set-formula">∀x P(x)</span> — «для всех x выполняется P(x)» / «для любого x P(x)».</p>
+        <p>Символ ∀ — перевёрнутая буква A (от англ. <i>All</i> — все).</p>
+      </div>
+      <div class="example-box">
+        <b>Примеры:</b><br>
+        «Для любого целого x: x + 0 = x» — <b>истинно</b>.<br>
+        «Для любого натурального x: x &gt; 0» — <b>истинно</b>.<br>
+        «Для любого целого x: x &gt; 0» — <b>ложно</b> (контрпример: x = −1).
+      </div>
+      <div class="warn-box"><b>Важно:</b> чтобы опровергнуть утверждение с квантором ∀, достаточно привести <b>один контрпример</b>.</div>`
+    },
+    {
+      title: "4. Квантор существования ∃",
+      body: `<div class="set-box">
+        <h4>Квантор существования</h4>
+        <p><span class="set-formula">∃x P(x)</span> — «существует x, для которого выполняется P(x)» / «найдётся хотя бы один x».</p>
+        <p>Символ ∃ — перевёрнутая буква E (от англ. <i>Exists</i> — существует).</p>
+      </div>
+      <div class="example-box">
+        <b>Примеры:</b><br>
+        «Существует целое x, такое что x² = 9» — <b>истинно</b> (x = 3 или x = −3).<br>
+        «Существует натуральное x, такое что x &lt; 0» — <b>ложно</b>.
+      </div>
+      <div class="ok-box"><b>Важно:</b> чтобы доказать утверждение с квантором ∃, достаточно привести <b>один пример</b>.</div>
+      <div class="two-col">
+        <div class="set-box"><h4>∀ — всеобщность</h4><p>Нужно, чтобы выполнялось <b>для всех</b>.<br>Один контрпример — и утверждение ложно.</p></div>
+        <div class="set-box"><h4>∃ — существование</h4><p>Достаточно <b>хотя бы одного</b> примера.<br>Один пример — и утверждение истинно.</p></div>
+      </div>`
+    },
+    {
+      title: "5. Отрицание высказываний с кванторами",
+      body: `<p>При отрицании кванторы меняются на противоположные (это похоже на законы де Моргана).</p>
+      <table class="mini-table">
+        <tr><th>Высказывание</th><th>Отрицание</th><th>Как читается отрицание</th></tr>
+        <tr><td><code>∀x P(x)</code></td><td><code>∃x ¬P(x)</code></td><td>Существует x, для которого P(x) не выполняется</td></tr>
+        <tr><td><code>∃x P(x)</code></td><td><code>∀x ¬P(x)</code></td><td>Для всех x P(x) не выполняется</td></tr>
+      </table>
+      <div class="example-box">
+        <b>Пример 1.</b> «Все ученики решили задачу».<br>
+        Отрицание: «Существует ученик, который <b>не</b> решил задачу».
+      </div>
+      <div class="example-box">
+        <b>Пример 2.</b> «Некоторые числа делятся на 2» (∃x ...).<br>
+        Отрицание: «Ни одно число не делится на 2» / «Все числа не делятся на 2».
+      </div>
+      <div class="warn-box"><b>Частая ошибка:</b> отрицанием «все» является не «никто/ни один» само по себе, а «существует хотя бы один, для которого НЕ…».</div>`
+    },
+    {
+      title: "6. Предикаты, множества и условия",
+      body: `<p>Предикат удобно воспринимать как условие, которое выделяет подмножество.</p>
+      <div class="set-box">
+        <p>Пусть область определения — все целые числа на отрезке [1; 10].</p>
+        <p><span class="set-formula">P(x): x &gt; 5</span> задаёт множество истинности {6, 7, 8, 9, 10}.</p>
+        <p><span class="set-formula">Q(x): x — чётное</span> задаёт множество истинности {2, 4, 6, 8, 10}.</p>
+      </div>
+      <p>Тогда:</p>
+      <ul>
+        <li><code>P(x) ∧ Q(x)</code> — числа &gt; 5 и чётные: {6, 8, 10} (пересечение).</li>
+        <li><code>P(x) ∨ Q(x)</code> — числа &gt; 5 или чётные: {2, 4, 6, 7, 8, 9, 10} (объединение).</li>
+        <li><code>∀x (P(x) → (x ≥ 6))</code> — для всех целых x: если x&gt;5, то x≥6 (истинно).</li>
+      </ul>
+      <div class="note-box"><b>Полезно помнить:</b> квантор ∀ часто связан с включением множеств, а ∃ — с существованием элемента (непустым пересечением).</div>
+      <details class="answer">
+        <summary>Проверь себя: истинно ли ∃x (x² = −1) на множестве целых чисел?</summary>
+        <p>Ложно. Квадрат целого числа не может быть отрицательным, значит такого x не существует.</p>
+      </details>`
+    }
+  ],
+
+  mindmap: {
+    center: "Предикаты и кванторы",
+    branches: [
+      { text: "Предикат", color: "#3b82f6", children: ["P(x)", "Переменная", "Становится высказыванием"] },
+      { text: "Область", color: "#8b5cf6", children: ["Область определения", "Множество истинности", "Подмножество"] },
+      { text: "Квантор ∀", color: "#22c55e", children: ["Для всех", "All", "Контрпример опровергает"] },
+      { text: "Квантор ∃", color: "#f59e0b", children: ["Существует", "Exists", "Пример доказывает"] },
+      { text: "Отрицание", color: "#ef4444", children: ["¬∀x P(x) = ∃x ¬P(x)", "¬∃x P(x) = ∀x ¬P(x)", "Кванторы меняются"] },
+      { text: "Связь с множествами", color: "#06b6d4", children: ["Предикат задаёт множество", "∧ — пересечение", "∨ — объединение"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice", q:"Что такое предикат?",
+        options:["Любое число","Утверждение с переменной, которое становится высказыванием при подстановке значения","Только истинное высказывание","Формула без переменных"],
+        answer:1, exp:"Предикат содержит переменную и превращается в высказывание после подстановки значения." },
+      { level:"easy", weight:1, type:"choice", q:"Что означает запись <code>∀x P(x)</code>?",
+        options:["Существует x, для которого P(x) истинно","Для всех x P(x) истинно","P(x) ложно для всех x","x не существует"],
+        answer:1, exp:"∀ — квантор всеобщности: «для всех»." },
+      { level:"medium", weight:2, type:"choice", q:"Дан предикат <code>P(x): x &gt; 3</code> на множестве {1,2,3,4,5}. Множество истинности:",
+        options:["{1,2,3}","{4,5}","{3,4,5}","{5}"],
+        answer:1, exp:"Условие x > 3 выполняется только для 4 и 5." },
+      { level:"medium", weight:2, type:"choice", q:"Какое утверждение истинно на множестве целых чисел?",
+        options:["∀x (x &gt; 0)","∃x (x² = 4)","∀x (x² &lt; 0)","∃x (x + 1 = x)"],
+        answer:1, exp:"Например x=2: 2²=4, утверждение истинно." },
+      { level:"medium", weight:2, type:"choice", q:"Выберите отрицание высказывания <code>∀x P(x)</code>.",
+        options:["∀x ¬P(x)","∃x ¬P(x)","∃x P(x)","¬∃x P(x)"],
+        answer:1, exp:"При отрицании ∀ меняется на ∃, а предикат отрицается." },
+      { level:"hard", weight:3, type:"choice", q:"Высказывание «Все кошки умеют мурлыкать». Его отрицание:",
+        options:["Ни одна кошка не умеет мурлыкать","Все кошки не умеют мурлыкать","Существует кошка, которая не умеет мурлыкать","Существуют только мурлыкающие кошки"],
+        answer:2, exp:"Отрицание «для всех» — «существует хотя бы один, для которого не…»." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice", q:"Что означает запись <code>∃x P(x)</code>?",
+        options:["Для всех x P(x) истинно","Существует x, для которого P(x) истинно","P(x) истинно всегда","x — любое число"],
+        answer:1, exp:"∃ — квантор существования: «существует»." },
+      { level:"easy", weight:1, type:"choice", q:"Какое из утверждений является предикатом?",
+        options:["2 + 3 = 5","x + 3 = 5","Москва — столица России","7 — простое число"],
+        answer:1, exp:"В выражении x + 3 = 5 есть переменная x, значение истинности зависит от x." },
+      { level:"medium", weight:2, type:"choice", q:"Дан предикат <code>P(x): x — чётное</code> на множестве {1,2,3,4,5,6}. Множество истинности:",
+        options:["{1,3,5}","{2,4,6}","{1,2,3,4,5,6}","{6}"],
+        answer:1, exp:"Чётные числа из этого множества: 2, 4, 6." },
+      { level:"medium", weight:2, type:"choice", q:"Какое утверждение ложно на множестве натуральных чисел?",
+        options:["∃x (x = 1)","∀x (x ≥ 1)","∃x (x &lt; 0)","∀x (x + 1 &gt; x)"],
+        answer:2, exp:"Среди натуральных чисел нет отрицательных." },
+      { level:"medium", weight:2, type:"choice", q:"Выберите отрицание высказывания <code>∃x P(x)</code>.",
+        options:["∃x ¬P(x)","∀x ¬P(x)","∀x P(x)","¬∀x ¬P(x)"],
+        answer:1, exp:"Отрицание существования — всеобщность с отрицанием предиката." },
+      { level:"hard", weight:3, type:"choice", q:"Отрицание высказывания «Некоторые задачи трудные»:",
+        options:["Некоторые задачи лёгкие","Все задачи трудные","Все задачи нетрудные (ни одна не трудная)","Существует лёгкая задача"],
+        answer:2, exp:"«Некоторые трудные» = ∃x T(x). Отрицание: ∀x ¬T(x) — все не трудные." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice", q:"Что нужно, чтобы опровергнуть утверждение <code>∀x P(x)</code>?",
+        options:["Привести один пример, где P(x) истинно","Проверить все значения","Привести один контрпример, где P(x) ложно","Ничего не нужно"],
+        answer:2, exp:"Для опровержения «для всех» достаточно одного контрпримера." },
+      { level:"easy", weight:1, type:"choice", q:"Что нужно, чтобы доказать утверждение <code>∃x P(x)</code>?",
+        options:["Проверить все значения","Привести один пример, где P(x) истинно","Доказать, что P(x) ложно","Привести контрпример"],
+        answer:1, exp:"Для существования достаточно одного подходящего примера." },
+      { level:"medium", weight:2, type:"choice", q:"Дан предикат <code>P(x): x² = 9</code> на множестве целых чисел. Множество истинности:",
+        options:["{3}","{−3}","{−3, 3}","∅"],
+        answer:2, exp:"Оба числа дают квадрат 9: (-3)²=9 и 3²=9." },
+      { level:"medium", weight:2, type:"choice", q:"Какое высказывание истинно?",
+        options:["∀x ∈ {1,2,3} (x &gt; 2)","∃x ∈ {1,2,3} (x &gt; 2)","∀x ∈ {1,2,3} (x &gt; 5)","∃x ∈ {1,2,3} (x = 5)"],
+        answer:1, exp:"Существует x=3, и 3 > 2 — истинно." },
+      { level:"medium", weight:2, type:"choice", q:"Отрицание <code>∀x (x &gt; 0)</code> равно:",
+        options:["∀x (x ≤ 0)","∃x (x ≤ 0)","∃x (x &gt; 0)","∀x (x &lt; 0)"],
+        answer:1, exp:"¬∀x (x>0) = ∃x ¬(x>0) = ∃x (x ≤ 0)." },
+      { level:"hard", weight:3, type:"choice", q:"На множестве целых чисел от 1 до 10 предикат P(x): «x делится на 3». Сколько элементов в множестве истинности?",
+        options:["2","3","4","5"],
+        answer:1, exp:"Это числа 3, 6, 9 — всего 3 элемента." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Какое утверждение является высказыванием (а не предикатом)?",
+      options:["x &gt; 10","y + 2 = 7","5 &gt; 10","z — чётное число"],
+      answer:2, exp:"В 5 > 10 нет переменной, это ложное высказывание." },
+    { type:"choice", q:"Множество истинности предиката <code>P(x): x &lt; 4</code> на {1,2,3,4,5} равно:",
+      options:["{4,5}","{1,2,3}","{1,2,3,4}","{1,2,3,4,5}"],
+      answer:1, exp:"Подходят 1, 2, 3 (они меньше 4)." },
+    { type:"choice", q:"Утверждение <code>∀x (x² ≥ 0)</code> на множестве целых чисел:",
+      options:["истинно","ложно","зависит от x","не имеет смысла"],
+      answer:0, exp:"Квадрат любого целого числа неотрицателен." },
+    { type:"choice", q:"Утверждение <code>∃x (x² = 2)</code> на множестве целых чисел:",
+      options:["истинно","ложно","истинно только для x=1","истинно для x=2"],
+      answer:1, exp:"Нет целого числа, квадрат которого равен 2." },
+    { type:"choice", q:"Отрицание высказывания «Каждый ученик знает формулу»:",
+      options:["Никто не знает формулу","Каждый ученик не знает формулу","Есть ученик, который не знает формулу","Есть ученик, который знает формулу"],
+      answer:2, exp:"¬∀x Знает(x) = ∃x ¬Знает(x)." },
+    { type:"text", q:"Сколько элементов в множестве истинности предиката <code>P(x): x² &lt; 5</code> на множестве целых чисел? (введите число)",
+      answer:"5", exp:"Подходят -2,-1,0,1,2 (их квадраты 4,1,0,1,4 < 5). Всего 5 элементов." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Найти множество истинности",
+      task: "Найдите множество истинности предиката P(x): «x — делитель числа 12» на множестве {1,2,3,4,5,6,7,8,9,10,11,12}.",
+      template: [
+        "1. Проверяем каждый элемент: делит ли он 12 без остатка.",
+        "2. 12 делится на 1,2,3,4,6,12.",
+        "3. Числа 5,7,8,9,10,11 не являются делителями 12."
+      ],
+      answer: "{1, 2, 3, 4, 6, 12}.",
+      hint: "Проверьте деление 12 на x для каждого x."
+    },
+    {
+      title: "Задача 2. Истинность высказывания с квантором",
+      task: "Определите, истинно ли высказывание ∀x (x² > 0) на множестве целых чисел.",
+      template: [
+        "1. Квантор ∀ требует, чтобы условие было верно для всех целых x.",
+        "2. Проверим обычные числа: 1²=1>0, (-2)²=4>0 — верно.",
+        "3. Но при x=0 получаем 0²=0, а 0 > 0 — ложно.",
+        "4. Найден контрпример x=0, значит высказывание ложно."
+      ],
+      answer: "Ложно (контрпример: x = 0).",
+      hint: "Не забудьте проверить 0 и отрицательные числа."
+    },
+    {
+      title: "Задача 3. Построить отрицание",
+      task: "Постройте отрицание высказывания: «Существует натуральное число x, такое что x² < 0».",
+      template: [
+        "1. Исходное: ∃x (x² < 0).",
+        "2. При отрицании ∃ меняется на ∀, а предикат отрицается.",
+        "3. ¬∃x (x² < 0) = ∀x ¬(x² < 0) = ∀x (x² ≥ 0)."
+      ],
+      answer: "∀x (x² ≥ 0) — «Для любого натурального числа x квадрат x неотрицателен».",
+      hint: "Меняйте квантор и отрицайте условие."
+    },
+    {
+      title: "Задача 4. Из предиката в высказывание",
+      task: "Дан предикат P(x): «x — простое число» на множестве {2,3,4,5,6}. Определите истинность ∃x P(x) и ∀x P(x).",
+      template: [
+        "1. Найдём множество истинности P(x): простые среди данных — 2, 3, 5.",
+        "2. ∃x P(x) — существует ли простое? Да, например x=2. Истинно.",
+        "3. ∀x P(x) — все ли простые? Нет, x=4 не простое. Ложно."
+      ],
+      answer: "∃x P(x) — истинно; ∀x P(x) — ложно.",
+      hint: "Для ∃ нужен один пример, для ∀ нельзя иметь ни одного контрпримера."
+    },
+    {
+      title: "Задача 5. Предикат и множество",
+      task: "На отрезке целых чисел [1; 8] заданы предикаты A(x): «x > 4» и B(x): «x < 7». Запишите множество истинности A(x) ∧ B(x).",
+      template: [
+        "1. Множество истинности A(x): {5, 6, 7, 8}.",
+        "2. Множество истинности B(x): {1, 2, 3, 4, 5, 6}.",
+        "3. Конъюнкция (И) — пересечение множеств: {5, 6}."
+      ],
+      answer: "{5, 6}.",
+      hint: "∧ соответствует пересечению множеств истинности."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Предикаты и кванторы · УМК К.Ю. Полякова';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
