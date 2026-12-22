@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Беззнаковые и знаковые данные. Дополнительный код — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .bit-grid {
+    background:#0f172a;color:#e2e8f0;padding:18px;border-radius:14px;
+    margin:16px 0;overflow-x:auto;font-family:Consolas,monospace;
+  }
+  .bit-row { display:flex; gap:6px; align-items:center; margin:10px 0; flex-wrap:wrap; }
+  .bit-cell {
+    width:42px; height:48px; border-radius:10px; display:flex; align-items:center;
+    justify-content:center; font-size:1.3rem; font-weight:800; flex:none;
+    border:2px solid #475569; background:#1e293b; color:#f8fafc;
+  }
+  .bit-cell.sign { border-color:#f59e0b; background:#451a03; color:#fcd34d; }
+  .bit-cell.one { border-color:#22c55e; background:#052e16; color:#86efac; }
+  .bit-cell.zero { border-color:#64748b; background:#1e293b; color:#cbd5e1; }
+  .bit-label { font-size:.78rem; color:#94a3b8; margin-top:4px; text-align:center; }
+  .bit-col { display:flex; flex-direction:column; align-items:center; }
+  .range-box { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:12px; margin:16px 0; }
+  .range-card { background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px; }
+  .range-card h4{margin:0 0 8px;color:#1e293b;font-size:1rem;}
+  .range-card .formula{ font-family:Consolas,monospace;background:#f1f5f9;padding:8px 10px;border-radius:8px; color:#0f172a;font-size:.92rem;margin:8px 0;line-height:1.6; }
+  .range-card .example{color:#475569;font-size:.88rem;line-height:1.55;}
+  .calc-box{ background:#f8fafc;border:2px solid #cbd5e1;border-radius:14px;padding:18px;margin:16px 0; }
+  .calc-box label{display:block;font-weight:700;color:#334155;margin:10px 0 6px;font-size:.92rem;}
+  .calc-box input,.calc-box select{ width:100%;padding:10px 12px;border-radius:10px;border:1px solid #94a3b8; font-size:1rem;font-family:Consolas,monospace;box-sizing:border-box; }
+  .calc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  .calc-btn{ margin-top:12px;border:none;border-radius:10px;padding:10px 18px;cursor:pointer; background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-weight:800;font-size:.95rem; }
+  .calc-res{ margin-top:14px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px; padding:14px;color:#1e3a8a;line-height:1.7;display:none; white-space:pre-wrap;font-family:Consolas,monospace;font-size:.9rem;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .step-box{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;margin:10px 0;}
+  .step-box b{color:#1e293b;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🔢</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Эксперт по кодам</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК Поляков · Знаковые и беззнаковые данные</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Беззнаковые и знаковые данные. Знаковый бит. Двоичный дополнительный код",
+  subtitle: "10 класс · Представление целых чисел в памяти компьютера · УМК К.Ю. Полякова",
+  className: "10",
+
+  goal: "Понять, как целые числа хранятся в памяти компьютера: чем отличаются беззнаковые и знаковые данные, какую роль играет знаковый бит и как записывать отрицательные числа в двоичном дополнительном коде.",
+
+  tasks: [
+    "Различать беззнаковые и знаковые целые числа.",
+    "Понимать назначение знакового бита.",
+    "Определять диапазоны значений для n-битной ячейки памяти.",
+    "Записывать отрицательные числа в прямом, обратном и дополнительном кодах.",
+    "Восстанавливать десятичное значение числа по его дополнительному коду."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Новичок',         threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',       threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Эксперт по кодам', threshold: 30, badge: 'badgeGold'   }
+  ],
+
+  theory: [
+    {
+      title: "1. Беззнаковые и знаковые данные",
+      body: `<p>В памяти компьютера все данные хранятся в виде битов (0 и 1). Для целого числа выделяется фиксированное количество бит — <b>разрядная сетка</b> (например, 8, 16, 32 бита).</p>
+      <div class="range-box">
+        <div class="range-card">
+          <h4>Беззнаковое целое (unsigned)</h4>
+          <p class="example">Хранит только <b>неотрицательные</b> числа: 0, 1, 2, ...<br>Все разряды используются для значения числа.</p>
+          <div class="formula">Диапазон (n бит): 0 … 2<sup>n</sup> − 1</div>
+          <p class="example">8 бит: 0 … 255<br>16 бит: 0 … 65535</p>
+        </div>
+        <div class="range-card">
+          <h4>Знаковое целое (signed)</h4>
+          <p class="example">Хранит и <b>положительные</b>, и <b>отрицательные</b> числа.<br>Один разряд отводится под знак.</p>
+          <div class="formula">Диапазон (n бит, доп. код): −2<sup>n−1</sup> … 2<sup>n−1</sup> − 1</div>
+          <p class="example">8 бит: −128 … 127<br>16 бит: −32768 … 32767</p>
+        </div>
+      </div>
+      <div class="note-box"><b>Важно:</b> один и тот же набор битов можно трактовать по-разному. Например, 8-битное число <code>11111111</code> как беззнаковое — это 255, а как знаковое (в дополнительном коде) — это −1.</div>`
+    },
+    {
+      title: "2. Знаковый бит",
+      body: `<p>В знаковом представлении <b>старший (левый) бит</b> — это <b>знаковый бит</b>:</p>
+      <ul>
+        <li><b>0</b> — число положительное (или ноль);</li>
+        <li><b>1</b> — число отрицательное.</li>
+      </ul>
+      <p>Оставшиеся <b>n − 1</b> битов используются для записи значения числа.</p>
+
+      <div class="bit-grid">
+        <div style="margin-bottom:8px;color:#93c5fd;font-weight:700;">Пример: 8-битная ячейка</div>
+        <div class="bit-row">
+          <div class="bit-col"><div class="bit-cell sign">0</div><div class="bit-label">знак</div></div>
+          <div class="bit-col"><div class="bit-cell one">0</div><div class="bit-label">64</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">32</div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">16</div></div>
+          <div class="bit-col"><div class="bit-cell one">0</div><div class="bit-label">8</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">4</div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label">2</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label">1</div></div>
+          <div style="margin-left:10px;color:#e2e8f0;">= <b style="color:#86efac;">+37</b> (знак 0, число положительное)</div>
+        </div>
+        <div class="bit-row">
+          <div class="bit-col"><div class="bit-cell sign">1</div><div class="bit-label">знак</div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div><div class="bit-label"></div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div><div class="bit-label"></div></div>
+          <div style="margin-left:10px;color:#e2e8f0;">= <b style="color:#fca5a5;">отрицательное число</b> (знак 1)</div>
+        </div>
+      </div>
+
+      <div class="warn-box"><b>Частая ошибка:</b> думать, что в знаковом числе остальные 7 бит — это просто модуль, а знак хранится отдельно. Для отрицательных чисел в компьютере используется <b>дополнительный код</b> (не просто «знак + модуль»).</div>`
+    },
+    {
+      title: "3. Прямой, обратный и дополнительный код",
+      body: `<p>Для записи знаковых чисел используют три способа кодирования. Рассмотрим на примере 8-битной ячейки.</p>
+
+      <table class="mini-table">
+        <tr><th>Код</th><th>Как получить (для отрицательного числа)</th><th>Особенности</th></tr>
+        <tr>
+          <td><b>Прямой</b></td>
+          <td>Знаковый бит = 1, остальные биты — двоичная запись модуля</td>
+          <td>Простой для человека, но есть +0 и −0; сложение неудобно</td>
+        </tr>
+        <tr>
+          <td><b>Обратный</b></td>
+          <td>Из прямого кода отрицательного числа инвертировать все биты, кроме знакового (или все разрядные биты модуля)</td>
+          <td>Тоже есть +0 и −0</td>
+        </tr>
+        <tr>
+          <td><b>Дополнительный</b></td>
+          <td>К обратному коду прибавить 1</td>
+          <td>Один ноль, сложение и вычитание выполняются одной схемой. <b>Используется в компьютерах.</b></td>
+        </tr>
+      </table>
+
+      <div class="ok-box"><b>Для положительных чисел</b> прямой, обратный и дополнительный коды совпадают: знаковый бит 0, дальше обычная двоичная запись числа.</div>`
+    },
+    {
+      title: "4. Как получить дополнительный код отрицательного числа",
+      body: `<p>Задача: записать число <b>−37</b> в 8-битную ячейку в дополнительном коде.</p>
+
+      <div class="step-box"><b>Шаг 1.</b> Запишем модуль числа в двоичной системе (8 бит):<br>
+      37 = 32 + 4 + 1 = 00100101<sub>2</sub></div>
+
+      <div class="step-box"><b>Шаг 2.</b> Получим прямой код числа −37 (знаковый бит 1, модуль тот же):<br>
+      <code>1</code> 0100101 — это прямой код (удобно показать отдельно), но для алгоритма чаще инвертируют запись модуля как 8-битное число.</div>
+
+      <div class="step-box"><b>Шаг 3.</b> Инвертируем все биты (0 → 1, 1 → 0) — получаем <b>обратный код</b>:<br>
+      00100101 → <b>11011010</b></div>
+
+      <div class="step-box"><b>Шаг 4.</b> Прибавляем 1 — получаем <b>дополнительный код</b>:<br>
+      11011010 + 1 = <b>11011011</b></div>
+
+      <div class="bit-grid">
+        <div style="margin-bottom:8px;color:#93c5fd;font-weight:700;">Результат: −37 в 8-битном дополнительном коде</div>
+        <div class="bit-row">
+          <div class="bit-col"><div class="bit-cell sign">1</div><div class="bit-label">знак</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div></div>
+          <div class="bit-col"><div class="bit-cell zero">0</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div></div>
+          <div class="bit-col"><div class="bit-cell one">1</div></div>
+          <div style="margin-left:10px;color:#fca5a5;font-weight:700;">= −37</div>
+        </div>
+      </div>
+
+      <div class="note-box"><b>Проверка:</b> 11011011 как беззнаковое число — это 219. А 256 − 37 = 219. Для 8 бит дополнительный код отрицательного числа −x равен 2<sup>8</sup> − x.</div>`
+    },
+    {
+      title: "5. Как восстановить число из дополнительного кода",
+      body: `<p>Дано 8-битное число: <b>11101000</b>. Какое это знаковое число (дополнительный код)?</p>
+
+      <div class="step-box"><b>Шаг 1.</b> Смотрим на знаковый бит. Он равен 1 — значит число отрицательное.</div>
+      <div class="step-box"><b>Шаг 2.</b> Инвертируем все биты:<br>11101000 → 00010111</div>
+      <div class="step-box"><b>Шаг 3.</b> Прибавляем 1:<br>00010111 + 1 = 00011000</div>
+      <div class="step-box"><b>Шаг 4.</b> Переводим в десятичную систему:<br>00011000<sub>2</sub> = 16 + 8 = 24</div>
+      <div class="step-box"><b>Шаг 5.</b> Ставим знак «минус»: ответ <b>−24</b>.</div>
+
+      <div class="ok-box"><b>Быстрая проверка:</b> 256 − 24 = 232, а 11101000<sub>2</sub> = 232. Всё верно.</div>`
+    },
+    {
+      title: "6. Почему компьютеры используют дополнительный код",
+      body: `<p>Дополнительный код удобен компьютеру по трём причинам:</p>
+      <ul>
+        <li><b>Один ноль.</b> В прямом/обратном кодах есть +0 и −0, в дополнительном — только один ноль (00000000).</li>
+        <li><b>Сложение работает одинаково.</b> Одно и то же устройство (сумматор) складывает положительные и отрицательные числа без отдельной операции «вычитание».</li>
+        <li><b>Расширение диапазона.</b> В 8 битах вместо −127…+127 получаем −128…+127.</li>
+      </ul>
+
+      <div class="note-box">
+        <b>Пример сложения в дополнительном коде (8 бит):</b><br>
+        5 + (−5) = 00000101 + 11111011 = 1 00000000.<br>
+        В 8-битной сетке перенос (девятый бит) отбрасывается, остаётся 00000000 — это 0. Верно!
+      </div>
+
+      <div class="calc-box">
+        <h3 style="margin:0 0 8px;color:#1e293b;">🧮 Мини-калькулятор: дополнительный код</h3>
+        <p class="muted" style="margin:0 0 10px;">Введите целое число и размер разрядной сетки.</p>
+        <div class="calc-grid">
+          <div>
+            <label for="tcNum">Десятичное число</label>
+            <input id="tcNum" type="number" value="-37">
+          </div>
+          <div>
+            <label for="tcBits">Разрядов (бит)</label>
+            <select id="tcBits">
+              <option value="4">4</option>
+              <option value="8" selected>8</option>
+              <option value="16">16</option>
+            </select>
+          </div>
+        </div>
+        <button class="calc-btn" type="button" onclick="calcTwoComplement()">Показать код</button>
+        <div class="calc-res" id="tcRes"></div>
+      </div>`
+    }
+  ],
+
+  mindmap: {
+    center: "Знаковые и беззнаковые данные",
+    branches: [
+      { text: "Беззнаковые", color: "#3b82f6",
+        children: ["Только 0 и +", "Все биты под число", "0 … 2^n − 1", "8 бит: 0…255"] },
+      { text: "Знаковые", color: "#8b5cf6",
+        children: ["+ и − числа", "Есть знаковый бит", "−2^(n−1)…2^(n−1)−1", "8 бит: −128…127"] },
+      { text: "Знаковый бит", color: "#f59e0b",
+        children: ["Старший бит", "0 = плюс", "1 = минус"] },
+      { text: "Прямой код", color: "#22c55e",
+        children: ["Знак + модуль", "Просто для человека", "Два нуля +0 и −0"] },
+      { text: "Дополнительный код", color: "#ef4444",
+        children: ["Обратный + 1", "Один ноль", "Использует компьютер", "Удобно складывать"] },
+      { text: "Алгоритм для −X", color: "#06b6d4",
+        children: ["Модуль в двоичном", "Инвертировать биты", "Прибавить 1"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какой старший бит у положительного знакового числа?",
+        options:["1","0","Зависит от числа","Старшего бита нет"],
+        answer:1, exp:"Знаковый бит 0 означает положительное число (или ноль)." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Сколько разных значений можно записать в 8-битную беззнаковую ячейку?",
+        options:["128","255","256","512"],
+        answer:2, exp:"2^8 = 256 значений: от 0 до 255." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какой диапазон у 8-битного знакового числа в дополнительном коде?",
+        options:["0 … 255","−127 … 127","−128 … 127","−128 … 128"],
+        answer:2, exp:"Для n=8: от −2^7 до 2^7−1, то есть от −128 до 127." },
+      { level:"medium", weight:2, type:"text",
+        q:"Запишите 8-битный дополнительный код числа −1 (8 цифр 0/1).",
+        answer:"11111111", exp:"0...01 -> инверсия 11111110 -> +1 = 11111111." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Число 11000000 записано в 8-битном дополнительном коде. Какое это десятичное число?",
+        options:["−64","−192","192","64"],
+        answer:0, exp:"Знаковый бит 1. Инверсия: 00111111, +1: 01000000 = 64. Значит число −64." },
+      { level:"hard", weight:3, type:"text",
+        q:"Запишите 8-битный дополнительный код числа −5 (8 цифр 0/1).",
+        answer:"11111011", exp:"5 = 00000101, инверсия 11111010, +1 = 11111011." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что хранит беззнаковое целое число?",
+        options:["Только отрицательные числа","Только неотрицательные числа","Любые вещественные числа","Только 0 и 1"],
+        answer:1, exp:"Беззнаковое (unsigned) — только 0 и положительные целые." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Какой код используется в компьютерах для хранения отрицательных целых чисел?",
+        options:["Прямой","Обратный","Дополнительный","Символьный"],
+        answer:2, exp:"В современных компьютерах отрицательные целые хранятся в дополнительном коде." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Каков диапазон 8-битного беззнакового числа?",
+        options:["−128 … 127","0 … 127","0 … 255","0 … 256"],
+        answer:2, exp:"Беззнаковое 8 бит: от 0 до 2^8 − 1 = 255." },
+      { level:"medium", weight:2, type:"text",
+        q:"Запишите 8-битный дополнительный код числа −2 (8 цифр 0/1).",
+        answer:"11111110", exp:"2 = 00000010, инверсия 11111101, +1 = 11111110." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Число 11111011 записано в 8-битном дополнительном коде. Какое это число?",
+        options:["−3","−4","−5","251"],
+        answer:2, exp:"Инверсия: 00000100, +1: 00000101 = 5, значит −5." },
+      { level:"hard", weight:3, type:"text",
+        q:"Какое десятичное число соответствует 8-битному дополнительному коду 10000000?",
+        answer:"-128", exp:"Инверсия: 01111111, +1: 10000000 = 128, знак минус => −128. Это минимальное 8-битное знаковое число." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Знаковый бит — это...",
+        options:["самый младший бит","любой бит числа","старший бит, показывающий знак","бит чётности"],
+        answer:2, exp:"Старший (левый) бит хранит знак: 0 — плюс, 1 — минус." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Как получить дополнительный код отрицательного числа?",
+        options:["Просто поставить 1 в начало","Инвертировать биты и прибавить 1","Умножить на 2","Прибавить 128"],
+        answer:1, exp:"Алгоритм: модуль в двоичном виде → инверсия битов → +1." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Чему равно 8-битное беззнаковое число 11111111 в десятичной системе?",
+        options:["−1","127","255","256"],
+        answer:2, exp:"Как беззнаковое: 128+64+32+16+8+4+2+1 = 255." },
+      { level:"medium", weight:2, type:"text",
+        q:"Запишите 8-битный дополнительный код числа −10 (8 цифр 0/1).",
+        answer:"11110110", exp:"10 = 00001010, инверсия 11110101, +1 = 11110110." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какое число в 8-битном дополнительном коде записывается как 00000000?",
+        options:["−0","+0 (ноль)","256","−128"],
+        answer:1, exp:"В дополнительном коде существует единственное представление нуля: 00000000." },
+      { level:"hard", weight:3, type:"text",
+        q:"Какое десятичное число соответствует 8-битному дополнительному коду 11110000?",
+        answer:"-16", exp:"Инверсия: 00001111, +1: 00010000 = 16, знак минус => −16." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Для 8-битного знакового числа в дополнительном коде минимальное значение равно:",
+      options:["−127","−128","0","−255"],
+      answer:1, exp:"Диапазон: −2^(7) … 2^7−1 = −128 … 127." },
+    { type:"choice", q:"Знаковый бит равен 1. Это означает, что число...",
+      options:["положительное","отрицательное","равно нулю","дробное"],
+      answer:1, exp:"1 в старшем бите — признак отрицательного числа в знаковом представлении." },
+    { type:"choice", q:"Какой шаг нужен после инверсии битов при получении дополнительного кода?",
+      options:["Вычесть 1","Прибавить 1","Умножить на 2","Ничего не делать"],
+      answer:1, exp:"Дополнительный код = обратный код + 1." },
+    { type:"text", q:"Запишите 8-битный дополнительный код числа −3 (8 цифр 0/1).",
+      answer:"11111101", exp:"3=00000011, инверсия 11111100, +1 = 11111101." },
+    { type:"text", q:"Какое десятичное число соответствует 8-битному дополнительному коду 11111100?",
+      answer:"-4", exp:"Инверсия: 00000011, +1: 00000100 = 4, значит −4." },
+    { type:"choice", q:"Почему в компьютерах используют дополнительный код?",
+      options:["Он занимает меньше памяти","Он удобен для сложения/вычитания и даёт один ноль","Он работает только с положительными числами","Его проще читать человеку"],
+      answer:1, exp:"Дополнительный код даёт одно представление нуля и позволяет использовать один сумматор для сложения знаковых чисел." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Диапазон беззнакового числа",
+      task: "Сколько различных значений может хранить беззнаковое целое число в 1 байте (8 бит)? Назовите диапазон.",
+      template: [
+        "1. В 1 байте 8 бит, каждый бит — 0 или 1.",
+        "2. Количество комбинаций: 2^8 = 256.",
+        "3. Беззнаковое число начинается с 0, поэтому максимум 2^8 − 1 = 255.",
+        "4. Диапазон: 0 … 255."
+      ],
+      answer: "256 значений, диапазон 0 … 255.",
+      hint: "Формула: 0 … 2^n − 1."
+    },
+    {
+      title: "Задача 2. Диапазон знакового числа",
+      task: "Определите диапазон знакового 8-битного целого числа в дополнительном коде.",
+      template: [
+        "1. Один бит уходит под знак, на значение остаётся 7 бит.",
+        "2. Минимум: −2^(n−1) = −2^7 = −128.",
+        "3. Максимум: 2^(n−1) − 1 = 2^7 − 1 = 127.",
+        "4. Диапазон: −128 … 127."
+      ],
+      answer: "−128 … 127.",
+      hint: "В дополнительном коде отрицательных значений на одно больше, чем положительных."
+    },
+    {
+      title: "Задача 3. Записать −18 в дополнительном 8-битном коде",
+      task: "Представьте число −18 в 8-битном дополнительном коде.",
+      template: [
+        "1. Модуль: 18 = 16 + 2 = 00010010.",
+        "2. Инверсия всех битов: 11101101.",
+        "3. Прибавляем 1: 11101101 + 1 = 11101110.",
+        "4. Ответ: 11101110."
+      ],
+      answer: "11101110",
+      hint: "Проверьте: 256 − 18 = 238, а 11101110₂ = 238."
+    },
+    {
+      title: "Задача 4. Распознать число по дополнительному коду",
+      task: "Какое десятичное число записано как 11100101 в 8-битном дополнительном коде?",
+      template: [
+        "1. Старший бит 1 — число отрицательное.",
+        "2. Инвертируем биты: 11100101 → 00011010.",
+        "3. Прибавляем 1: 00011010 + 1 = 00011011.",
+        "4. 00011011₂ = 16 + 8 + 2 + 1 = 27.",
+        "5. Ставим минус: −27."
+      ],
+      answer: "−27",
+      hint: "Можно проверить обратным способом: 27 → 00011011, инверсия 11100100, +1 = 11100101."
+    },
+    {
+      title: "Задача 5. Сложение в дополнительном коде",
+      task: "Сложите в 8-битном дополнительном коде числа 20 и −6. Убедитесь, что результат равен 14.",
+      template: [
+        "1. 20 = 00010100 (положительное, код совпадает с прямым).",
+        "2. 6 = 00000110, инверсия 11111001, +1 => −6 = 11111010.",
+        "3. Складываем: 00010100 + 11111010 = 1 00001110.",
+        "4. Перенос за 8 бит отбрасываем: 00001110 = 14. Верно."
+      ],
+      answer: "00010100 + 11111010 = 00001110 (14)",
+      hint: "В дополнительном коде вычитание заменяется сложением с отрицательным числом."
+    }
+  ]
+};
+
+function toBin(n, bits) {
+  var v = ((n % (2 ** bits)) + (2 ** bits)) % (2 ** bits);
+  return v.toString(2).padStart(bits, '0');
+}
+function invertBits(bin) { return bin.split('').map(function(c){return c==='0'?'1':'0';}).join(''); }
+function addOne(bin) {
+  var carry = 1, out = bin.split('');
+  for (var i = out.length - 1; i >= 0; i--) {
+    var s = Number(out[i]) + carry;
+    out[i] = (s % 2).toString();
+    carry = s > 1 ? 1 : 0;
+  }
+  return out.join('');
+}
+function calcTwoComplement() {
+  var n = parseInt(document.getElementById('tcNum').value, 10);
+  var bits = parseInt(document.getElementById('tcBits').value, 10);
+  var res = document.getElementById('tcRes');
+  if (isNaN(n)) { res.style.display='block'; res.textContent='Введите целое число.'; return; }
+  var min = -(2 ** (bits - 1));
+  var max = (2 ** (bits - 1)) - 1;
+  if (n < min || n > max) {
+    res.style.display='block';
+    res.textContent = 'Число ' + n + ' не помещается в ' + bits + '-битную знаковую сетку.\nДиапазон: ' + min + ' … ' + max + '.';
+    return;
+  }
+  var lines = [];
+  lines.push('Число: ' + n);
+  lines.push('Разрядная сетка: ' + bits + ' бит');
+  lines.push('Диапазон: ' + min + ' … ' + max);
+  lines.push('');
+  if (n >= 0) {
+    var b = toBin(n, bits);
+    lines.push('Число неотрицательное, поэтому прямой = обратный = дополнительный код:');
+    lines.push(b);
+  } else {
+    var abs = Math.abs(n);
+    var direct = toBin(abs, bits);
+    var inv = invertBits(direct);
+    var twos = addOne(inv);
+    lines.push('1) Модуль |' + n + '| = ' + abs);
+    lines.push('   Двоичный модуль (' + bits + ' бит): ' + direct);
+    lines.push('2) Инверсия битов (обратный код): ' + inv);
+    lines.push('3) +1 (дополнительный код):       ' + twos);
+    lines.push('');
+    lines.push('Ответ: ' + twos);
+    lines.push('Проверка: ' + (2 ** bits) + ' - ' + abs + ' = ' + (2 ** bits - abs) + ' (то же беззнаковое значение).');
+  }
+  res.style.display = 'block';
+  res.textContent = lines.join('\n');
+}
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Представление целых чисел · УМК К.Ю. Полякова';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
