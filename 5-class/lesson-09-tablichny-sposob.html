@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Решение задач табличным способом — 5 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .table-demo{width:100%;border-collapse:collapse;margin:14px 0;font-size:.92rem;background:#fff;}
+  .table-demo th,.table-demo td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .table-demo th{background:#eff6ff;color:#1e293b;font-weight:700;}
+  .table-demo .row-head{text-align:left;font-weight:700;background:#f8fafc;}
+  .yes{color:#16a34a;font-weight:800;}
+  .no{color:#dc2626;font-weight:800;}
+  .maybe{color:#64748b;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .example-box{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  .steps-list{margin:10px 0;padding-left:22px;line-height:1.7;color:#334155;}
+  .mini{font-size:.9rem;color:#475569;}
+</style>
+</head>
+<body>
+
+<div class="bubble-field" aria-hidden="true">
+  <span class="bubble" style="top:8%;  left:5%;  animation-delay:0s;">📊</span>
+  <span class="bubble" style="top:20%; left:88%; animation-delay:1s;">🧩</span>
+  <span class="bubble" style="top:55%; left:3%;  animation-delay:2s;">✅</span>
+  <span class="bubble" style="top:72%; left:92%; animation-delay:1.5s;">❌</span>
+  <span class="bubble" style="top:35%; left:50%; animation-delay:.5s;">🔎</span>
+  <span class="bubble" style="top:85%; left:40%; animation-delay:2.5s;">📝</span>
+</div>
+
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">📊</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg">
+      <div class="xp-bar-fill" id="xpBarFill"></div>
+    </div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Следопыт</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер таблиц</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;">
+        <span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div>
+      </div>
+      <div>
+        <span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul>
+      </div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта темы</h2>
+    <p class="muted" style="margin:-8px 0 14px">Кликните по узлу, чтобы раскрыть/свернуть ветвь</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО подставлено из вашего входа и будет отправлено в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Выполните задания дома. Проверка автоматическая.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px">
+      <button class="btn" id="hwFinish">Проверить домашнее задание</button>
+    </div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#ec4899"/>
+            </linearGradient>
+          </defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 5 класс · УМК Босовой · Решение задач табличным способом</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Решение задач табличным способом",
+  subtitle: "5 класс · УМК Босовой",
+  className: "5 класс",
+
+  goal: "Научиться решать логические задачи с помощью таблицы: записывать условия, отмечать «да» и «нет» и находить правильный ответ.",
+
+  tasks: [
+    "Понять, когда удобно использовать таблицу для решения задачи.",
+    "Научиться строить таблицу по условию задачи.",
+    "Научиться отмечать в таблице известные факты знаками «+» и «−» (или 1 и 0).",
+    "Решать простые логические задачи табличным способом."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Следопыт',       threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер таблиц',  threshold: 30, badge: 'badgeGold'   }
+  ],
+
+  theory: [
+    {
+      title: "1. Зачем решать задачу таблицей?",
+      image: "🧩 ➡️ 📊",
+      body: `<p>Иногда в задаче много фактов, и держать их в голове сложно. Тогда помогает <b>таблица</b>.</p>
+      <p>Таблица делает задачу наглядной: видно, что уже известно, а что ещё нет.</p>
+      <div class="note-box"><b>Табличный способ</b> — это когда мы записываем условие задачи в таблицу и по ней находим ответ.</div>
+      <p>Так удобно решать задачи, где нужно найти соответствие: кто где живёт, у кого какой предмет, кто чем увлекается и т.п.</p>`
+    },
+    {
+      title: "2. Как устроена таблица",
+      image: "📋",
+      body: `<p>Обычно в такой задаче есть два набора объектов. Например: <b>имена</b> и <b>любимые напитки</b>.</p>
+      <p>Тогда:</p>
+      <ul>
+        <li>в строках пишем один набор (например, имена);</li>
+        <li>в столбцах — другой набор (например, напитки);</li>
+        <li>на пересечении ставим отметку.</li>
+      </ul>
+      <table class="table-demo">
+        <tr><th></th><th>Чай</th><th>Сок</th><th>Вода</th></tr>
+        <tr><td class="row-head">Аня</td><td class="maybe">?</td><td class="maybe">?</td><td class="maybe">?</td></tr>
+        <tr><td class="row-head">Боря</td><td class="maybe">?</td><td class="maybe">?</td><td class="maybe">?</td></tr>
+        <tr><td class="row-head">Вика</td><td class="maybe">?</td><td class="maybe">?</td><td class="maybe">?</td></tr>
+      </table>
+      <p class="mini">Знак «?» означает, что мы пока не знаем ответ.</p>`
+    },
+    {
+      title: "3. Как отмечать «да» и «нет»",
+      image: "✅ ❌",
+      body: `<p>В таблице удобно использовать два знака:</p>
+      <ul>
+        <li><b>+</b> (или 1) — подходит, «да»;</li>
+        <li><b>−</b> (или 0) — не подходит, «нет».</li>
+      </ul>
+      <div class="ok-box"><b>Важно:</b> если в задаче каждому человеку подходит только один предмет (и наоборот), то в каждой строке и в каждом столбце будет только один <b>+</b>.</div>
+      <div class="example-box"><b>Пример:</b> «Аня не любит чай» — значит на пересечении «Аня — Чай» ставим <span class="no">−</span>.</div>`
+    },
+    {
+      title: "4. Правило «один плюс в строке и столбце»",
+      image: "☝️",
+      body: `<p>Когда один объект соответствует только одному объекту, работает простое правило:</p>
+      <div class="warn-box">Если в строке уже стоит <span class="yes">+</span>, то во всех остальных клетках этой строки ставим <span class="no">−</span>.<br>Если в столбце уже стоит <span class="yes">+</span>, то во всех остальных клетках этого столбца ставим <span class="no">−</span>.</div>
+      <p>Это помогает быстро заполнить таблицу до конца.</p>`
+    },
+    {
+      title: "5. Пример решения",
+      image: "🔎",
+      body: `<p><b>Задача.</b> Аня, Боря и Вика выбрали разные напитки: чай, сок и воду. Известно:</p>
+      <ul>
+        <li>Аня не пьёт чай.</li>
+        <li>Боря пьёт не сок и не воду.</li>
+      </ul>
+      <p><b>Решение:</b></p>
+      <ol class="steps-list">
+        <li>Строим таблицу: строки — имена, столбцы — напитки.</li>
+        <li>«Боря пьёт не сок и не воду» — ставим Борису минусы в «Сок» и «Вода». Осталась только «Чай» → у Бори <span class="yes">+</span> в чае.</li>
+        <li>Раз чай уже у Бори, то Ане и Вике в столбце «Чай» ставим <span class="no">−</span>.</li>
+        <li>«Аня не пьёт чай» мы уже учли. У Ани свободны сок и вода, но пока мало данных. Смотрим Вику: у Вики чай уже занят, а сок и вода свободны.</li>
+        <li>Если в условии добавить «Вика любит сок», получим ответ. Но даже без этого таблица уже показала главное: <b>Боря — чай</b>.</li>
+      </ol>
+      <table class="table-demo">
+        <tr><th></th><th>Чай</th><th>Сок</th><th>Вода</th></tr>
+        <tr><td class="row-head">Аня</td><td class="no">−</td><td class="maybe">?</td><td class="maybe">?</td></tr>
+        <tr><td class="row-head">Боря</td><td class="yes">+</td><td class="no">−</td><td class="no">−</td></tr>
+        <tr><td class="row-head">Вика</td><td class="no">−</td><td class="maybe">?</td><td class="maybe">?</td></tr>
+      </table>
+      <div class="note-box">Главная мысль: таблица помогает не угадывать, а спокойно шаг за шагом использовать факты из условия.</div>`
+    },
+    {
+      title: "6. План решения любой такой задачи",
+      image: "📝",
+      body: `<ol class="steps-list">
+        <li><b>Прочитай условие</b> и найди, какие два набора нужно сравнить.</li>
+        <li><b>Нарисуй таблицу</b>: строки — один набор, столбцы — другой.</li>
+        <li><b>Отметь факты «нет»</b> минусами.</li>
+        <li><b>Найди место для «да»</b>: если в строке или столбце осталась одна свободная клетка — ставь плюс.</li>
+        <li><b>После каждого плюса</b> ставь минусы в остальных клетках этой строки и этого столбца.</li>
+        <li><b>Повторяй шаги</b>, пока таблица не заполнится.</li>
+      </ol>
+      <div class="ok-box"><b>Совет:</b> не спеши. Лучше сделать один аккуратный шаг, чем запутаться сразу в нескольких.</div>`
+    }
+  ],
+
+  mindmap: {
+    center: "Табличный способ",
+    branches: [
+      { text: "Когда нужен", color: "#3b82f6", children: ["Много фактов", "Нужно найти соответствие", "Трудно держать в голове"] },
+      { text: "Таблица", color: "#8b5cf6", children: ["Строки", "Столбцы", "Клетка на пересечении"] },
+      { text: "Отметки", color: "#22c55e", children: ["+ значит да", "− значит нет", "Один + в строке"] },
+      { text: "Шаги", color: "#f59e0b", children: ["Прочитать условие", "Нарисовать таблицу", "Ставить − и +", "Проверить ответ"] },
+      { text: "Примеры задач", color: "#ec4899", children: ["Кто что любит", "Кто где живёт", "Кто чем занимается"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Когда удобно решать задачу табличным способом?",
+        options:["Когда в задаче много фактов и нужно найти соответствие","Когда нужно только сложить два числа","Когда задача уже решена","Когда в задаче нет условий"],
+        answer:0, exp:"Таблица помогает, когда фактов много и их трудно удержать в голове." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что обычно ставят в таблице, если вариант точно не подходит?",
+        options:["Плюс (+)","Минус (−)","Вопросительный знак навсегда","Ничего нельзя ставить"],
+        answer:1, exp:"Минус означает «нет, не подходит»." },
+      { level:"medium", weight:2, type:"choice",
+        q:"В задаче каждому человеку подходит только один предмет. В строке уже стоит один «+». Что делать с остальными клетками этой строки?",
+        options:["Поставить везде «+»","Поставить везде «−»","Оставить пустыми","Стереть таблицу"],
+        answer:1, exp:"Если правильный вариант уже найден, остальные в этой строке не подходят." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Три друга — Артём, Боря и Ваня — любят разные фрукты: яблоко, грушу и банан. Боря не любит яблоко и не любит банан. Что любит Боря?",
+        options:["Яблоко","Грушу","Банан","Нельзя определить"],
+        answer:1, exp:"Из трёх фруктов осталась только груша." },
+      { level:"medium", weight:2, type:"choice",
+        q:"В таблице про трёх девочек и три цвета платья в столбце «Красное» уже стоит «+» у Маши. Что можно сказать про остальных девочек?",
+        options:["Им тоже может подходить красное","Им красное не подходит","Они все любят красный","Нужна новая таблица"],
+        answer:1, exp:"Один столбец — один «плюс», значит остальным красное не подходит." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Аня, Белла и Вера заняли 1, 2 и 3 место. Аня не была первой. Вера заняла не первое и не второе. Кто занял первое место?",
+        options:["Аня","Белла","Вера","Никто"],
+        answer:1, exp:"Вера — не 1 и не 2, значит 3 место. Аня — не 1 и не 3 (3 у Веры), значит 2. Первое остаётся Белле." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что означает знак «+» в такой таблице?",
+        options:["Не подходит","Подходит, да","Неизвестно","Нужно стереть"],
+        answer:1, exp:"Плюс ставят, когда соответствие найдено." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что нужно сделать первым при решении задачи табличным способом?",
+        options:["Сразу угадать ответ","Прочитать условие и понять, что с чем сравниваем","Поставить плюсы наугад","Нарисовать картинку без таблицы"],
+        answer:1, exp:"Сначала нужно понять условие и выбрать, что будет в строках и столбцах." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Три мальчика — Игорь, Коля и Лёша — живут на 1, 2 и 3 этаже. Игорь живёт не на 1 этаже. Лёша живёт на 3 этаже. На каком этаже живёт Игорь?",
+        options:["На 1","На 2","На 3","Нельзя определить"],
+        answer:1, exp:"Лёша — 3 этаж, Игорь не 1 и не 3, значит 2 этаж." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Если в столбце осталась только одна свободная клетка, а все остальные — минусы, что там нужно поставить?",
+        options:["Минус","Плюс","Ничего","Два плюса"],
+        answer:1, exp:"Единственная свободная клетка и есть правильный вариант." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Кате, Лене и Оле подарили мяч, куклу и книгу. Кате подарили не куклу и не книгу. Что подарили Кате?",
+        options:["Мяч","Куклу","Книгу","Нельзя определить"],
+        answer:0, exp:"Остаётся только мяч." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Дима, Егор и Федя рисовали карандашами: красным, синим и зелёным. Дима рисовал не красным. Егор рисовал не красным и не синим. Каким карандашом рисовал Дима?",
+        options:["Красным","Синим","Зелёным","Нельзя определить"],
+        answer:1, exp:"Егор — не красный и не синий, значит зелёный. Дима — не красный и не зелёный, значит синий." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что удобно писать в строках и столбцах таблицы?",
+        options:["Случайные числа","Два набора объектов из задачи","Только ответы","Оценки учеников"],
+        answer:1, exp:"В строках и столбцах записывают объекты, которые нужно сравнить." },
+      { level:"easy", weight:1, type:"choice",
+        q:"После того как поставили «+» в клетку, что обычно делают дальше?",
+        options:["Ставят минусы в остальных клетках этой строки и столбца","Удаляют таблицу","Ставят плюсы рядом","Ничего не делают"],
+        answer:0, exp:"Один плюс означает, что другие варианты в этой строке и столбце уже не подходят." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Рита, Соня и Таня занимаются танцами, пением и рисованием. Соня не поёт и не танцует. Чем занимается Соня?",
+        options:["Танцами","Пением","Рисованием","Нельзя определить"],
+        answer:2, exp:"Остаётся только рисование." },
+      { level:"medium", weight:2, type:"choice",
+        q:"В строке «Петя» есть минусы в столбцах «собака» и «хомяк». Вариантов всего три: собака, хомяк, попугай. Что можно поставить?",
+        options:["В «попугай» поставить плюс","В «попугай» поставить минус","Ничего нельзя","Поставить плюс в «собака»"],
+        answer:0, exp:"Если два варианта не подходят, подходит третий." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Почему табличный способ удобен?",
+        options:["Он делает условие наглядным и помогает не забыть факты","Он всегда даёт ответ без чтения условия","Он нужен только для рисования","Он заменяет все другие способы навсегда"],
+        answer:0, exp:"Таблица собирает факты в одном месте и показывает, что уже известно." },
+      { level:"hard", weight:3, type:"choice",
+        q:"Алиса, Галя и Даша купили сок, чай и какао. Алиса купила не сок. Галя купила не чай и не сок. Что купила Алиса?",
+        options:["Сок","Чай","Какао","Нельзя определить"],
+        answer:1, exp:"Галя — не чай и не сок, значит какао. Алиса — не сок и не какао, значит чай." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Что означает «−» в таблице решения логической задачи?",
+      options:["Подходит","Не подходит","Ответ найден","Нужно начать заново"],
+      answer:1, exp:"Минус показывает, что этот вариант не подходит по условию." },
+    { type:"choice", q:"В каждой строке таблицы соответствий должен быть только один «+», если...",
+      options:["каждому объекту соответствует только один объект","задача очень длинная","в таблице много столбцов","ответ неизвестен"],
+      answer:0, exp:"Один плюс означает одно-единственное соответствие." },
+    { type:"choice", q:"Миша, Никита и Олег выбрали мяч, велосипед и самокат. Никита выбрал не мяч и не самокат. Что выбрал Никита?",
+      options:["Мяч","Велосипед","Самокат","Нельзя определить"],
+      answer:1, exp:"Остаётся велосипед." },
+    { type:"choice", q:"После условия «Саша не живёт на 2 этаже» в таблице нужно...",
+      options:["поставить + в клетке Саша — 2 этаж","поставить − в клетке Саша — 2 этаж","ничего не делать","поставить + всем"],
+      answer:1, exp:"Условие «не живёт» даёт минус." },
+    { type:"choice", q:"Три подруги: Ира, Юля и Лена. У них платья синее, зелёное и красное. Ира не в синем и не в красном. Юля не в зелёном и не в красном. Какое платье у Юли?",
+      options:["Синее","Зелёное","Красное","Нельзя определить"],
+      answer:0, exp:"Ира — не синее и не красное, значит зелёное. Юля не в зелёном и не в красном, значит синее." },
+    { type:"choice", q:"Что делать, если после всех минусов в строке осталась одна пустая клетка?",
+      options:["Поставить туда +","Поставить туда −","Оставить пустой","Начать новую таблицу"],
+      answer:0, exp:"Это единственный возможный вариант, значит он подходит." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Любимые животные",
+      task: "Аня, Боря и Вика держат дома кошку, собаку и попугая (у каждого своё животное). Аня не держит собаку. Боря держит не кошку и не попугая. Вика не держит попугая. Кто какое животное держит?",
+      template: [
+        "1. Рисуем таблицу: строки — Аня, Боря, Вика; столбцы — кошка, собака, попугай.",
+        "2. «Боря держит не кошку и не попугая» — ставим Борису минусы в кошке и попугае. Значит, у Бори собака (+).",
+        "3. Собака уже у Бори, поэтому Ане и Вике в столбце «собака» ставим минусы.",
+        "4. «Аня не держит собаку» — это уже отмечено. У Ани свободны кошка и попугай.",
+        "5. Добавим факт из условия: «Вика не держит попугая». Ставим Вике минус в попугае. У Вики осталась кошка (+).",
+        "6. Кошка занята Викой — Ане ставим минус в кошке. Ане остаётся попугай (+)."
+      ],
+      answer: "Аня — попугай, Боря — собака, Вика — кошка.",
+      hint: "Начинай с самого «сильного» факта: где сразу видно, что два варианта не подходят."
+    },
+    {
+      title: "Задача 2. Кто на каком этаже",
+      task: "Три друга — Коля, Миша и Саша — живут на 1, 2 и 3 этажах. Коля живёт не на 2 этаже. Саша живёт не на 2 и не на 3 этаже. Кто где живёт?",
+      template: [
+        "1. Строим таблицу: Коля, Миша, Саша × 1 этаж, 2 этаж, 3 этаж.",
+        "2. «Саша живёт не на 2 и не на 3 этаже» — Саше остаётся только 1 этаж. Ставим Саше + на 1 этаж, минусы на 2 и 3.",
+        "3. Первый этаж уже занят Сашей — ставим минусы Коле и Мише в 1 этаже.",
+        "4. «Коля живёт не на 2 этаже» — ставим Коле минус на 2 этаже. У Коли остался только 3 этаж. Ставим +.",
+        "5. Третий этаж занят Колей — Мише ставим минус на 3 этаже. Мише остаётся 2 этаж."
+      ],
+      answer: "Саша — 1 этаж, Миша — 2 этаж, Коля — 3 этаж.",
+      hint: "После каждого плюса закрывай минусами всю строку и весь столбец."
+    },
+    {
+      title: "Задача 3. Кружки",
+      task: "Даша, Ира и Лена ходят в разные кружки: музыка, танцы и шахматы. Ира не ходит в шахматы. Даша ходит не в музыку и не в шахматы. Кто в какой кружок ходит?",
+      template: [
+        "1. Таблица: Даша, Ира, Лена × музыка, танцы, шахматы.",
+        "2. «Даша ходит не в музыку и не в шахматы» — Даше остаются танцы. Ставим +.",
+        "3. Танцы заняты Дашей — Ире и Лене ставим минус в танцах.",
+        "4. «Ира не ходит в шахматы» — ставим минус. У Иры осталась музыка. Ставим +.",
+        "5. Музыка занята Ирой — Лене минус в музыке. Лене остаются шахматы."
+      ],
+      answer: "Даша — танцы, Ира — музыка, Лена — шахматы.",
+      hint: "Ищи строку, где уже есть два минуса."
+    },
+    {
+      title: "Задача 4. Цвета рюкзаков",
+      task: "У Пети, Ромы и Толи рюкзаки разного цвета: зелёный, синий и чёрный. Петин рюкзак не зелёный. Ромин рюкзак не зелёный и не синий. Какого цвета рюкзак у каждого?",
+      template: [
+        "1. Таблица: Петя, Рома, Толя × зелёный, синий, чёрный.",
+        "2. «Ромин рюкзак не зелёный и не синий» — Роме остаётся чёрный. Ставим +.",
+        "3. Чёрный занят Ромой — Пете и Толе минус в чёрном.",
+        "4. «Петин рюкзак не зелёный» — Пете минус в зелёном. У Пети остался синий. Ставим +.",
+        "5. Синий занят Петей — Толе минус в синем. Толе остаётся зелёный."
+      ],
+      answer: "Петя — синий, Рома — чёрный, Толя — зелёный.",
+      hint: "Порядок всегда один: факт → плюс/минус → закрыть строку и столбец."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Решение задач табличным способом';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
