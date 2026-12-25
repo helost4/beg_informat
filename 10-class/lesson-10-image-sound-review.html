@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Повторение. Кодирование изображения и звука — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .set-box{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;line-height:1.65;}
+  .set-box h4{margin:0 0 8px;color:#1e293b;}
+  .formula-box{font-family:Consolas,monospace;background:#f1f5f9;padding:10px 14px;border-radius:8px;color:#0f172a;margin:10px 0;display:inline-block;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .example-box{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🔁</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер расчётов</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;"><span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div></div>
+      <div><span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul></div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px"><button class="btn" id="hwFinish">Проверить домашнее задание</button></div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК К.Ю. Полякова · Повторение: изображение, звук, передача и сжатие</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Повторение. Кодирование изображения и звука",
+  subtitle: "10 класс · Данные в компьютере · УМК К.Ю. Полякова",
+  className: "10",
+
+  goal: "Повторить формулы кодирования изображения и звука и научиться решать задачи на передачу данных по каналу и сжатие файлов.",
+
+  tasks: [
+    "Повторить формулы для объёма изображения и звука.",
+    "Уверенно переводить единицы измерения (бит, байт, Кбайт, Мбайт).",
+    "Рассчитывать время передачи файла по каналу с известной пропускной способностью.",
+    "Учитывать сжатие файла при вычислении размера и времени передачи."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',      threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер расчётов', threshold: 30, badge: 'badgeGold' }
+  ],
+
+  theory: [
+    {
+      title: "1. Повторение: кодирование изображения",
+      body: `<p>Растровое изображение состоит из пикселей. Для каждого пикселя хранится код цвета.</p>
+      <div class="set-box">
+        <h4>Формулы</h4>
+        <p><span class="formula-box">N = 2<sup>i</sup></span> — количество цветов N при глубине цвета i бит.</p>
+        <p><span class="formula-box">I = i · W · H</span> — объём изображения (бит), где W×H — размер в пикселях.</p>
+      </div>
+      <div class="example-box"><b>Быстрый пример:</b> 256 цветов → i = 8 бит. Картинка 100×50 → 5000 пикселей. Объём: 8·5000 = 40 000 бит = 5000 байт.</div>`
+    },
+    {
+      title: "2. Повторение: кодирование звука",
+      body: `<p>Звук оцифровывают: измеряют уровень сигнала много раз в секунду и записывают каждое измерение числом.</p>
+      <div class="set-box">
+        <h4>Формулы</h4>
+        <p><span class="formula-box">I = i · f · t · k</span></p>
+        <p><b>i</b> — разрядность (бит), <b>f</b> — частота дискретизации (Гц), <b>t</b> — время (с), <b>k</b> — каналы (1 моно, 2 стерео).</p>
+      </div>
+      <div class="example-box"><b>Быстрый пример:</b> 16 бит, 8000 Гц, 10 с, моно → I = 16·8000·10·1 = 1 280 000 бит = 160 000 байт.</div>`
+    },
+    {
+      title: "3. Единицы измерения: не перепутай",
+      body: `<p>В задачах на передачу данных очень важно различать <b>биты</b> и <b>байты</b>.</p>
+      <table class="mini-table">
+        <tr><th>Единица</th><th>Соотношение</th></tr>
+        <tr><td>1 байт</td><td>8 бит</td></tr>
+        <tr><td>1 Кбайт</td><td>1024 байта = 8192 бита</td></tr>
+        <tr><td>1 Мбайт</td><td>1024 Кбайта</td></tr>
+        <tr><td>1 Кбит/с</td><td>1000 бит/с (в задачах на скорость обычно так)</td></tr>
+        <tr><td>1 Мбит/с</td><td>1 000 000 бит/с</td></tr>
+      </table>
+      <div class="warn-box"><b>Частая ловушка:</b> размер файла дан в Кбайтах, а скорость канала — в Кбит/с. Нельзя делить одно на другое напрямую. Сначала приведи к одним единицам (лучше к битам или к байтам).</div>
+      <div class="note-box">В задачах ЕГЭ по информатике для скоростей обычно: 1 Кбит/с = 1000 бит/с, 1 Мбит/с = 1000 000 бит/с (десятичные приставки). Для размеров файлов: 1 Кбайт = 1024 байта. Всегда смотри на условие.</div>`
+    },
+    {
+      title: "4. Передача данных по каналу",
+      body: `<p><b>Пропускная способность канала</b> (скорость передачи) — это сколько бит передаётся за 1 секунду.</p>
+      <div class="set-box">
+        <h4>Формула</h4>
+        <p class="formula-box">I = V · t</p>
+        <p><b>I</b> — объём данных (бит), <b>V</b> — скорость канала (бит/с), <b>t</b> — время (с).</p>
+        <p>Отсюда: <span class="formula-box">t = I / V</span> и <span class="formula-box">V = I / t</span></p>
+      </div>
+      <div class="example-box">
+        <b>Пример:</b> файл размером 500 Кбайт передают по каналу 2 Мбит/с. Сколько секунд это займёт?<br>
+        I = 500 Кбайт = 500 · 1024 · 8 = 4 096 000 бит.<br>
+        V = 2 Мбит/с = 2 000 000 бит/с.<br>
+        t = 4 096 000 / 2 000 000 = 2,048 секунды.
+      </div>
+      <div class="ok-box"><b>Совет:</b> переводи всё в биты — тогда формула работает без сюрпризов.</div>`
+    },
+    {
+      title: "5. Сжатие файлов",
+      body: `<p><b>Сжатие</b> — это уменьшение размера файла. После сжатия файл занимает меньше места и передаётся быстрее.</p>
+      <div class="set-box">
+        <h4>Как считать сжатие</h4>
+        <p>Если файл сжали и он стал меньше на <b>p%</b>, то новый размер:</p>
+        <p class="formula-box">I<sub>после</sub> = I<sub>до</sub> · (100 − p) / 100</p>
+        <p>Если известно, что размер стал в <b>k</b> раз меньше:</p>
+        <p class="formula-box">I<sub>после</sub> = I<sub>до</sub> / k</p>
+      </div>
+      <div class="example-box">
+        <b>Пример:</b> файл 10 Мбайт сжали, размер уменьшился на 40%.<br>
+        Новый размер: 10 · (100 − 40) / 100 = 10 · 0,6 = 6 Мбайт.
+      </div>
+      <div class="warn-box"><b>Важно:</b> «уменьшился на 40%» означает, что осталось 60% от исходного размера, а не 40%.</div>
+      <details class="answer">
+        <summary>Проверка: файл 2000 Кбайт, сжатие на 25%. Какой размер после сжатия?</summary>
+        <p>Осталось 75%: 2000 · 0,75 = 1500 Кбайт.</p>
+      </details>`
+    },
+    {
+      title: "6. Комбинированные задачи: сжатие + передача",
+      body: `<p>В таких задачах обычно есть два шага: <b>сжать</b> файл и <b>передать</b> его по каналу. Иногда ещё нужно учесть время на сжатие/распаковку.</p>
+      <ol>
+        <li>Найди исходный размер файла (по формуле изображения или звука), если он не дан.</li>
+        <li>Посчитай размер после сжатия.</li>
+        <li>Переведи размер в биты (или приведи скорость к байтам/сек).</li>
+        <li>Найди время передачи: <code>t = I / V</code>.</li>
+        <li>Если в задаче есть время на сжатие/распаковку — добавь его.</li>
+      </ol>
+      <div class="example-box">
+        <b>Пример:</b> файл 4 Мбайт сжали на 50%, затем передали по каналу 1 Мбит/с. Время передачи?<br>
+        После сжатия: 4 · 0,5 = 2 Мбайт.<br>
+        Переводим в биты: 2 Мбайт = 2 · 1024 · 1024 · 8 = 16 777 216 бит.<br>
+        V = 1 Мбит/с = 1 000 000 бит/с.<br>
+        t = 16 777 216 / 1 000 000 ≈ 16,78 с.
+      </div>
+      <div class="note-box">На экзамене внимательно читай, какие приставки используются для скорости (1000) и для размера (1024). Если условие не уточняет — обычно действуют эти правила.</div>`
+    }
+  ],
+
+  mindmap: {
+    center: "Изображение, звук,\nпередача, сжатие",
+    branches: [
+      { text: "Изображение", color: "#3b82f6", children: ["N = 2^i", "I = i·W·H", "пиксели и глубина цвета"] },
+      { text: "Звук", color: "#8b5cf6", children: ["I = i·f·t·k", "f — Гц", "моно/стерео"] },
+      { text: "Единицы", color: "#22c55e", children: ["1 байт = 8 бит", "1 Кбайт = 1024 байта", "Кбит/с ≠ Кбайт"] },
+      { text: "Передача", color: "#f59e0b", children: ["I = V·t", "t = I/V", "Скорость в бит/с"] },
+      { text: "Сжатие", color: "#ef4444", children: ["Уменьшает размер", "Осталось (100−p)%", "Быстрее передача"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какая формула даёт объём растрового изображения без сжатия?",
+        options:["I = i · f · t","I = i · W · H","I = V · t","N = W · H"],
+        answer:1, exp:"Для изображения: глубина цвета × ширина × высота." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Сколько бит в 1 байте?",
+        options:["4","8","10","1024"],
+        answer:1, exp:"1 байт = 8 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Файл размером 4000 бит передают по каналу со скоростью 1000 бит/с. Сколько секунд займёт передача?",
+        options:["2","4","8","40"],
+        answer:1, exp:"t = I / V = 4000 / 1000 = 4 секунды." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Файл размером 500 Кбайт сжали, размер уменьшился на 20%. Каков размер после сжатия?",
+        options:["100 Кбайт","400 Кбайт","480 Кбайт","520 Кбайт"],
+        answer:1, exp:"Остаётся 80%: 500 · 0,8 = 400 Кбайт." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Аудиозапись: 16 бит, 8000 Гц, 10 секунд, моно. Каков объём в байтах?",
+        options:["80 000 байт","160 000 байт","320 000 байт","1 280 000 байт"],
+        answer:1, exp:"I = 16·8000·10·1 = 1 280 000 бит = 160 000 байт." },
+      { level:"hard", weight:3, type:"text",
+        q:"Растровое изображение 800×600 пикселей, 256 цветов, без сжатия передают по каналу 96 000 бит/с. Сколько секунд займёт передача?",
+        answer:"40", exp:"256 цветов → i=8 бит. I = 800·600·8 = 3 840 000 бит. t = 3 840 000 / 96 000 = 40 секунд." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какая формула используется для объёма звукового файла?",
+        options:["I = i · W · H","I = i · f · t · k","I = V / t","I = 2 · f"],
+        answer:1, exp:"Для звука учитываются разрядность, частота, время и число каналов." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что означает пропускная способность канала 1 Мбит/с?",
+        options:["1 мегабайт в минуту","1 000 000 бит передаётся за 1 секунду","1 файл в секунду","1024 байта за час"],
+        answer:1, exp:"Скорость канала показывает, сколько бит проходит за секунду." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Файл размером 2 Мбайта передают по каналу 1 048 576 бит/с. Сколько секунд займёт передача?",
+        options:["2","8","16","32"],
+        answer:2, exp:"2 Мбайта = 2·1024·1024·8 = 16 777 216 бит. t = 16 777 216 / 1 048 576 = 16 секунд." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Файл 800 Кбайт сжали на 25%. Какой размер после сжатия?",
+        options:["200 Кбайт","400 Кбайт","600 Кбайт","775 Кбайт"],
+        answer:2, exp:"Осталось 75%: 800 · 0,75 = 600 Кбайт." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Изображение 256×256 пикселей, 16 цветов. Каков объём в Кбайтах?",
+        options:["16 Кбайт","32 Кбайт","64 Кбайт","128 Кбайт"],
+        answer:1, exp:"16 цветов → i=4 бита. Пикселей 65536. I = 65536·4 = 262144 бита = 32768 байт = 32 Кбайт." },
+      { level:"hard", weight:3, type:"text",
+        q:"Файл размером 2 Мбайта сжали (размер уменьшился на 50%), затем передали по каналу со скоростью 1 048 576 бит/с. Сколько секунд заняла передача сжатого файла?",
+        answer:"8", exp:"После сжатия: 2·0,5 = 1 Мбайт = 1 048 576 байт = 8 388 608 бит. t = 8 388 608 / 1 048 576 = 8 секунд." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Почему перед сжатием или передачей удобно перевести размер файла в биты?",
+        options:["Чтобы число было меньше","Потому что скорость канала обычно задаётся в бит/с","Потому что байты нельзя использовать","Это не нужно"],
+        answer:1, exp:"Скорость канала дана в бит/с, поэтому объём тоже лучше привести к битам." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Файл сжали на 50%. Это значит, что новый размер...",
+        options:["в 2 раза больше","равен половине исходного","равен нулю","не изменился"],
+        answer:1, exp:"Уменьшение на 50% означает, что осталось 50%, то есть половина." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какой размер в битах у файла 1000 байт?",
+        options:["125 бит","1000 бит","8000 бит","1024 бит"],
+        answer:2, exp:"1000 байт · 8 = 8000 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Звук: 8 бит, 16 000 Гц, 5 секунд, стерео. Объём в байтах?",
+        options:["80 000 байт","160 000 байт","320 000 байт","640 000 байт"],
+        answer:1, exp:"I = 8·16000·5·2 = 1 280 000 бит = 160 000 байт." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Файл 2 000 000 бит передают 5 секунд. Какова скорость канала?",
+        options:["200 000 бит/с","400 000 бит/с","1 000 000 бит/с","10 000 000 бит/с"],
+        answer:1, exp:"V = I / t = 2 000 000 / 5 = 400 000 бит/с." },
+      { level:"hard", weight:3, type:"text",
+        q:"Изображение 256×256 пикселей, 16 цветов, сжали на 50%. Сжатый файл передают по каналу со скоростью 32 768 бит/с. Сколько секунд займёт передача?",
+        answer:"4", exp:"16 цветов → i=4 бита. I = 256·256·4 = 262 144 бита. После сжатия 50%: 131 072 бита. t = 131 072 / 32 768 = 4 секунды." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Формула времени передачи файла по каналу:",
+      options:["t = V / I","t = I / V","t = I · V","t = I + V"],
+      answer:1, exp:"Время = объём / скорость." },
+    { type:"choice", q:"Файл 1000 Кбайт уменьшили на 30%. Каков новый размер?",
+      options:["300 Кбайт","700 Кбайт","970 Кбайт","1300 Кбайт"],
+      answer:1, exp:"Осталось 70%: 1000 · 0,7 = 700 Кбайт." },
+    { type:"choice", q:"Изображение 100×100, 256 цветов. Объём в байтах?",
+      options:["1000","10 000","20 000","100 000"],
+      answer:1, exp:"256 цветов → 8 бит = 1 байт. Пикселей 10 000. Объём 10 000 байт." },
+    { type:"choice", q:"Звук: 16 бит, 8000 Гц, 1 секунда, моно. Объём в байтах?",
+      options:["8000","16 000","32 000","128 000"],
+      answer:1, exp:"I = 16·8000·1·1 = 128 000 бит = 16 000 байт." },
+    { type:"choice", q:"Файл 8 000 000 бит передают по каналу 2 000 000 бит/с. Сколько секунд нужно?",
+      options:["2","4","8","16"],
+      answer:1, exp:"t = 8 000 000 / 2 000 000 = 4 секунды." },
+    { type:"text", q:"Файл 600 Кбайт сжали на 50%. Сколько Кбайт стал занимать файл? (введите число)",
+      answer:"300", exp:"Осталось 50%: 600 · 0,5 = 300 Кбайт." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Объём изображения",
+      task: "Растровое изображение размером 800×600 пикселей использует 256 цветов. Найдите объём файла в Кбайтах (без сжатия).",
+      template: [
+        "1. 256 цветов = 2^8, значит глубина цвета i = 8 бит = 1 байт.",
+        "2. Количество пикселей: 800 · 600 = 480 000.",
+        "3. Объём: 480 000 · 1 байт = 480 000 байт.",
+        "4. В Кбайтах: 480 000 / 1024 = 468,75 Кбайт."
+      ],
+      answer: "480 000 байт = 468,75 Кбайт.",
+      hint: "Сначала найди глубину цвета, потом умножь на число пикселей."
+    },
+    {
+      title: "Задача 2. Объём звука",
+      task: "Звук записан в моно с частотой 16 000 Гц и разрядностью 16 бит. Длительность записи — 1 минута. Найдите объём файла в Кбайтах (без сжатия).",
+      template: [
+        "1. Переводим время: 1 минута = 60 секунд.",
+        "2. Формула: I = i · f · t · k = 16 · 16 000 · 60 · 1 = 15 360 000 бит.",
+        "3. В байтах: 15 360 000 / 8 = 1 920 000 байт.",
+        "4. В Кбайтах: 1 920 000 / 1024 = 1875 Кбайт."
+      ],
+      answer: "1 920 000 байт = 1875 Кбайт.",
+      hint: "Время обязательно переведи в секунды."
+    },
+    {
+      title: "Задача 3. Время передачи файла",
+      task: "Файл размером 480 000 байт передают по каналу со скоростью 96 000 бит/с. Сколько секунд займёт передача?",
+      template: [
+        "1. Переводим размер в биты: 480 000 · 8 = 3 840 000 бит.",
+        "2. Формула: t = I / V.",
+        "3. t = 3 840 000 / 96 000 = 40 секунд."
+      ],
+      answer: "40 секунд.",
+      hint: "Размер в байтах, скорость в бит/с — сначала приведи к одним единицам."
+    },
+    {
+      title: "Задача 4. Сжатие и передача",
+      task: "Файл размером 2 Мбайта сжали, уменьшив размер на 50%. Сжатый файл передали по каналу 1 048 576 бит/с. Сколько секунд заняла передача? (Время на сжатие и распаковку не учитывать.)",
+      template: [
+        "1. Размер после сжатия: 2 Мбайта · 50% = 1 Мбайт.",
+        "2. Переводим в биты: 1 Мбайт = 1024 · 1024 · 8 = 8 388 608 бит.",
+        "3. Передача: t = 8 388 608 / 1 048 576 = 8 секунд."
+      ],
+      answer: "8 секунд.",
+      hint: "Сначала уменьши размер файла, потом считай время передачи."
+    },
+    {
+      title: "Задача 5. Комбинированная задача",
+      task: "Растровое изображение 256×256 пикселей, 16 цветов, сжали на 50%. Сжатый файл передали по каналу со скоростью 32 768 бит/с. Сколько секунд заняла передача?",
+      template: [
+        "1. 16 цветов → i = 4 бита.",
+        "2. Пикселей: 256 · 256 = 65 536.",
+        "3. Объём без сжатия: 65 536 · 4 = 262 144 бита.",
+        "4. После сжатия на 50%: 262 144 / 2 = 131 072 бита.",
+        "5. Время передачи: t = 131 072 / 32 768 = 4 секунды."
+      ],
+      answer: "4 секунды.",
+      hint: "Это задача в 3 шага: размер изображения → сжатие → передача."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Повторение: изображение, звук, передача и сжатие';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
