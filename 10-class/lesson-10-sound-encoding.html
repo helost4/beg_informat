@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кодирование звука — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .set-box{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;line-height:1.65;}
+  .set-box h4{margin:0 0 8px;color:#1e293b;}
+  .formula-box{font-family:Consolas,monospace;background:#f1f5f9;padding:10px 14px;border-radius:8px;color:#0f172a;margin:10px 0;display:inline-block;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .example-box{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+  .wave{display:block;width:100%;max-width:620px;height:auto;margin:10px auto;background:#0f172a;border-radius:12px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🎧</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер звука</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;"><span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div></div>
+      <div><span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul></div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px"><button class="btn" id="hwFinish">Проверить домашнее задание</button></div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК К.Ю. Полякова · Кодирование звука</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Кодирование звука",
+  subtitle: "10 класс · Данные в компьютере · УМК К.Ю. Полякова",
+  className: "10",
+
+  goal: "Понять, как звук превращается в цифровой вид, и научиться рассчитывать объём звукового файла по частоте дискретизации, разрядности и времени.",
+
+  tasks: [
+    "Понять разницу между аналоговым и цифровым звуком.",
+    "Разобраться, что такое дискретизация и частота дискретизации.",
+    "Понимать, что такое разрядность (глубина кодирования) и число каналов.",
+    "Научиться вычислять объём звукового файла по формуле I = i · f · t · k."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',      threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер звука',    threshold: 30, badge: 'badgeGold' }
+  ],
+
+  theory: [
+    {
+      title: "1. Аналоговый и цифровой звук",
+      body: `<p>Звук в природе — это <b>непрерывная</b> волна (колебание воздуха). Такой звук называют <b>аналоговым</b>.</p>
+      <p>Компьютер же умеет хранить только числа (нули и единицы). Поэтому звук нужно превратить в набор чисел — получить <b>цифровой звук</b>.</p>
+      <div class="note-box"><b>Аналогия:</b> аналоговый звук — это плавная линия на графике. Цифровой звук — это набор отдельных точек-измерений этой линии, записанных числами.</div>
+      <svg class="wave" viewBox="0 0 620 170" role="img" aria-label="Схема: плавная волна и точки измерений">
+        <line x1="40" y1="130" x2="590" y2="130" stroke="#64748b" stroke-width="1"/>
+        <line x1="40" y1="20" x2="40" y2="140" stroke="#64748b" stroke-width="1"/>
+        <path d="M40 85 C 80 20, 120 20, 160 85 C 200 150, 240 150, 280 85 C 320 20, 360 20, 400 85 C 440 150, 480 150, 520 85 C 545 55, 565 45, 590 50" fill="none" stroke="#60a5fa" stroke-width="3"/>
+        <g fill="#f472b6">
+          <circle cx="40" cy="85" r="4"/><circle cx="80" cy="42" r="4"/><circle cx="120" cy="42" r="4"/><circle cx="160" cy="85" r="4"/>
+          <circle cx="200" cy="128" r="4"/><circle cx="240" cy="128" r="4"/><circle cx="280" cy="85" r="4"/><circle cx="320" cy="42" r="4"/>
+          <circle cx="360" cy="42" r="4"/><circle cx="400" cy="85" r="4"/><circle cx="440" cy="128" r="4"/><circle cx="480" cy="128" r="4"/>
+          <circle cx="520" cy="85" r="4"/><circle cx="560" cy="52" r="4"/>
+        </g>
+        <g stroke="#475569" stroke-width="1" stroke-dasharray="4 3">
+          <line x1="80" y1="42" x2="80" y2="130"/><line x1="120" y1="42" x2="120" y2="130"/><line x1="160" y1="85" x2="160" y2="130"/>
+          <line x1="200" y1="128" x2="200" y2="130"/><line x1="240" y1="128" x2="240" y2="130"/><line x1="280" y1="85" x2="280" y2="130"/>
+          <line x1="320" y1="42" x2="320" y2="130"/><line x1="360" y1="42" x2="360" y2="130"/><line x1="400" y1="85" x2="400" y2="130"/>
+          <line x1="440" y1="128" x2="440" y2="130"/><line x1="480" y1="128" x2="480" y2="130"/><line x1="520" y1="85" x2="520" y2="130"/>
+        </g>
+        <text x="430" y="30" fill="#93c5fd" font-size="13" font-family="Segoe UI,sans-serif">плавная волна (аналог)</text>
+        <text x="430" y="155" fill="#f9a8d4" font-size="13" font-family="Segoe UI,sans-serif">точки измерений (цифра)</text>
+      </svg>`
+    },
+    {
+      title: "2. Дискретизация",
+      body: `<p><b>Дискретизация</b> — это процесс измерения громкости (амплитуды) звука через равные промежутки времени.</p>
+      <p>Проще говоря: мы очень часто «фотографируем» уровень звука и записываем каждое значение числом.</p>
+      <div class="set-box">
+        <h4>Частота дискретизации (f)</h4>
+        <p>Это количество измерений в секунду.</p>
+        <p>Измеряется в герцах (Гц): <span class="formula-box">1 Гц = 1 измерение в секунду</span></p>
+        <p>Часто используют килогерцы: <span class="formula-box">1 кГц = 1000 Гц</span></p>
+      </div>
+      <table class="mini-table">
+        <tr><th>Частота</th><th>Где встречается</th></tr>
+        <tr><td>8 000 Гц (8 кГц)</td><td>телефонная речь (низкое качество)</td></tr>
+        <tr><td>22 050 Гц</td><td>радио/простое звучание</td></tr>
+        <tr><td>44 100 Гц (44,1 кГц)</td><td>Audio CD, обычная музыка</td></tr>
+        <tr><td>48 000 Гц</td><td>видео, студийная запись</td></tr>
+      </table>
+      <div class="ok-box"><b>Правило:</b> чем выше частота дискретизации, тем точнее записан звук — но тем больше размер файла.</div>`
+    },
+    {
+      title: "3. Разрядность (глубина кодирования)",
+      body: `<p>Каждое измерение нужно записать числом. <b>Разрядность (i)</b> — это количество бит, которое отводится на одно измерение.</p>
+      <div class="set-box">
+        <h4>Связь с количеством уровней</h4>
+        <p class="formula-box">N = 2<sup>i</sup></p>
+        <p><b>N</b> — сколько разных уровней громкости можно закодировать.</p>
+      </div>
+      <p>Аналогия: если измерять громкость «грубо» (мало уровней), мелкие изменения потеряются. Если уровней много — запись точнее.</p>
+      <table class="mini-table">
+        <tr><th>Разрядность i</th><th>Уровней N</th><th>Комментарий</th></tr>
+        <tr><td>8 бит</td><td>256</td><td>грубая запись</td></tr>
+        <tr><td>16 бит</td><td>65 536</td><td>качество Audio CD</td></tr>
+        <tr><td>24 бита</td><td>16 777 216</td><td>профессиональная запись</td></tr>
+      </table>
+      <div class="warn-box">Не путай с изображениями: идея та же (биты → количество вариантов), но здесь кодируется не цвет пикселя, а уровень звукового сигнала.</div>`
+    },
+    {
+      title: "4. Каналы: моно и стерео",
+      body: `<p>Звук можно записывать с одной «точки» или с нескольких.</p>
+      <div class="two-col">
+        <div class="set-box">
+          <h4>Моно (1 канал)</h4>
+          <p>Одна звуковая дорожка. Один набор измерений.</p>
+          <p class="formula-box">k = 1</p>
+        </div>
+        <div class="set-box">
+          <h4>Стерео (2 канала)</h4>
+          <p>Две дорожки (левый и правый). Измерений в 2 раза больше.</p>
+          <p class="formula-box">k = 2</p>
+        </div>
+      </div>
+      <p>Бывают и многоканальные записи (например, 5.1 — 6 каналов), но в задачах чаще всего встречаются моно и стерео.</p>
+      <div class="note-box">Стерео при тех же настройках занимает ровно в 2 раза больше места, чем моно.</div>`
+    },
+    {
+      title: "5. Формула объёма звукового файла",
+      body: `<p>Объём звука без сжатия считают по формуле:</p>
+      <div class="set-box">
+        <h4>Главная формула</h4>
+        <p class="formula-box">I = i · f · t · k</p>
+        <p><b>I</b> — объём файла (в битах);<br>
+        <b>i</b> — разрядность (бит на одно измерение);<br>
+        <b>f</b> — частота дискретизации (Гц, измерений в секунду);<br>
+        <b>t</b> — время записи (секунды);<br>
+        <b>k</b> — количество каналов (1 — моно, 2 — стерео).</p>
+      </div>
+      <div class="example-box">
+        <b>Пример:</b> звук, 16 бит, 44 100 Гц, 1 минута, стерео.<br>
+        t = 60 секунд, k = 2.<br>
+        I = 16 · 44 100 · 60 · 2 = 84 672 000 бит.<br>
+        В байтах: 84 672 000 / 8 = 10 584 000 байт.<br>
+        В Мбайтах: 10 584 000 / 1024 / 1024 ≈ 10,09 Мбайт.
+      </div>
+      <div class="ok-box"><b>Совет:</b> всегда переводи время в секунды, а частоту — в герцы (если дана в кГц, умножь на 1000).</div>`
+    },
+    {
+      title: "6. Качество и размер файла",
+      body: `<p>На размер и качество влияют три параметра:</p>
+      <table class="mini-table">
+        <tr><th>Параметр</th><th>Если увеличить</th><th>Эффект</th></tr>
+        <tr><td>Частота дискретизации f</td><td>больше измерений в секунду</td><td>качество выше, файл больше</td></tr>
+        <tr><td>Разрядность i</td><td>точнее каждое измерение</td><td>качество выше, файл больше</td></tr>
+        <tr><td>Число каналов k</td><td>больше дорожек</td><td>звук объёмнее, файл больше</td></tr>
+      </table>
+      <div class="note-box">Чтобы уменьшить размер файла, используют <b>сжатие</b> (например, MP3). В задачах на формулу обычно считают объём <b>без сжатия</b>.</div>
+      <details class="answer">
+        <summary>Быстрая проверка: 8 бит, 8000 Гц, 10 секунд, моно. Сколько байт?</summary>
+        <p>I = 8 · 8000 · 10 · 1 = 640 000 бит = 80 000 байт.</p>
+      </details>`
+    }
+  ],
+
+  mindmap: {
+    center: "Кодирование звука",
+    branches: [
+      { text: "Звук", color: "#3b82f6", children: ["Аналоговый (непрерывный)", "Цифровой (числа)", "Дискретизация"] },
+      { text: "Частота f", color: "#8b5cf6", children: ["Измерений в секунду", "Гц / кГц", "44 100 Гц — Audio CD"] },
+      { text: "Разрядность i", color: "#22c55e", children: ["Бит на измерение", "N = 2^i уровней", "8 / 16 / 24 бита"] },
+      { text: "Каналы k", color: "#f59e0b", children: ["Моно k=1", "Стерео k=2", "Больше каналов — больше объём"] },
+      { text: "Объём", color: "#ef4444", children: ["I = i·f·t·k", "Время в секундах", "Биты → байты → КБ → МБ"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что такое дискретизация звука?",
+        options:["Усиление громкости","Измерение уровня звука через равные промежутки времени","Удаление шума","Сжатие файла в архив"],
+        answer:1, exp:"При дискретизации мы берём значения сигнала через равные интервалы времени." },
+      { level:"easy", weight:1, type:"choice",
+        q:"В чём измеряется частота дискретизации?",
+        options:["В битах","В герцах (Гц)","В байтах","В секундах"],
+        answer:1, exp:"Частота дискретизации — это количество измерений в секунду, единица — герц (Гц)." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Разрядность кодирования 16 бит. Сколько уровней громкости можно закодировать?",
+        options:["16","256","1024","65 536"],
+        answer:3, exp:"N = 2^i = 2^16 = 65 536 уровней." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Как изменится размер аудиофайла (без сжатия), если перейти от моно к стерео при тех же остальных настройках?",
+        options:["Уменьшится в 2 раза","Не изменится","Увеличится в 2 раза","Увеличится в 4 раза"],
+        answer:2, exp:"Стерео — это 2 канала вместо 1, поэтому данных в 2 раза больше." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Звук записан с частотой 8 кГц. Сколько измерений делается за 1 секунду?",
+        options:["8","800","8000","80 000"],
+        answer:2, exp:"8 кГц = 8000 Гц = 8000 измерений в секунду." },
+      { level:"hard", weight:3, type:"text",
+        q:"Аудиозапись длительностью 16 секунд сделана с частотой дискретизации 32 000 Гц, разрядностью 16 бит, моно. Каков объём файла в Кбайтах (без сжатия)?",
+        answer:"1000", exp:"I = 16 · 32 000 · 16 · 1 = 8 192 000 бит = 1 024 000 байт = 1000 Кбайт." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какая формула используется для расчёта объёма звукового файла (без сжатия)?",
+        options:["I = i · f · t · k","I = f + t + k","I = i · W · H","I = 2^i"],
+        answer:0, exp:"Объём звука = разрядность × частота × время × число каналов." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что означает стереозапись?",
+        options:["Запись без звука","Запись с одним каналом","Запись с двумя каналами (левый и правый)","Запись только голоса"],
+        answer:2, exp:"Стерео — это два канала, моно — один." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какую разрядность нужно выбрать, чтобы кодировать 256 уровней громкости?",
+        options:["4 бита","8 бит","16 бит","256 бит"],
+        answer:1, exp:"256 = 2^8, значит разрядность i = 8 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Запись длится 10 секунд, частота 8000 Гц, разрядность 8 бит, моно. Каков объём в байтах?",
+        options:["800 байт","8000 байт","80 000 байт","640 000 байт"],
+        answer:2, exp:"I = 8 · 8000 · 10 · 1 = 640 000 бит = 80 000 байт." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Почему звук высокого качества занимает больше места?",
+        options:["Потому что в нём больше пауз","Потому что чаще измеряют сигнал и/или точнее записывают каждое измерение","Потому что он всегда стерео","Потому что файл нельзя сжать"],
+        answer:1, exp:"Большая частота и большая разрядность дают больше данных." },
+      { level:"hard", weight:3, type:"text",
+        q:"Аудиозапись длительностью 64 секунды сделана с частотой дискретизации 16 000 Гц, разрядностью 16 бит, стерео. Каков объём файла в Кбайтах (без сжатия)?",
+        answer:"4000", exp:"I = 16 · 16 000 · 64 · 2 = 32 768 000 бит = 4 096 000 байт = 4000 Кбайт." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какой звук называется аналоговым?",
+        options:["Звук, записанный числами","Непрерывный звуковой сигнал в природе","Только музыка в MP3","Звук только в компьютере"],
+        answer:1, exp:"Аналоговый звук — непрерывная волна, а цифровой — набор чисел." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что означает значение 44 100 Гц?",
+        options:["44 100 бит в файле","44 100 измерений звука в секунду","44 100 секунд записи","44 100 каналов"],
+        answer:1, exp:"Герц — это количество измерений (отсчётов) в секунду." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Сколько секунд в 2 минутах записи (для подстановки в формулу)?",
+        options:["2","60","120","200"],
+        answer:2, exp:"2 минуты = 2 · 60 = 120 секунд." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Моно-запись: 16 бит, 22 050 Гц, 2 секунды. Каков объём в битах?",
+        options:["44 100 бит","352 800 бит","705 600 бит","1 411 200 бит"],
+        answer:2, exp:"I = 16 · 22 050 · 2 · 1 = 705 600 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какая запись займёт больше места при одинаковом времени?",
+        options:["8 бит, 8000 Гц, моно","16 бит, 8000 Гц, моно","8 бит, 8000 Гц, моно (то же самое)","Нельзя сравнить"],
+        answer:1, exp:"При большей разрядности на каждое измерение тратится больше бит." },
+      { level:"hard", weight:3, type:"text",
+        q:"Аудиозапись длительностью 32 секунды сделана с частотой дискретизации 48 000 Гц, разрядностью 16 бит, моно. Каков объём файла в Кбайтах (без сжатия)?",
+        answer:"3000", exp:"I = 16 · 48 000 · 32 · 1 = 24 576 000 бит = 3 072 000 байт = 3000 Кбайт." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Дискретизация — это...",
+      options:["превращение текста в код","измерение звукового сигнала через равные промежутки времени","рисование волны","удаление тишины"],
+      answer:1, exp:"Звук измеряют через равные интервалы, чтобы записать его числами." },
+    { type:"choice", q:"Формула объёма звука без сжатия:",
+      options:["I = i · f · t · k","I = N · 2^i","I = i · W · H","I = f / t"],
+      answer:0, exp:"Нужно учесть разрядность, частоту, время и число каналов." },
+    { type:"choice", q:"Частота 16 кГц — это...",
+      options:["16 Гц","1600 Гц","16 000 Гц","160 000 Гц"],
+      answer:2, exp:"1 кГц = 1000 Гц, значит 16 кГц = 16 000 Гц." },
+    { type:"choice", q:"Запись 8 бит, 10 000 Гц, 5 секунд, моно. Объём в битах:",
+      options:["400 000 бит","50 000 бит","80 000 бит","10 000 бит"],
+      answer:0, exp:"I = 8 · 10 000 · 5 · 1 = 400 000 бит." },
+    { type:"choice", q:"При одинаковых i, f, t стереозапись занимает...",
+      options:["столько же, сколько моно","в 2 раза больше, чем моно","в 2 раза меньше, чем моно","в 10 раз больше"],
+      answer:1, exp:"Стерео = 2 канала, значит данных вдвое больше." },
+    { type:"text", q:"Аудиозапись: 16 бит, 16 000 Гц, 10 секунд, моно. Сколько байт занимает файл (без сжатия)?",
+      answer:"320000", exp:"I = 16 · 16 000 · 10 · 1 = 2 560 000 бит = 320 000 байт." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Сколько измерений за время записи",
+      task: "Частота дискретизации равна 44 100 Гц. Сколько измерений будет сделано за 5 секунд?",
+      template: [
+        "1. Частота 44 100 Гц означает 44 100 измерений за 1 секунду.",
+        "2. За 5 секунд: 44 100 · 5 = 220 500 измерений."
+      ],
+      answer: "220 500 измерений.",
+      hint: "Умножь частоту (измерений в секунду) на время в секундах."
+    },
+    {
+      title: "Задача 2. Объём моно-записи",
+      task: "Звук записали в режиме моно (1 канал) с разрядностью 16 бит и частотой 8 000 Гц. Длительность записи — 20 секунд. Найдите объём файла в Кбайтах.",
+      template: [
+        "1. Формула: I = i · f · t · k.",
+        "2. Подставляем: I = 16 · 8000 · 20 · 1 = 2 560 000 бит.",
+        "3. Переводим в байты: 2 560 000 / 8 = 320 000 байт.",
+        "4. Переводим в Кбайты: 320 000 / 1024 = 312,5 Кбайт."
+      ],
+      answer: "320 000 байт = 312,5 Кбайт.",
+      hint: "Не забудь перевести биты в байты (разделить на 8)."
+    },
+    {
+      title: "Задача 3. Стерео-запись",
+      task: "Запись длится 1 минуту, частота дискретизации 44 100 Гц, разрядность 16 бит, стерео. Найдите объём в Мбайтах (приближённо).",
+      template: [
+        "1. Переводим время: 1 минута = 60 секунд.",
+        "2. Стерео → k = 2.",
+        "3. I = 16 · 44 100 · 60 · 2 = 84 672 000 бит.",
+        "4. В байтах: 84 672 000 / 8 = 10 584 000 байт.",
+        "5. В Кбайтах: 10 584 000 / 1024 ≈ 10 335,94 Кбайт.",
+        "6. В Мбайтах: 10 335,94 / 1024 ≈ 10,09 Мбайт."
+      ],
+      answer: "≈ 10,09 Мбайт.",
+      hint: "Главное — не забыть время перевести в секунды и учесть 2 канала."
+    },
+    {
+      title: "Задача 4. Найти время записи",
+      task: "Объём свободной памяти — 500 Кбайт. Частота дискретизации 16 000 Гц, разрядность 16 бит, моно. Сколько секунд звука можно записать (без сжатия)?",
+      template: [
+        "1. Переведём объём в биты: 500 Кбайт = 500 · 1024 байт = 512 000 байт = 4 096 000 бит.",
+        "2. Из формулы I = i · f · t · k выразим t: t = I / (i · f · k).",
+        "3. Подставляем: t = 4 096 000 / (16 · 16 000 · 1).",
+        "4. Считаем знаменатель: 16 · 16 000 = 256 000.",
+        "5. t = 4 096 000 / 256 000 = 16 секунд."
+      ],
+      answer: "16 секунд.",
+      hint: "Когда нужно найти время, вырази t из формулы I = i·f·t·k."
+    },
+    {
+      title: "Задача 5. Сравнение размеров",
+      task: "Какая запись займёт больше места и во сколько раз: (А) 16 бит, 44 100 Гц, 10 с, моно или (Б) 8 бит, 22 050 Гц, 10 с, стерео?",
+      template: [
+        "1. Запись А: I = 16 · 44 100 · 10 · 1 = 7 056 000 бит.",
+        "2. Запись Б: I = 8 · 22 050 · 10 · 2 = 3 528 000 бит.",
+        "3. Сравниваем: 7 056 000 / 3 528 000 = 2 раза."
+      ],
+      answer: "Запись А больше в 2 раза.",
+      hint: "Посчитай каждый объём по формуле и сравни."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Кодирование звука · УМК К.Ю. Полякова';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
