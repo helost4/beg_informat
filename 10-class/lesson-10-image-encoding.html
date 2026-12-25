@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кодирование изображений — 10 класс</title>
+<link rel="stylesheet" href="../shared/style.css">
+<style>
+  .set-box{background:#fff;border:2px solid #e2e8f0;border-radius:14px;padding:16px;margin:14px 0;line-height:1.65;}
+  .set-box h4{margin:0 0 8px;color:#1e293b;}
+  .formula-box{font-family:Consolas,monospace;background:#f1f5f9;padding:10px 14px;border-radius:8px;color:#0f172a;margin:10px 0;display:inline-block;}
+  .mini-table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.9rem;}
+  .mini-table th,.mini-table td{border:1px solid #cbd5e1;padding:8px 10px;text-align:center;vertical-align:middle;}
+  .mini-table th{background:#f1f5f9;color:#1e293b;}
+  .mini-table tr:nth-child(even){background:#f8fafc;}
+  .note-box{background:#eff6ff;border-left:4px solid #3b82f6;border-radius:10px;padding:14px 16px;margin:14px 0;color:#1e3a8a;line-height:1.6;}
+  .warn-box{background:#fef2f2;border-left:4px solid #ef4444;border-radius:10px;padding:14px 16px;margin:14px 0;color:#7f1d1d;line-height:1.6;}
+  .ok-box{background:#f0fdf4;border-left:4px solid #22c55e;border-radius:10px;padding:14px 16px;margin:14px 0;color:#14532d;line-height:1.6;}
+  .example-box{background:#faf5ff;border-left:4px solid #a855f7;border-radius:10px;padding:14px 16px;margin:14px 0;color:#581c87;line-height:1.6;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;}
+  @media (max-width:800px){.two-col{grid-template-columns:1fr;}}
+  details.answer{margin-top:10px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:10px 14px;}
+  details.answer summary{cursor:pointer;font-weight:700;color:#166534;}
+  .pixel-demo{display:grid;grid-template-columns:repeat(8,28px);gap:2px;margin:12px 0;width:max-content;}
+  .px{width:28px;height:28px;border-radius:4px;border:1px solid #cbd5e1;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hero-emoji">🖼️</div>
+    <h1 id="title"></h1>
+    <div class="sub" id="subtitle"></div>
+    <div class="variant-badge" id="variantBadge"></div>
+  </header>
+
+  <div class="xp-panel" id="xpPanel">
+    <div class="xp-header">
+      <span class="xp-level-name" id="xpLevelName">🥉 Новичок</span>
+      <span class="xp-points" id="xpPoints">0 / 100 XP</span>
+    </div>
+    <div class="xp-bar-bg"><div class="xp-bar-fill" id="xpBarFill"></div></div>
+    <div class="xp-badges">
+      <div class="badge-slot" id="badgeBronze"><span class="badge-icon">🥉</span> Новичок</div>
+      <div class="badge-slot" id="badgeSilver"><span class="badge-icon">🥈</span> Уверенный</div>
+      <div class="badge-slot" id="badgeGold"><span class="badge-icon">🥇</span> Мастер кодирования</div>
+    </div>
+  </div>
+
+  <div class="section-tabs">
+    <button class="tab active" data-tab="theory">📚 Теория</button>
+    <button class="tab" data-tab="mindmap">🧠 Карта</button>
+    <button class="tab" data-tab="solutions">📐 Разбор задач</button>
+    <button class="tab" data-tab="test">✏️ Тест</button>
+    <button class="tab" data-tab="homework">🏠 Домашнее задание</button>
+  </div>
+
+  <div class="card" id="theorySection">
+    <div id="lessonGoals">
+      <h2><span class="icon">🎯</span> Цель и задачи урока</h2>
+      <div style="margin-bottom:14px;"><span class="goal-tag goal">ЦЕЛЬ</span>
+        <div id="goalText" style="font-size:1rem;line-height:1.5;color:#1e293b;"></div></div>
+      <div><span class="goal-tag tasks">ЗАДАЧИ</span>
+        <ul id="tasksList" style="margin:8px 0 0;padding-left:22px;line-height:1.7;color:#334155;"></ul></div>
+    </div>
+    <h2><span class="icon">💡</span> Ключевые понятия темы</h2>
+    <div id="theoryList"></div>
+  </div>
+
+  <div class="card hidden" id="mindmapSection">
+    <h2><span class="icon">🧠</span> Интеллект-карта урока</h2>
+    <p class="muted">Нажмите на узел, чтобы увидеть пояснение.</p>
+    <div id="mindmapBox"></div>
+  </div>
+
+  <div class="card hidden" id="solutionsSection">
+    <h2><span class="icon">📐</span> Разбор задач по шаблону</h2>
+    <p class="muted" style="margin:-8px 0 16px">Разберите каждую задачу по шагам. Попробуйте решить сами, затем нажмите «Показать решение».</p>
+    <div id="solutionsList"></div>
+  </div>
+
+  <div class="card hidden" id="testSection">
+    <h2><span class="icon">🎯</span> Проверочный тест</h2>
+    <div id="studentInfo" style="background:#eff6ff;border-radius:12px;padding:16px;margin-bottom:18px;border:2px solid #3b82f6;">
+      <div style="font-weight:700;color:#1e293b;">👤 Ученик: <span id="studentNameDisplay">—</span></div>
+      <div class="muted" style="margin-top:6px;font-size:.85rem;">ФИО и класс подставлены из вашего входа и будут отправлены в журнал учителя.</div>
+    </div>
+    <div class="muted">Прогресс выполнения</div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="muted" id="progTxt">0 из 0 заданий</div>
+    <div id="tasks" style="margin-top:18px"></div>
+  </div>
+
+  <div class="card hidden" id="homeworkSection">
+    <h2><span class="icon">🏠</span> Домашнее задание</h2>
+    <p class="muted" style="margin:-8px 0 16px">Решите задания и проверьте себя. Одна попытка проверки.</p>
+    <div id="homeworkTasks"></div>
+    <div class="progress" style="margin-top:18px"><div id="hwBar"></div></div>
+    <div class="muted" id="hwProgTxt">0 из 0 заданий</div>
+    <div style="text-align:center;margin-top:20px"><button class="btn" id="hwFinish">Проверить домашнее задание</button></div>
+    <div class="score-box hidden" id="hwScoreBox" style="margin-top:20px">
+      <div class="muted">Результат домашнего задания</div>
+      <div id="hwFinalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div class="grade" id="hwGrade"></div>
+      <div class="muted" id="hwComment" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card hidden" id="finishCard" style="text-align:center">
+    <button class="btn" id="finish">Завершить урок и получить оценку</button>
+    <div class="score-box hidden" id="scoreBox">
+      <div class="muted">Ваш результат</div>
+      <div id="finalScore" style="font-size:1.4rem;margin:10px 0;font-weight:600"></div>
+      <div style="font-size:3rem;margin:8px 0;" id="finalEmoji"></div>
+      <div class="grade-ring">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle class="ring-bg" cx="60" cy="60" r="45"/>
+          <circle class="ring-fill" id="ringFill" cx="60" cy="60" r="45"/>
+        </svg>
+        <div class="ring-text"><span id="ringPercent">0%</span><small>выполнено</small></div>
+      </div>
+      <div class="grade" id="finalGrade"></div>
+      <div class="muted" id="finalComment" style="margin-top:10px"></div>
+      <button class="btn ghost" style="margin-top:20px" onclick="location.reload()">🔄 Пройти другой вариант</button>
+    </div>
+  </div>
+
+  <footer>Информатика · 10 класс · УМК К.Ю. Полякова · Кодирование изображений</footer>
+</div>
+
+<script>
+const LESSON_DATA = {
+  title: "Кодирование изображений",
+  subtitle: "10 класс · Данные в компьютере · УМК К.Ю. Полякова",
+  className: "10",
+
+  goal: "Понять, как изображение хранится в памяти компьютера, и научиться рассчитывать количество цветов, глубину цвета и объём растрового изображения.",
+
+  tasks: [
+    "Различать растровое и векторное изображение.",
+    "Понимать, что такое пиксель, разрешение и глубина цвета.",
+    "Связывать глубину цвета i и количество цветов N формулой N = 2^i.",
+    "Вычислять объём памяти для растрового изображения."
+  ],
+
+  gameLevels: [
+    { name: '🥉 Новичок',        threshold: 0,  badge: 'badgeBronze' },
+    { name: '🥈 Уверенный',      threshold: 15, badge: 'badgeSilver' },
+    { name: '🥇 Мастер кодирования', threshold: 30, badge: 'badgeGold' }
+  ],
+
+  theory: [
+    {
+      title: "1. Два способа представить изображение",
+      body: `<p>Компьютер хранит изображения двумя основными способами.</p>
+      <div class="two-col">
+        <div class="set-box">
+          <h4>Растровое изображение</h4>
+          <p>Картинка состоит из маленьких точек — <b>пикселей</b> (похоже на мозаику).</p>
+          <p>Примеры: фото, скриншот, рисунок в Paint.</p>
+          <p class="mini">Плюс: хорошо передаёт детали. Минус: при сильном увеличении видны «квадратики».</p>
+        </div>
+        <div class="set-box">
+          <h4>Векторное изображение</h4>
+          <p>Картинка описывается формулами: линии, круги, многоугольники, цвета заливки.</p>
+          <p>Примеры: логотипы, схемы, чертежи.</p>
+          <p class="mini">Плюс: можно увеличивать без потери качества. Минус: не подходит для фотографий.</p>
+        </div>
+      </div>
+      <div class="note-box">В этом уроке мы в основном считаем <b>растровые</b> изображения — именно для них удобно считать объём памяти по пикселям.</div>`
+    },
+    {
+      title: "2. Пиксель, растр и разрешение",
+      body: `<p><b>Пиксель</b> — это самая маленькая точка растрового изображения. У каждого пикселя есть свой цвет.</p>
+      <p><b>Растр</b> — таблица (сетка) пикселей, из которых состоит изображение.</p>
+      <div class="example-box">
+        <b>Пример:</b> изображение размером 8×4 пикселя — это 8 столбцов и 4 строки, всего 32 пикселя.
+        <div class="pixel-demo" aria-label="Пример пиксельной сетки 8 на 4">
+          <div class="px" style="background:#bfdbfe"></div><div class="px" style="background:#bfdbfe"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#bfdbfe"></div><div class="px" style="background:#bfdbfe"></div>
+          <div class="px" style="background:#bfdbfe"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#fde68a"></div><div class="px" style="background:#bfdbfe"></div>
+          <div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div>
+          <div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div><div class="px" style="background:#86efac"></div>
+        </div>
+      </div>
+      <p><b>Разрешение</b> — количество пикселей по ширине и высоте, например <span class="formula-box">1920 × 1080</span>.</p>
+      <p>Чем больше пикселей, тем подробнее изображение — но тем больше места оно занимает в памяти.</p>`
+    },
+    {
+      title: "3. Глубина цвета и количество цветов",
+      body: `<p>Цвет каждого пикселя тоже нужно закодировать нулями и единицами.</p>
+      <div class="set-box">
+        <h4>Главные обозначения</h4>
+        <p><b>i</b> — глубина цвета (сколько бит отводится на цвет одного пикселя).</p>
+        <p><b>N</b> — количество возможных цветов.</p>
+        <p class="formula-box">N = 2<sup>i</sup></p>
+      </div>
+      <p>Это та же логика, что и для любого двоичного кода: если есть <i>i</i> бит, то можно закодировать <i>2<sup>i</sup></i> разных вариантов.</p>
+      <table class="mini-table">
+        <tr><th>Глубина цвета i</th><th>Количество цветов N</th><th>Пример</th></tr>
+        <tr><td>1 бит</td><td>2</td><td>чёрно-белое</td></tr>
+        <tr><td>2 бита</td><td>4</td><td>4 цвета</td></tr>
+        <tr><td>4 бита</td><td>16</td><td>16 цветов</td></tr>
+        <tr><td>8 бит (1 байт)</td><td>256</td><td>256 цветов</td></tr>
+        <tr><td>16 бит (2 байта)</td><td>65 536</td><td>High Color</td></tr>
+        <tr><td>24 бита (3 байта)</td><td>16 777 216</td><td>True Color</td></tr>
+      </table>
+      <div class="warn-box"><b>Важно:</b> если известно N, то глубину цвета находят обратным действием: <code>i = log₂(N)</code>. Например, 256 цветов → i = 8 бит.</div>`
+    },
+    {
+      title: "4. Объём растрового изображения",
+      body: `<p>Чтобы узнать, сколько памяти занимает изображение без сжатия, нужно умножить количество пикселей на глубину цвета.</p>
+      <div class="set-box">
+        <h4>Формула</h4>
+        <p class="formula-box">I = i · W · H</p>
+        <p><b>I</b> — объём изображения (в битах),<br>
+        <b>i</b> — глубина цвета (бит на пиксель),<br>
+        <b>W</b> — ширина (пикселей),<br>
+        <b>H</b> — высота (пикселей).</p>
+      </div>
+      <p>Часто ответ нужно дать в байтах, Кбайтах или Мбайтах. Тогда переводим единицы:</p>
+      <div class="note-box">
+        <b>Перевод единиц (в информатике):</b><br>
+        1 байт = 8 бит<br>
+        1 Кбайт = 1024 байта<br>
+        1 Мбайт = 1024 Кбайта
+      </div>
+      <div class="example-box">
+        <b>Пример:</b> изображение 100×100 пикселей, 256 цветов.<br>
+        256 цветов → i = 8 бит = 1 байт.<br>
+        Всего пикселей: 100 · 100 = 10 000.<br>
+        Объём: 10 000 · 1 байт = 10 000 байт ≈ 9,77 Кбайт.
+      </div>`
+    },
+    {
+      title: "5. Как решать типовые задачи",
+      body: `<p>Большинство задач на кодирование изображений решается по одной схеме.</p>
+      <ol>
+        <li><b>Найди i (глубину цвета).</b> Если дано N цветов, используй <code>N = 2^i</code>.</li>
+        <li><b>Найди количество пикселей.</b> Умножь ширину на высоту: <code>W · H</code>.</li>
+        <li><b>Найди объём.</b> Умножь: <code>I = i · W · H</code>.</li>
+        <li><b>Переведи единицы.</b> Биты → байты (делить на 8), байты → Кбайты (делить на 1024) и т.д.</li>
+      </ol>
+      <div class="ok-box"><b>Совет:</b> записывай единицы измерения на каждом шаге. Так легче не запутаться, где биты, а где байты.</div>
+      <details class="answer">
+        <summary>Быстрая проверка: 16 цветов и размер 10×10. Какой объём в битах?</summary>
+        <p>16 цветов = 2⁴, значит i = 4 бита. Пикселей 10·10 = 100. Объём I = 4 · 100 = 400 бит.</p>
+      </details>`
+    },
+    {
+      title: "6. Цветовая модель RGB (кратко)",
+      body: `<p>На экране цвет обычно получают смешиванием трёх цветов: <b>R</b>ed (красный), <b>G</b>reen (зелёный), <b>B</b>lue (синий).</p>
+      <div class="set-box">
+        <h4>Модель RGB</h4>
+        <p>На каждый из трёх каналов часто отводят по 8 бит (1 байт).</p>
+        <p class="formula-box">24 бита = 8 (R) + 8 (G) + 8 (B)</p>
+        <p>Всего цветов: 2<sup>24</sup> = 16 777 216 — это режим <b>True Color</b>.</p>
+      </div>
+      <p>Аналогия: три фонарика (красный, зелёный, синий). Меняя яркость каждого, можно получить очень много оттенков.</p>
+      <div class="note-box">Если в задаче сказано «24-битный цвет», это обычно и есть RGB по 8 бит на канал.</div>`
+    }
+  ],
+
+  mindmap: {
+    center: "Кодирование изображений",
+    branches: [
+      { text: "Виды", color: "#3b82f6", children: ["Растровое", "Векторное", "Пиксели / формулы"] },
+      { text: "Растр", color: "#8b5cf6", children: ["Пиксель", "Сетка W×H", "Разрешение"] },
+      { text: "Цвет", color: "#22c55e", children: ["Глубина цвета i", "N = 2^i", "RGB (24 бита)"] },
+      { text: "Объём", color: "#f59e0b", children: ["I = i·W·H", "Биты → байты", "Кбайт / Мбайт"] },
+      { text: "Решение задач", color: "#ef4444", children: ["Найти i", "Найти W·H", "Умножить", "Перевести единицы"] }
+    ]
+  },
+
+  variants: {
+    A: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Что такое пиксель в растровом изображении?",
+        options:["Формула для линии","Самая маленькая точка изображения","Название файла","Тип монитора"],
+        answer:1, exp:"Растровое изображение состоит из маленьких точек — пикселей." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Сколько цветов можно закодировать с глубиной цвета 4 бита?",
+        options:["4","8","16","32"],
+        answer:2, exp:"N = 2^i = 2^4 = 16 цветов." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Изображение использует 256 цветов. Какова глубина цвета?",
+        options:["4 бита","6 бит","8 бит","16 бит"],
+        answer:2, exp:"256 = 2^8, значит глубина цвета i = 8 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Растровое изображение имеет размер 64×64 пикселя и использует 16 цветов. Какой объём файла в Кбайтах (без сжатия)?",
+        options:["1 Кбайт","2 Кбайта","4 Кбайта","8 Кбайт"],
+        answer:1, exp:"16 цветов → i=4 бита. Пикселей 64·64=4096. Объём 4·4096=16384 бита = 2048 байт = 2 Кбайта." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Что произойдёт с растровым изображением при сильном увеличении?",
+        options:["Оно станет чётче","Появятся отдельные квадратики-пиксели","Оно превратится в векторное","Его объём уменьшится"],
+        answer:1, exp:"При увеличении растра становятся видны отдельные пиксели." },
+      { level:"hard", weight:3, type:"text",
+        q:"Растровое изображение размером 128×128 пикселей кодируется с использованием 256 цветов. Какой объём памяти занимает изображение? Ответ дайте в Кбайтах.",
+        answer:"16", exp:"256 цветов → i=8 бит = 1 байт. Пикселей 128·128=16384. Объём 16384 байта = 16 Кбайт." }
+    ],
+    B: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Какая формула связывает количество цветов N и глубину цвета i?",
+        options:["N = i^2","N = 2^i","N = 2·i","N = i + 2"],
+        answer:1, exp:"При i битах можно закодировать 2^i разных значений." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Как называется количество пикселей по ширине и высоте изображения?",
+        options:["Глубина цвета","Палитра","Разрешение","Контраст"],
+        answer:2, exp:"Разрешение — это размер изображения в пикселях, например 1920×1080." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Глубина цвета равна 24 бита. Сколько это байт?",
+        options:["2 байта","3 байта","4 байта","8 байт"],
+        answer:1, exp:"В 1 байте 8 бит, поэтому 24 бита = 3 байта." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Изображение 100×50 пикселей, глубина цвета 8 бит. Каков объём в байтах?",
+        options:["500 байт","4000 байт","5000 байт","40 000 байт"],
+        answer:2, exp:"Пикселей 100·50=5000. Глубина 8 бит = 1 байт. Объём 5000·1 = 5000 байт." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Для какого изображения обычно используют векторное представление?",
+        options:["Фотография заката","Скан паспорта","Логотип компании","Снимок экрана"],
+        answer:2, exp:"Логотипы и схемы удобно хранить как вектор — их можно масштабировать без потери качества." },
+      { level:"hard", weight:3, type:"text",
+        q:"Растровое изображение размером 512×256 пикселей использует 16 цветов. Какой объём памяти занимает изображение? Ответ дайте в Кбайтах.",
+        answer:"64", exp:"16 цветов → i=4 бита. Пикселей 512·256=131072. Объём 131072·4=524288 бит = 65536 байт = 64 Кбайта." }
+    ],
+    C: [
+      { level:"easy", weight:1, type:"choice",
+        q:"Сколько цветов у чёрно-белого изображения с глубиной цвета 1 бит?",
+        options:["1","2","8","16"],
+        answer:1, exp:"N = 2^1 = 2 цвета (например, чёрный и белый)." },
+      { level:"easy", weight:1, type:"choice",
+        q:"Что хранится в пикселе растрового изображения?",
+        options:["Формула окружности","Код цвета этой точки","Имя файла","Размер экрана"],
+        answer:1, exp:"Каждый пиксель хранит информацию о своём цвете." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Сколько бит нужно, чтобы закодировать 32 разных цвета?",
+        options:["4","5","6","8"],
+        answer:1, exp:"32 = 2^5, значит нужен 5 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Изображение 200×100 пикселей, 4 цвета. Каков объём в битах?",
+        options:["800 бит","2000 бит","40 000 бит","80 000 бит"],
+        answer:2, exp:"4 цвета → i=2 бита. Пикселей 200·100=20000. Объём 20000·2=40000 бит." },
+      { level:"medium", weight:2, type:"choice",
+        q:"Какой режим соответствует глубине цвета 24 бита?",
+        options:["Чёрно-белый","256 цветов","True Color (16 777 216 цветов)","2 цвета"],
+        answer:2, exp:"24 бита дают 2^24 = 16 777 216 цветов — это True Color." },
+      { level:"hard", weight:3, type:"text",
+        q:"Растровое изображение размером 1024×1024 пикселя кодируется в режиме True Color (24 бита на пиксель). Какой объём памяти занимает изображение? Ответ дайте в Мбайтах.",
+        answer:"3", exp:"Пикселей 1024·1024=1048576. Объём 1048576·24 бита = 25165824 бита = 3145728 байт = 3072 Кбайта = 3 Мбайта." }
+    ]
+  },
+
+  homework: [
+    { type:"choice", q:"Растровое изображение — это…",
+      options:["изображение из пикселей","изображение только из формул","текстовый документ","звуковой файл"],
+      answer:0, exp:"Растр — сетка пикселей." },
+    { type:"choice", q:"Глубина цвета 1 байт. Сколько это бит и сколько цветов?",
+      options:["8 бит, 256 цветов","1 бит, 2 цвета","16 бит, 256 цветов","8 бит, 8 цветов"],
+      answer:0, exp:"1 байт = 8 бит, N = 2^8 = 256 цветов." },
+    { type:"choice", q:"Сколько цветов можно закодировать с глубиной 2 бита?",
+      options:["2","4","8","16"],
+      answer:1, exp:"N = 2^2 = 4 цвета." },
+    { type:"choice", q:"Размер изображения 10×20 пикселей, глубина цвета 4 бита. Каков объём в битах?",
+      options:["200 бит","400 бит","800 бит","1600 бит"],
+      answer:2, exp:"Пикселей 10·20=200. Объём 200·4=800 бит." },
+    { type:"choice", q:"Формула объёма растрового изображения без сжатия:",
+      options:["I = W + H + i","I = i · W · H","I = W · H / i","I = 2^W"],
+      answer:1, exp:"Объём = глубина цвета × ширина × высота." },
+    { type:"text", q:"Изображение 32×32 пикселя использует 16 цветов. Сколько байт занимает изображение? (введите число)",
+      answer:"512", exp:"16 цветов → i=4 бита. Пикселей 32·32=1024. Объём 1024·4=4096 бит = 512 байт." }
+  ],
+
+  solutions: [
+    {
+      title: "Задача 1. Найти количество цветов",
+      task: "Глубина цвета растрового изображения равна 5 бит. Сколько разных цветов может быть в этом изображении?",
+      template: [
+        "1. Записываем формулу: N = 2^i.",
+        "2. Подставляем i = 5: N = 2^5.",
+        "3. Считаем: 2^5 = 32."
+      ],
+      answer: "32 цвета.",
+      hint: "Каждый дополнительный бит удваивает количество вариантов."
+    },
+    {
+      title: "Задача 2. Найти глубину цвета",
+      task: "В изображении используется 64 цвета. Какая глубина цвета (в битах)?",
+      template: [
+        "1. Используем формулу N = 2^i.",
+        "2. Подбираем степень двойки: 2^6 = 64.",
+        "3. Значит, i = 6 бит."
+      ],
+      answer: "6 бит.",
+      hint: "Вспомни степени двойки: 2, 4, 8, 16, 32, 64, 128, 256..."
+    },
+    {
+      title: "Задача 3. Объём изображения",
+      task: "Растровое изображение размером 200×100 пикселей использует 256 цветов. Найдите объём файла в Кбайтах (без сжатия).",
+      template: [
+        "1. Находим глубину цвета: 256 = 2^8, значит i = 8 бит = 1 байт.",
+        "2. Считаем количество пикселей: 200 · 100 = 20 000.",
+        "3. Считаем объём: I = 20 000 · 1 байт = 20 000 байт.",
+        "4. Переводим в Кбайты: 20 000 / 1024 ≈ 19,53 Кбайт (можно оставить 20000/1024)."
+      ],
+      answer: "20 000 байт ≈ 19,53 Кбайт.",
+      hint: "Сначала найди i по количеству цветов, потом умножь на число пикселей."
+    },
+    {
+      title: "Задача 4. Найти размер стороны",
+      task: "Квадратное растровое изображение занимает 128 Кбайт. Глубина цвета — 16 бит. Сколько пикселей по одной стороне у этого изображения?",
+      template: [
+        "1. Переведём объём в биты: 128 Кбайт = 128 · 1024 байт = 131072 байта = 131072 · 8 = 1 048 576 бит.",
+        "2. По формуле I = i · W · H. Для квадрата W = H, значит I = i · W².",
+        "3. W² = I / i = 1 048 576 / 16 = 65 536.",
+        "4. W = √65 536 = 256 пикселей."
+      ],
+      answer: "256 пикселей.",
+      hint: "Для квадрата ширина равна высоте, поэтому количество пикселей — это сторона в квадрате."
+    },
+    {
+      title: "Задача 5. Сравнение двух изображений",
+      task: "Какое изображение занимает больше места: 640×480 с 16 цветами или 320×240 с 256 цветами? Во сколько раз?",
+      template: [
+        "1. Первое: 16 цветов → i=4 бита. Пикселей 640·480=307200. Объём 307200·4=1 228 800 бит.",
+        "2. Второе: 256 цветов → i=8 бит. Пикселей 320·240=76800. Объём 76800·8=614 400 бит.",
+        "3. Сравниваем: 1 228 800 / 614 400 = 2 раза."
+      ],
+      answer: "Первое изображение больше в 2 раза.",
+      hint: "Посчитай объём каждого отдельно, потом раздели больший на меньший."
+    }
+  ]
+};
+</script>
+
+<script src="../shared/account.js"></script>
+<script>
+  (function () {
+    if (!window.Account) return;
+    var student = Account.currentStudent();
+    if (student && student.class) {
+      LESSON_DATA.className = Account.baseClass(student.class);
+      LESSON_DATA.subtitle = student.class + ' · Кодирование изображений · УМК К.Ю. Полякова';
+    }
+  })();
+</script>
+<script src="../shared/mindmap.js"></script>
+<script src="../shared/app.js"></script>
+</body>
+</html>
